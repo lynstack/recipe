@@ -268,3 +268,141 @@ describe("completions in the config of a slot recipe", () => {
     ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
   });
 });
+
+const control = `const control = recipe({ variants: { size: { sm: {}, md: {} } } });`;
+const field = `const field = slotRecipe({
+  slots: ["root", "label"],
+  variants: { size: { sm: {}, md: {} } },
+});`;
+const tones = `{ tone: { neutral: {}, danger: {} } }`;
+
+describe("completions in the config of a recipe that composes recipes", () => {
+  it("completes the composed variant names of defaultVariants", () => {
+    expect(
+      completionsAt(`${control}
+      recipe({
+        composes: [control],
+        variants: ${tones},
+        defaultVariants: { ${cursor} },
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["size", "tone"]));
+  });
+
+  it("completes the composed options of defaultVariants", () => {
+    expect(
+      completionsAt(`${control}
+      recipe({
+        composes: [control],
+        variants: ${tones},
+        defaultVariants: { size: "${cursor}" },
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["sm", "md"]));
+  });
+
+  it("completes the composed variant names of a compound variant's condition", () => {
+    expect(
+      completionsAt(`${control}
+      recipe({
+        composes: [control],
+        variants: ${tones},
+        compoundVariants: [{ variants: { ${cursor} }, value: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["size", "tone"]));
+  });
+
+  it("completes the composed options of a compound variant's condition", () => {
+    expect(
+      completionsAt(`${control}
+      recipe({
+        composes: [control],
+        variants: ${tones},
+        compoundVariants: [{ variants: { size: "${cursor}" }, value: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["sm", "md"]));
+  });
+});
+
+describe("completions in the config of a slot recipe that composes slot recipes", () => {
+  it("completes the composed variant names of defaultVariants", () => {
+    expect(
+      completionsAt(`${field}
+      slotRecipe({
+        composes: [field],
+        slots: ["icon"],
+        variants: ${tones},
+        defaultVariants: { ${cursor} },
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["size", "tone"]));
+  });
+
+  it("completes the composed options of defaultVariants", () => {
+    expect(
+      completionsAt(`${field}
+      slotRecipe({
+        composes: [field],
+        slots: ["icon"],
+        variants: ${tones},
+        defaultVariants: { size: "${cursor}" },
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["sm", "md"]));
+  });
+
+  it("completes the composed variant names of a compound variant's condition", () => {
+    expect(
+      completionsAt(`${field}
+      slotRecipe({
+        composes: [field],
+        slots: ["icon"],
+        variants: ${tones},
+        compoundVariants: [{ variants: { ${cursor} }, value: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["size", "tone"]));
+  });
+
+  it("completes the composed options of a compound variant's condition", () => {
+    expect(
+      completionsAt(`${field}
+      slotRecipe({
+        composes: [field],
+        slots: ["icon"],
+        variants: ${tones},
+        compoundVariants: [{ variants: { size: "${cursor}" }, value: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["sm", "md"]));
+  });
+
+  it("completes the composed slot names of base", () => {
+    expect(
+      completionsAt(`${field}
+      slotRecipe({
+        composes: [field],
+        slots: ["icon"],
+        base: { ${cursor} },
+        variants: ${tones},
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["root", "label", "icon"]));
+  });
+
+  it("completes the composed slot names of an option", () => {
+    expect(
+      completionsAt(`${field}
+      slotRecipe({
+        composes: [field],
+        slots: ["icon"],
+        variants: { tone: { neutral: { ${cursor} } } },
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["root", "label", "icon"]));
+  });
+
+  it("completes the composed slot names of a compound variant", () => {
+    expect(
+      completionsAt(`${field}
+      slotRecipe({
+        composes: [field],
+        slots: ["icon"],
+        variants: ${tones},
+        compoundVariants: [{ variants: { tone: "danger" }, value: { ${cursor} } }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["root", "label", "icon"]));
+  });
+});
