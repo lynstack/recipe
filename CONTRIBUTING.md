@@ -301,6 +301,15 @@ public type has a type test (`expectTypeOf`, or `@ts-expect-error` for
 input that must be rejected). A test that only exercises the types still
 asserts the runtime outcome.
 
+**Keep each test where it belongs, and once.** Put a test in the file of
+the module or concept it tests, never in a new file of its own. Assert
+what a call returns or the exact message it throws, not only that it
+returns or throws. Keep one readable example of each behavior, even when
+a property test covers it. Remove a runtime test only when another test of
+the same package already checks it, by an example or by a property test
+that generates that input: the tests of `@lynstack/recipe` do not cover
+the packages built on it. Never remove a type assertion.
+
 **Test types the way users use them.** A type that works on one inline
 call can still fail in a user's project. Check each public type, in a
 test or in an app of `consumers`, in each way users reach it. Each way
