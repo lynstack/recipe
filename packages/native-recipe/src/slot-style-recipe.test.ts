@@ -130,6 +130,26 @@ describe(createSlotStyleRecipe, () => {
     expect(button(props)).toBe(button({ size: "sm" }));
   });
 
+  it("rejects props declared without as const, whose options widen to string", () => {
+    const props = { size: "sm" };
+    const options = { size: "sm" as const };
+
+    // @ts-expect-error a string is not an option of size
+    expect(button(props)).toBe(button({ size: "sm" }));
+    expect(button(options)).toBe(button({ size: "sm" }));
+  });
+
+  it("accepts a boolean declared without as const", () => {
+    const toggle = createSlotStyleRecipe({
+      slots: ["root"],
+      variants: { disabled: { true: { root: { opacity: 0.5 } } } },
+    });
+    const props = { disabled: true };
+
+    expect(toggle(props)).toStrictEqual({ root: { opacity: 0.5 } });
+    expectTypeOf(toggle).toBeCallableWith(props);
+  });
+
   it("rejects an undeclared option and ignores it at runtime", () => {
     // @ts-expect-error "xl" is not a size option
     expect(button({ size: "xl" })).toStrictEqual({

@@ -146,6 +146,25 @@ describe(createStyleRecipe, () => {
     expect(badge(props)).toBe(badge({ tone: "danger", size: "sm" }));
   });
 
+  it("rejects props declared without as const, whose options widen to string", () => {
+    const props = { tone: "danger", size: "sm" };
+    const options = { tone: "danger" as const, size: "sm" as const };
+
+    // @ts-expect-error a string is not an option of tone
+    expect(badge(props)).toBe(badge({ tone: "danger", size: "sm" }));
+    expect(badge(options)).toBe(badge({ tone: "danger", size: "sm" }));
+  });
+
+  it("accepts a boolean declared without as const", () => {
+    const toggle = createStyleRecipe({
+      variants: { disabled: { true: { opacity: 0.5 } } },
+    });
+    const props = { disabled: true };
+
+    expect(toggle(props)).toStrictEqual({ opacity: 0.5 });
+    expectTypeOf(toggle).toBeCallableWith(props);
+  });
+
   it("rejects an undeclared option and ignores it at runtime", () => {
     // @ts-expect-error "warning" is not a tone option
     expect(badge({ tone: "warning" })).toStrictEqual({
