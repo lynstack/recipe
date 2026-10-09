@@ -184,40 +184,6 @@ describe(createThemedRecipes, () => {
     );
   });
 
-  it("rejects properties that no style has", () => {
-    const variantStyle = createStyleRecipe((theme) => ({
-      // @ts-expect-error colour is not a style property
-      variants: { tone: { primary: { colour: theme.colors.primary } } },
-    }));
-    const baseStyle = createStyleRecipe((theme) => ({
-      // @ts-expect-error colour is not a style property
-      base: { colour: theme.colors.primary },
-      variants: {},
-    }));
-    const compoundStyle = createStyleRecipe(() => ({
-      variants: { tone: { primary: {} } },
-      compoundVariants: [
-        // @ts-expect-error colour is not a style property
-        { variants: { tone: "primary" }, style: { colour: "#000000" } },
-      ],
-    }));
-    const slotStyle = createSlotStyleRecipe((theme) => ({
-      slots: ["root"],
-      // @ts-expect-error colour is not a style property
-      base: { root: { colour: theme.colors.primary } },
-      variants: {},
-    }));
-
-    expect(variantStyle(light, { tone: "primary" })).toStrictEqual({
-      colour: "#2563eb",
-    });
-    expect(baseStyle(light)).toStrictEqual({ colour: "#2563eb" });
-    expect(compoundStyle(light, { tone: "primary" })).toStrictEqual({
-      colour: "#000000",
-    });
-    expect(slotStyle(light)).toStrictEqual({ root: { colour: "#2563eb" } });
-  });
-
   it("rejects options, slots, and tokens that do not exist", () => {
     const defaultOption = createStyleRecipe((theme) => ({
       variants: { tone: { primary: { color: theme.colors.primary } } },

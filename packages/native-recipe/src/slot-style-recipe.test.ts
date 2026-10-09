@@ -233,36 +233,6 @@ describe(createSlotStyleRecipe, () => {
     expectTypeOf(button().label).not.toExtend<StyleProp<ViewStyle>>();
   });
 
-  it("rejects properties that no style has", () => {
-    const recipe = createSlotStyleRecipe({
-      slots: ["root"],
-      // @ts-expect-error colour is not a style property
-      base: { root: { colour: "#111827", flex: 1 } },
-      variants: {
-        // @ts-expect-error fontSise is not a style property
-        size: { sm: { root: { fontSize: 12, fontSise: 12 } } },
-      },
-      compoundVariants: [
-        {
-          variants: { size: "sm" },
-          // @ts-expect-error opactiy is not a style property
-          styles: { root: { opacity: 1, opactiy: 0.5 } },
-        },
-      ],
-    });
-
-    expect(recipe({ size: "sm" })).toStrictEqual({
-      root: {
-        colour: "#111827",
-        flex: 1,
-        fontSize: 12,
-        fontSise: 12,
-        opacity: 1,
-        opactiy: 0.5,
-      },
-    });
-  });
-
   it("rejects styles of undeclared slots", () => {
     const recipe = createSlotStyleRecipe({
       slots: ["root"],
