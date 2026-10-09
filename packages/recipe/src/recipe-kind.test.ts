@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type { KindVariants } from "./recipe-kind.js";
+import type { CreateKindRecipe, KindVariants } from "./recipe-kind.js";
 import { createRecipeKind } from "./recipe-kind.js";
 
 type Style = Readonly<Record<string, string | number>>;
@@ -19,6 +19,16 @@ const listRecipe = createRecipeKind({
     value,
   ],
 });
+
+const joinedListKind = {
+  initial: (base: string | undefined): readonly string[] =>
+    base === undefined ? [] : [base],
+  reduce: (list: readonly string[], value: string): readonly string[] => [
+    ...list,
+    value,
+  ],
+  finish: (list: readonly string[]): string => list.join(" "),
+};
 
 const text = styleRecipe({
   base: { color: "black" },
@@ -160,6 +170,33 @@ describe(createRecipeKind, () => {
     ).toStrictEqual({ color: "gray" });
   });
 
+  it("accepts a config declared beforehand", () => {
+    const config = {
+      base: "a",
+      variants: { size: { sm: "b", md: "c" }, muted: { true: "d" } },
+      compoundVariants: [
+        { variants: { size: ["sm", "md"], muted: true }, value: "e" },
+      ],
+      defaultVariants: { size: "md" },
+    } as const;
+    const recipe = listRecipe(config);
+
+    expect(recipe({ size: "sm", muted: true })).toStrictEqual([
+      "a",
+      "b",
+      "d",
+      "e",
+    ]);
+    expectTypeOf(recipe).parameter(0).toEqualTypeOf<
+      | {
+          readonly size?: "sm" | "md" | undefined;
+          readonly muted?: boolean | "true" | "false" | undefined;
+        }
+      | undefined
+    >();
+    expectTypeOf(recipe).returns.toEqualTypeOf<readonly string[]>();
+  });
+
   it("requires a variant without a default", () => {
     // @ts-expect-error: tone has no default.
     expect(text({ size: "lg" })).toStrictEqual({
@@ -195,5 +232,26 @@ describe(createRecipeKind, () => {
     });
 
     expect(recipe({ size: "sm" })).toStrictEqual(["a", 1]);
+  });
+});
+
+describe("the function that creates the recipes of a kind", () => {
+  it("is a CreateKindRecipe of the kind's value and result", () => {
+    const joined: CreateKindRecipe<string, string> =
+      createRecipeKind(joinedListKind);
+    const button = joined({
+      base: "btn",
+      variants: { size: { sm: "btn-sm", md: "btn-md" } },
+      defaultVariants: { size: "md" },
+    });
+
+    expect(button({ size: "sm" })).toBe("btn btn-sm");
+    expectTypeOf(listRecipe).toEqualTypeOf<
+      CreateKindRecipe<string, readonly string[]>
+    >();
+    expectTypeOf(button)
+      .parameter(0)
+      .toEqualTypeOf<{ readonly size?: "sm" | "md" | undefined } | undefined>();
+    expectTypeOf(button).returns.toEqualTypeOf<string>();
   });
 });

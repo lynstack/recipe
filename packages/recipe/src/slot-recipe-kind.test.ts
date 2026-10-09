@@ -1,7 +1,10 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
+import type {
+  CreateKindSlotRecipe,
+  KindSlotVariants,
+} from "./slot-recipe-kind.js";
 import type { NoUnknownSlots, UnknownSlot } from "./unknown-slots.js";
-import type { KindSlotVariants } from "./slot-recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";
 
 type Style = Readonly<Record<string, string | number>>;
@@ -22,6 +25,16 @@ const listRecipe = createSlotRecipeKind({
     value,
   ],
 });
+
+const joinedListKind = {
+  initial: (base: string | undefined): readonly string[] =>
+    base === undefined ? [] : [base],
+  reduce: (list: readonly string[], value: string): readonly string[] => [
+    ...list,
+    value,
+  ],
+  finish: (list: readonly string[]): string => list.join(" "),
+};
 
 const button = slotStyleRecipe({
   slots: ["root", "icon", "label"],
@@ -391,5 +404,29 @@ describe("a slot recipe whose slots are declared without as const", () => {
       Readonly<Record<string, readonly string[]>>
     >();
     expect(result).toStrictEqual({ root: ["p-2"], title: [] });
+  });
+});
+
+describe("the function that creates the slot recipes of a kind", () => {
+  it("is a CreateKindSlotRecipe of the kind's value and result", () => {
+    const joined: CreateKindSlotRecipe<string, string> =
+      createSlotRecipeKind(joinedListKind);
+    const card = joined({
+      slots: ["root", "title"],
+      base: { root: "card" },
+      variants: { size: { sm: { title: "text-sm" } } },
+      defaultVariants: { size: "sm" },
+    });
+
+    expect(card()).toStrictEqual({ root: "card", title: "text-sm" });
+    expectTypeOf(listRecipe).toEqualTypeOf<
+      CreateKindSlotRecipe<string, readonly string[]>
+    >();
+    expectTypeOf(card)
+      .parameter(0)
+      .toEqualTypeOf<{ readonly size?: "sm" | undefined } | undefined>();
+    expectTypeOf(card).returns.toEqualTypeOf<
+      Readonly<Record<"root" | "title", string>>
+    >();
   });
 });
