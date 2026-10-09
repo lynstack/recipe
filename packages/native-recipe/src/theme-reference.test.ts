@@ -22,16 +22,9 @@ describe("the themeToken of createThemedRecipes", () => {
     defaultVariants: { tone: "primary" },
   }));
 
-  it("has the type of the theme", () => {
+  it("has the type of the theme and reads the theme being built", () => {
     expectTypeOf(themeToken).toEqualTypeOf<Theme>();
     expectTypeOf(button).parameter(0).toEqualTypeOf<Theme>();
-    expect(button(light)).toStrictEqual({
-      backgroundColor: "#2563eb",
-      gap: 8,
-    });
-  });
-
-  it("reads the theme whose recipe is being built", () => {
     expect(button(light)).toStrictEqual({
       backgroundColor: "#2563eb",
       gap: 8,

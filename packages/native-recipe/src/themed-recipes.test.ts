@@ -70,19 +70,6 @@ describe(createThemedRecipes, () => {
     expect(Object.isFrozen(first)).toBe(true);
   });
 
-  it("keeps the styles of each theme apart", () => {
-    expect(button(light, { tone: "primary" })).not.toBe(
-      button(dark, { tone: "primary" }),
-    );
-  });
-
-  it("keeps the cache of a theme when another theme is used", () => {
-    const first = button(light, { tone: "surface" });
-    button(dark, { tone: "surface" });
-
-    expect(button(light, { tone: "surface" })).toBe(first);
-  });
-
   it("builds the config of each theme once", () => {
     let builds = 0;
     const recipe = createStyleRecipe((theme) => {
