@@ -9,7 +9,7 @@ interface Theme {
 
 const light: Theme = { colors: { primary: "#2563eb" }, radius: 8 };
 
-const { createSlotStyleRecipe, createStyleRecipe } =
+const { createSlotStyleRecipe, createStyleRecipe, themeToken } =
   createThemedRecipes<Theme>();
 
 describe(createThemedRecipes, () => {
@@ -42,7 +42,6 @@ describe(createThemedRecipes, () => {
   });
 
   it("rejects values that a style property does not take in the options", () => {
-    const { themeToken } = createThemedRecipes<Theme>();
     const optionStyle = createStyleRecipe((theme) => ({
       variants: {
         tone: {
