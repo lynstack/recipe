@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import type { VariantsOf } from "./types.js";
 import { createThemedRecipes } from "./themed-recipes.js";
@@ -45,6 +45,25 @@ const card = createSlotStyleRecipe((theme) => ({
     },
   },
 }));
+
+const heading =
+  "A recipe's config names variants, options, or slots that it does not declare, so they add nothing:";
+
+/** Returns what `create` warns about, without printing it. */
+function warningsOf(create: () => unknown): readonly string[] {
+  const messages: string[] = [];
+  const warn = vi
+    .spyOn(console, "warn")
+    .mockImplementation((message: unknown) => {
+      messages.push(String(message));
+    });
+  try {
+    create();
+  } finally {
+    warn.mockRestore();
+  }
+  return messages;
+}
 
 describe(createThemedRecipes, () => {
   it("builds the styles of a selection from the theme", () => {
@@ -215,5 +234,26 @@ describe(createThemedRecipes, () => {
     });
     expect(slot(light, { raised: true })).toStrictEqual({ root: {} });
     expect(token(light, { size: "sm" })).toStrictEqual({ padding: 8 });
+  });
+
+  it("warns about an undeclared name once, whatever the number of themes", () => {
+    const chip = createStyleRecipe((theme) => ({
+      compoundVariants: [
+        { style: { borderWidth: 1 }, variants: { dense: true, sise: "sm" } },
+      ],
+      variants: {
+        dense: { true: { padding: theme.radius } },
+        size: { sm: { height: 24 } },
+      },
+    }));
+
+    expect(
+      warningsOf(() => [
+        chip(light, { size: "sm" }),
+        chip(dark, { size: "sm" }),
+      ]),
+    ).toStrictEqual([
+      `${heading}\n- Compound variant 0 names the variant "sise".`,
+    ]);
   });
 });

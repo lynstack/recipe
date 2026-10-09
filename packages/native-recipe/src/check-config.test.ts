@@ -1,8 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createSlotStyleRecipe } from "./slot-style-recipe.js";
 import { createStyleRecipe } from "./style-recipe.js";
 import { createThemedRecipes } from "./themed-recipes.js";
+
+const heading =
+  "A recipe's config names variants, options, or slots that it does not declare, so they add nothing:";
+
+/** Returns what `create` warns about, without printing it. */
+function warningsOf(create: () => unknown): readonly string[] {
+  const messages: string[] = [];
+  const warn = vi
+    .spyOn(console, "warn")
+    .mockImplementation((message: unknown) => {
+      messages.push(String(message));
+    });
+  try {
+    create();
+  } finally {
+    warn.mockRestore();
+  }
+  return messages;
+}
 
 describe("a style recipe's config from untyped code", () => {
   it("needs variants", () => {
@@ -139,5 +158,29 @@ describe("a slot style recipe's config from untyped code", () => {
       root: { padding: 16 },
       title: {},
     });
+  });
+});
+
+describe("the names of a config declared before the call", () => {
+  it("warns about a compound variant that names an undeclared variant", () => {
+    const boxConfig = {
+      compoundVariants: [
+        {
+          style: { borderWidth: 2 },
+          variants: { size: "sm", tonne: "danger" },
+        },
+      ],
+      variants: {
+        size: { md: { padding: 8 }, sm: { padding: 4 } },
+        tone: { danger: { opacity: 1 }, neutral: { opacity: 0.6 } },
+      },
+    } as const;
+
+    expect(warningsOf(() => createStyleRecipe(boxConfig))).toStrictEqual([
+      `${heading}\n- Compound variant 0 names the variant "tonne".`,
+    ]);
+    expect(
+      createStyleRecipe(boxConfig)({ size: "sm", tone: "danger" }),
+    ).toStrictEqual({ opacity: 1, padding: 4 });
   });
 });
