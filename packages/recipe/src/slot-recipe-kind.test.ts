@@ -249,6 +249,19 @@ describe(createSlotRecipeKind, () => {
     expect(recipe({})).toStrictEqual({ root: [] });
   });
 
+  it("rejects props declared without as const, whose options are strings", () => {
+    const props = { size: "sm" };
+
+    // @ts-expect-error a string is not an option of size
+    expect(button(props)).toBe(button({ size: "sm" }));
+  });
+
+  it("accepts a boolean prop declared without as const", () => {
+    const props = { loading: true };
+
+    expect(button(props)).toBe(button({ loading: true }));
+  });
+
   it("accepts any selection when the variant names are not known", () => {
     const variants: KindSlotVariants<string> = {
       size: { sm: { root: "h-8" } },

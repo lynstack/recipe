@@ -170,6 +170,20 @@ describe(createRecipeKind, () => {
     ).toStrictEqual({ color: "gray" });
   });
 
+  it("rejects props declared without as const, whose options are strings", () => {
+    const props = { tone: "danger" };
+
+    // @ts-expect-error: a string is not an option of tone.
+    expect(text(props)).toBe(text({ tone: "danger" }));
+  });
+
+  it("accepts a boolean prop declared without as const", () => {
+    const recipe = listRecipe({ variants: { disabled: { true: "a" } } });
+    const props = { disabled: true };
+
+    expect(recipe(props)).toStrictEqual(["a"]);
+  });
+
   it("accepts a config declared beforehand", () => {
     const config = {
       base: "a",
