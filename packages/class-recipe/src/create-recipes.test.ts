@@ -172,6 +172,27 @@ describe(createRecipes, () => {
     );
   });
 
+  it("never passes an empty string to the join function", () => {
+    const calls: (readonly string[])[] = [];
+    const join: ClassJoin = (...classNames) => {
+      calls.push(classNames);
+      return classNames.join(" ");
+    };
+    const recipes = createRecipes({ join });
+    const recipe = recipes.cva({ variants: { size: { md: "p-4", sm: "" } } });
+    const slotRecipe = recipes.sva({
+      slots: ["root", "icon"],
+      variants: { size: { sm: { root: "p-2" } } },
+    });
+
+    expect(recipe({ className: "w-full", size: "sm" })).toBe("w-full");
+    expect(
+      slotRecipe({ classNames: { icon: "size-4" }, size: "sm" }),
+    ).toStrictEqual({ icon: "size-4", root: "p-2" });
+    expect(recipes.cx(false, null)).toBe("");
+    expect(calls).toStrictEqual([["w-full"], ["p-2"], ["size-4"]]);
+  });
+
   it("resolves conflicts in each slot", () => {
     const card = merged.createSlotRecipe({
       slots: ["root", "title"],

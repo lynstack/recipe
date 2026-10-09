@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { createRecipe, cva, makeCreateRecipe } from "./recipe.js";
 import type { ClassJoin } from "./join.js";
+import type { RecipeVariants } from "./recipe.js";
 import type { VariantsOf } from "./types.js";
 
 const joinWithBars: ClassJoin = (...classNames) => classNames.join("|");
@@ -188,6 +189,37 @@ describe(createRecipe, () => {
     });
 
     expect(recipe).toBeTypeOf("function");
+  });
+
+  it("never matches a compound condition on an undeclared variant", () => {
+    const variants: RecipeVariants = { size: { sm: "p-2" } };
+    const recipe = createRecipe({
+      compoundVariants: [{ className: "ring-2", variants: { tone: "danger" } }],
+      defaultVariants: { size: "sm" },
+      variants,
+    });
+
+    expect(recipe({ tone: "danger" })).toBe("p-2");
+    expect(recipe({ tone: "neutral" })).toBe("p-2");
+  });
+
+  it("treats null props as absent", () => {
+    const recipe = createRecipe({
+      defaultVariants: { size: "md" },
+      variants: { size: { md: "p-4", sm: "p-2" } },
+    });
+
+    // @ts-expect-error props cannot be null
+    expect(recipe(null)).toBe("p-4");
+  });
+
+  it("ignores changes to the config after the recipe is created", () => {
+    const options: Record<string, string> = { md: "p-4", sm: "p-2" };
+    const recipe = createRecipe({ variants: { size: options } });
+
+    options["sm"] = "p-1";
+
+    expect(recipe({ size: "sm" })).toBe("p-2");
   });
 });
 
