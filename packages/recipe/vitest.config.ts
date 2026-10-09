@@ -6,7 +6,7 @@ export default defineConfig({
       include: ["bench/**/*.bench.ts"],
     },
     coverage: {
-      exclude: ["src/**/*.test.ts"],
+      exclude: ["src/**/*.test.ts", "src/**/*.arbitraries.ts"],
       include: ["src/**/*.ts"],
       provider: "v8",
     },

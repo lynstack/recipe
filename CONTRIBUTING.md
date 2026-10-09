@@ -32,7 +32,9 @@ pnpm check
   goes through it. tsdown bundles it into `dist/index.js` and
   `dist/index.d.ts`.
 - `src` holds the sources and their tests. Tests sit next to the code as
-  `*.test.ts`. The `*.property.test.ts` tests generate configs and calls
+  `*.test.ts`, one file for each module or concept, whatever its length;
+  the line limit applies to sources only. The `*.property.test.ts` tests
+  generate configs and calls
   with fast-check and compare the results with a reference. Arbitraries
   that several property tests share sit in `*.arbitraries.ts`, which the
   build leaves out. Benchmarks sit in the package's `bench` folder as

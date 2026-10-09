@@ -100,6 +100,9 @@
         // function, which no size limit for functions can allow.
         "eslint/max-lines-per-function": "off",
         "eslint/max-statements": "off",
+        // A test file holds every test of its module or concept, whatever
+        // its length.
+        "eslint/max-lines": "off",
         // The order of variants and options decides the order of the
         // values, which the tests assert.
         "eslint/sort-keys": "off",
