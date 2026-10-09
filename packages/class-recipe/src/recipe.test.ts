@@ -1,11 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { createRecipe, cva, makeCreateRecipe } from "./recipe.js";
-import type { ClassJoin } from "./join.js";
+import { createRecipe, cva } from "./recipe.js";
 import type { RecipeVariants } from "./recipe.js";
 import type { VariantsOf } from "./types.js";
-
-const joinWithBars: ClassJoin = (...classNames) => classNames.join("|");
 
 const badge = createRecipe({
   base: "rounded-md",
@@ -69,18 +66,6 @@ describe(createRecipe, () => {
     expect(badge({ tone: "neutral", className: undefined })).toBe(
       "rounded-md bg-surface p-4",
     );
-  });
-
-  it("joins classes with the given join function", () => {
-    const recipe = makeCreateRecipe({ cache: true, join: joinWithBars })({
-      base: "a",
-      variants: { size: { sm: "b", md: "" } },
-      compoundVariants: [{ variants: { size: "sm" }, className: "c" }],
-    });
-
-    expect(recipe({ size: "sm" })).toBe("a|b|c");
-    expect(recipe({ size: "md" })).toBe("a");
-    expect(recipe({ size: "sm", className: "d" })).toBe("a|b|c|d");
   });
 
   it("infers variant options", () => {

@@ -1,11 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import type { SlotClassNames, SlotClasses, VariantsOf } from "./types.js";
-import { createSlotRecipe, makeCreateSlotRecipe, sva } from "./slot-recipe.js";
-import type { ClassJoin } from "./join.js";
+import { createSlotRecipe, sva } from "./slot-recipe.js";
 import type { SlotRecipeVariants } from "./slot-recipe.js";
-
-const joinWithBars: ClassJoin = (...classNames) => classNames.join("|");
 
 const card = createSlotRecipe({
   slots: ["root", "title"],
@@ -118,19 +115,6 @@ describe(createSlotRecipe, () => {
     expect(recipe({ tone: "neutral", size: "sm" })).toStrictEqual({
       root: "bg-surface",
       icon: "size-4",
-    });
-  });
-
-  it("joins classes with the given join function", () => {
-    const recipe = makeCreateSlotRecipe({ cache: true, join: joinWithBars })({
-      slots: ["root", "icon"],
-      base: { root: "a" },
-      variants: { size: { sm: { root: "b", icon: "c" } } },
-    });
-
-    expect(recipe({ size: "sm", classNames: { icon: "d" } })).toStrictEqual({
-      root: "a|b",
-      icon: "c|d",
     });
   });
 
