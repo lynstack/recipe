@@ -126,6 +126,28 @@ describe(createRecipe, () => {
     expect(badge({ tone: "toString" })).toBe("rounded-md p-4");
   });
 
+  it("rejects props declared without as const, which widen to string", () => {
+    const props = { tone: "danger", size: "sm" };
+
+    expectTypeOf(props).toEqualTypeOf<{ tone: string; size: string }>();
+    // @ts-expect-error tone is a string, which may name no option
+    expect(badge(props)).toBe("rounded-md bg-danger text-on-danger p-2");
+  });
+
+  it("accepts props declared with as const", () => {
+    const props = { tone: "danger", size: "sm" } as const;
+
+    expect(badge(props)).toBe("rounded-md bg-danger text-on-danger p-2");
+  });
+
+  it("accepts a boolean declared without as const", () => {
+    const toggle = createRecipe({ variants: { pressed: { true: "ring" } } });
+    const props = { pressed: true };
+
+    expectTypeOf(props).toEqualTypeOf<{ pressed: boolean }>();
+    expect(toggle(props)).toBe("ring");
+  });
+
   it("rejects undeclared default variants", () => {
     const withUnknownOption = createRecipe({
       variants: { size: { md: "p-4" } },

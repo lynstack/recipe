@@ -211,6 +211,37 @@ describe(createSlotRecipe, () => {
     });
   });
 
+  it("rejects props declared without as const, which widen to string", () => {
+    const props = { tone: "danger", size: "sm" };
+
+    expectTypeOf(props).toEqualTypeOf<{ tone: string; size: string }>();
+    // @ts-expect-error tone is a string, which may name no option
+    expect(card(props)).toStrictEqual({
+      root: "rounded-md bg-danger p-2",
+      title: "text-label text-on-danger text-sm",
+    });
+  });
+
+  it("accepts props declared with as const", () => {
+    const props = { tone: "danger", size: "sm" } as const;
+
+    expect(card(props)).toStrictEqual({
+      root: "rounded-md bg-danger p-2",
+      title: "text-label text-on-danger text-sm",
+    });
+  });
+
+  it("accepts a boolean declared without as const", () => {
+    const toggle = createSlotRecipe({
+      slots: ["root"],
+      variants: { pressed: { true: { root: "ring" } } },
+    });
+    const props = { pressed: true };
+
+    expectTypeOf(props).toEqualTypeOf<{ pressed: boolean }>();
+    expect(toggle(props)).toStrictEqual({ root: "ring" });
+  });
+
   it("rejects undeclared slots and ignores them at runtime", () => {
     const recipe = createSlotRecipe({
       slots: ["root"],
