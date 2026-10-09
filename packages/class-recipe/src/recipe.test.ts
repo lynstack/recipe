@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
+import type { CompoundVariant, RecipeVariants } from "./recipe.js";
 import { createRecipe, cva } from "./recipe.js";
-import type { RecipeVariants } from "./recipe.js";
 import type { VariantsOf } from "./types.js";
 
 const badge = createRecipe({
@@ -184,6 +184,27 @@ describe(createRecipe, () => {
 });
 
 describe("the variants of a recipe", () => {
+  it("accepts compound variants declared before the call", () => {
+    const variants = {
+      tone: { neutral: "bg-surface", danger: "bg-danger" },
+      size: { sm: "p-2", md: "p-4" },
+    } as const;
+    const compoundVariants: readonly CompoundVariant<typeof variants>[] = [
+      { variants: { tone: "danger", size: ["sm", "md"] }, className: "ring" },
+    ];
+    const recipe = createRecipe({ variants, compoundVariants });
+
+    expect(recipe({ tone: "danger", size: "sm" })).toBe("bg-danger p-2 ring");
+    expect(recipe({ tone: "neutral", size: "sm" })).toBe("bg-surface p-2");
+    const wrong: readonly CompoundVariant<typeof variants>[] = [
+      // @ts-expect-error "warning" is not a tone option
+      { variants: { tone: "warning" }, className: "ring" },
+    ];
+    const ignored = createRecipe({ variants, compoundVariants: wrong });
+
+    expect(ignored({ tone: "danger", size: "md" })).toBe("bg-danger p-4");
+  });
+
   it("adds compound classes when every condition matches", () => {
     const recipe = createRecipe({
       variants: {

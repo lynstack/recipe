@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import type { SlotClassNames, SlotClasses, VariantsOf } from "./types.js";
+import type { SlotCompoundVariant, SlotRecipeVariants } from "./slot-recipe.js";
 import { createSlotRecipe, sva } from "./slot-recipe.js";
-import type { SlotRecipeVariants } from "./slot-recipe.js";
 
 const card = createSlotRecipe({
   slots: ["root", "title"],
@@ -114,6 +114,49 @@ describe(createSlotRecipe, () => {
     });
     expect(recipe({ tone: "neutral", size: "sm" })).toStrictEqual({
       root: "bg-surface",
+      icon: "size-4",
+    });
+  });
+
+  it("accepts compound variants declared before the call", () => {
+    const variants = {
+      tone: { neutral: { root: "bg-surface" }, danger: { root: "bg-danger" } },
+      size: { sm: { icon: "size-4" }, md: { icon: "size-5" } },
+    } as const;
+    const compoundVariants: readonly SlotCompoundVariant<
+      "root" | "icon",
+      typeof variants
+    >[] = [
+      {
+        variants: { tone: "danger", size: ["sm", "md"] },
+        classNames: { icon: "text-danger" },
+      },
+    ];
+    const recipe = createSlotRecipe({
+      slots: ["root", "icon"],
+      variants,
+      compoundVariants,
+    });
+
+    expect(recipe({ tone: "danger", size: "sm" })).toStrictEqual({
+      root: "bg-danger",
+      icon: "size-4 text-danger",
+    });
+    const wrong: readonly SlotCompoundVariant<
+      "root" | "icon",
+      typeof variants
+    >[] = [
+      // @ts-expect-error label is not a slot
+      { variants: { tone: "danger" }, classNames: { label: "text-danger" } },
+    ];
+    const ignored = createSlotRecipe({
+      slots: ["root", "icon"],
+      variants,
+      compoundVariants: wrong,
+    });
+
+    expect(ignored({ tone: "danger", size: "sm" })).toStrictEqual({
+      root: "bg-danger",
       icon: "size-4",
     });
   });

@@ -8,12 +8,12 @@ import type {
   RecipeVariants,
 } from "./recipe.js";
 import type { PropsOf, SlotClasses, VariantsOf } from "./types.js";
+import type { Recipes, RecipesOptions } from "./create-recipes.js";
 import { createRecipe, cva } from "./recipe.js";
 import { createSlotRecipe, sva } from "./slot-recipe.js";
 import type { ClassJoin } from "./join.js";
 import type { CreateSlotRecipe } from "./slot-recipe.js";
 import type { RecipeOf } from "./recipe-of.js";
-import type { Recipes } from "./create-recipes.js";
 import { createRecipes } from "./create-recipes.js";
 import { cx } from "./cx.js";
 
@@ -28,6 +28,11 @@ function keepLastOfEachPrefix(...classNames: readonly string[]): string {
 }
 
 const merged = createRecipes({ join: keepLastOfEachPrefix });
+
+/** Adds numbers, which no join function does. */
+function sum(...values: readonly number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
 
 describe(createRecipes, () => {
   it("returns the default functions without a join function", () => {
@@ -135,6 +140,30 @@ describe(createRecipes, () => {
     ).toStrictEqual({ icon: "size-4", root: "p-2" });
     expect(recipes.cx(false, null)).toBe("");
     expect(calls).toStrictEqual([["w-full"], ["p-2"], ["size-4"]]);
+  });
+
+  it("accepts options declared before the call", () => {
+    const options: RecipesOptions = {
+      join: keepLastOfEachPrefix,
+      cache: false,
+    };
+    const recipes = createRecipes(options);
+    const button = recipes.cva({
+      base: "p-4",
+      variants: { size: { sm: "p-2" } },
+    });
+
+    expect(button({ size: "sm" })).toBe("p-2");
+  });
+
+  it("rejects a join function that does not take strings", () => {
+    // @ts-expect-error a join function takes and returns strings
+    const join: ClassJoin = sum;
+    // @ts-expect-error a join function takes and returns strings
+    const options: RecipesOptions = { join: sum };
+
+    expect(join).toBe(sum);
+    expect(options.join).toBe(sum);
   });
 
   it("resolves conflicts in each slot", () => {

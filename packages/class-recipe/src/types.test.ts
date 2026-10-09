@@ -3,10 +3,17 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type {
   ComposableKindRecipe,
   ComposableKindSlotRecipe,
+  ComposedSlot,
   ComposedVariants,
+  CompoundCondition,
+  DefaultVariants,
   PropsOf,
+  RecipeComposition,
+  RecipeFunction,
   SlotClasses,
   SlotRecipeProps,
+  VariantOption,
+  VariantSelection,
 } from "./types.js";
 import type {
   Recipe,
@@ -314,5 +321,147 @@ describe("a function that takes any recipe", () => {
   it("rejects such a recipe as a recipe of any selection", () => {
     // @ts-expect-error: the function may call toneRecipe without its variant.
     expect(optionsOfCallable(toneRecipe)).toStrictEqual(["tone"]);
+  });
+});
+
+/** Returns the class name of the small size of any sized recipe. */
+function smallOf(
+  recipe: RecipeFunction<{ readonly size?: "sm" | "md" }, string>,
+): string {
+  return recipe({ size: "sm" });
+}
+
+const toneVariants = {
+  tone: { neutral: "bg-gray-100", danger: "bg-red-600" },
+  size: { sm: "h-8", md: "h-10" },
+} as const;
+
+describe("the types shared with the engine", () => {
+  it("name the selection of a recipe's variants", () => {
+    const tag = cva({
+      variants: toneVariants,
+      defaultVariants: { size: "md" },
+    });
+
+    /** Passes a selection on to its recipe, as a component does. */
+    function tagClassName(
+      selection: VariantSelection<typeof toneVariants, "size">,
+    ): string {
+      return tag(selection);
+    }
+
+    expect(tagClassName({ tone: "danger" })).toBe("bg-red-600 h-10");
+    expectTypeOf<
+      VariantSelection<typeof toneVariants, "size">
+    >().toEqualTypeOf<{
+      readonly tone: "neutral" | "danger";
+      readonly size?: "sm" | "md" | undefined;
+    }>();
+    // @ts-expect-error: tone has no default, so it is required.
+    expect(tagClassName({ size: "sm" })).toBe("h-8");
+  });
+
+  it("name the options of one variant", () => {
+    const tag = cva({ variants: toneVariants });
+
+    /** Returns the class name of a tag of a size, as a component does. */
+    function sizeClassName(
+      size: VariantOption<(typeof toneVariants)["size"]>,
+    ): string {
+      return tag({ tone: "neutral", size });
+    }
+
+    expect(sizeClassName("sm")).toBe("bg-gray-100 h-8");
+    expectTypeOf<VariantOption<(typeof toneVariants)["size"]>>().toEqualTypeOf<
+      "sm" | "md"
+    >();
+    // @ts-expect-error: "lg" is not a size option.
+    expect(sizeClassName("lg")).toBe("bg-gray-100");
+  });
+
+  it("name the defaults of a config declared before the call", () => {
+    const defaultVariants: DefaultVariants<typeof toneVariants, "size"> = {
+      size: "sm",
+    };
+    const tag = cva({ variants: toneVariants, defaultVariants });
+
+    expect(tag({ tone: "danger" })).toBe("bg-red-600 h-8");
+    expectTypeOf<PropsOf<typeof tag>>().toEqualTypeOf<{
+      readonly tone: "neutral" | "danger";
+      readonly size?: "sm" | "md" | undefined;
+      readonly className?: string | undefined;
+    }>();
+    const wrong: DefaultVariants<typeof toneVariants, "size"> = {
+      // @ts-expect-error: "lg" is not a size option.
+      size: "lg",
+    };
+    expect(wrong).toStrictEqual({ size: "lg" });
+  });
+
+  it("name the condition of a compound variant declared before the call", () => {
+    const loud: CompoundCondition<typeof toneVariants> = {
+      tone: "danger",
+      size: ["sm", "md"],
+    };
+    const tag = cva({
+      variants: toneVariants,
+      compoundVariants: [{ variants: loud, className: "font-bold" }],
+    });
+
+    expect(tag({ tone: "danger", size: "sm" })).toBe(
+      "bg-red-600 h-8 font-bold",
+    );
+    expect(tag({ tone: "neutral", size: "sm" })).toBe("bg-gray-100 h-8");
+    // @ts-expect-error: "warning" is not a tone option.
+    const wrong: CompoundCondition<typeof toneVariants> = { tone: "warning" };
+    expect(wrong).toStrictEqual({ tone: "warning" });
+  });
+
+  it("name a recipe that a function of the user's takes", () => {
+    expect(smallOf(createRecipe(pillConfig))).toBe("rounded-full h-6");
+    // @ts-expect-error: button requires a tone, which smallOf leaves out.
+    expect(smallOf(button)).toBe("rounded h-8");
+  });
+
+  it("name what a recipe passes on to the recipes that compose it", () => {
+    type PillVariants = (typeof pillConfig)["variants"];
+    const pill: Recipe<
+      RecipeProps<PillVariants, "size">,
+      RecipeComposition<PillVariants, "size", string, undefined>
+    > = createRecipe(pillConfig);
+    const badge = createRecipe({ ...badgeConfig, composes: [pill] });
+
+    expect(badge({ tone: "danger", size: "sm" })).toBe(
+      "rounded-full h-6 bg-red-100",
+    );
+    expectTypeOf(pill).toEqualTypeOf(createRecipe(pillConfig));
+    expectTypeOf<PropsOf<typeof badge>>().toEqualTypeOf<{
+      readonly tone: "neutral" | "danger";
+      readonly size?: "sm" | "md" | undefined;
+      readonly className?: string | undefined;
+    }>();
+  });
+
+  it("name the slots of a slot recipe that composes others", () => {
+    const dialog = createSlotRecipe({
+      composes: [card],
+      slots: ["footer"],
+      variants: { size: { sm: { footer: "gap-2" } } },
+    });
+
+    /** Returns the class name of one slot of the dialog. */
+    function slotClassName(
+      slot: ComposedSlot<readonly [typeof card], "footer">,
+    ): string {
+      return dialog({ size: "sm" })[slot];
+    }
+
+    expect(slotClassName("root")).toBe("p-4 p-2");
+    expect(slotClassName("footer")).toBe("gap-2");
+    expectTypeOf<
+      ComposedSlot<readonly [typeof card], "footer">
+    >().toEqualTypeOf<"root" | "title" | "footer">();
+    // @ts-expect-error: body is not a slot of the dialog.
+    expect(slotClassName("body")).toBeUndefined();
   });
 });
