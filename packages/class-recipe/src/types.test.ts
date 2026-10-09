@@ -20,8 +20,8 @@ import type {
   SlotRecipeConfig,
   SlotRecipeVariants,
 } from "./slot-recipe.js";
-import { createRecipe } from "./recipe.js";
-import { createSlotRecipe } from "./slot-recipe.js";
+import { createRecipe, cva } from "./recipe.js";
+import { createSlotRecipe, sva } from "./slot-recipe.js";
 
 const button = createRecipe({
   base: "rounded",
@@ -266,5 +266,53 @@ describe("the type of the recipe of a config", () => {
     expect(badge({ tone: "neutral" })).toBe("rounded-full h-8 bg-gray-100");
     // @ts-expect-error: the recipes it composes are its last parameter.
     expectTypeOf<RecipeOf<typeof composingConfig>>().toBeFunction();
+  });
+});
+
+/** Any recipe, as the docs type it for a function that reads it. */
+type AnyRecipe = ((props: never) => string) &
+  Pick<
+    Recipe<RecipeProps<RecipeVariants, never>>,
+    "variantKeys" | "variantOptions" | "defaultVariants"
+  >;
+
+/** Any slot recipe, as the docs type it for a function that reads it. */
+type AnySlotRecipe = ((props: never) => Readonly<Record<string, string>>) &
+  Pick<
+    SlotRecipe<string, SlotRecipeProps<string, SlotRecipeVariants, never>>,
+    "variantKeys" | "variantOptions" | "defaultVariants"
+  >;
+
+/** Lists the options of each variant of any recipe. */
+function optionsOf(recipe: AnyRecipe | AnySlotRecipe): readonly string[] {
+  return recipe.variantKeys.flatMap((key) => recipe.variantOptions[key] ?? []);
+}
+
+/** Lists the options of a recipe of any selection, which it may call. */
+function optionsOfCallable(
+  recipe: Recipe<RecipeProps<RecipeVariants, never>>,
+): readonly string[] {
+  return recipe.variantKeys;
+}
+
+const toneRecipe = cva({ variants: { tone: { neutral: "", danger: "" } } });
+const sizeRecipe = cva({
+  composes: [toneRecipe],
+  variants: { size: { sm: "" } },
+});
+const toneSlotRecipe = sva({
+  slots: ["root"],
+  variants: { tone: { dark: {} } },
+});
+
+describe("a function that takes any recipe", () => {
+  it("takes a recipe with required variants as a function of never", () => {
+    expect(optionsOf(sizeRecipe)).toStrictEqual(["neutral", "danger", "sm"]);
+    expect(optionsOf(toneSlotRecipe)).toStrictEqual(["dark"]);
+  });
+
+  it("rejects such a recipe as a recipe of any selection", () => {
+    // @ts-expect-error: the function may call toneRecipe without its variant.
+    expect(optionsOfCallable(toneRecipe)).toStrictEqual(["tone"]);
   });
 });
