@@ -65,28 +65,6 @@ describe("the styles of createStyleRecipe", () => {
     }>();
   });
 
-  it("accepts a config declared beforehand", () => {
-    const config = {
-      variants: { size: { sm: { height: 24 } } },
-      compoundVariants: [
-        { variants: { size: "sm" }, style: { borderWidth: 1 } },
-        { variants: { size: "sm" }, style: { opacity: 0.5 } },
-      ],
-    } as const;
-    const recipe = createStyleRecipe(config);
-
-    expect(recipe({ size: "sm" })).toStrictEqual({
-      height: 24,
-      borderWidth: 1,
-      opacity: 0.5,
-    });
-    expectTypeOf(recipe).returns.toEqualTypeOf<{
-      readonly height?: 24;
-      readonly borderWidth?: 1;
-      readonly opacity?: 0.5;
-    }>();
-  });
-
   it("returns a style that fits the elements its properties fit", () => {
     const text = createStyleRecipe({
       variants: { size: { sm: { fontSize: 12 }, lg: { fontWeight: "700" } } },

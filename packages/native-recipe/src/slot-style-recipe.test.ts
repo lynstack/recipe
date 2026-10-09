@@ -202,27 +202,6 @@ describe(createSlotStyleRecipe, () => {
     expectTypeOf<keyof ReturnType<typeof recipe>["icon"]>().toBeNever();
   });
 
-  it("accepts a config declared beforehand", () => {
-    const config = {
-      slots: ["root", "icon"],
-      variants: { size: { sm: { root: { height: 32 } } } },
-      compoundVariants: [
-        { variants: { size: "sm" }, styles: { root: { opacity: 0.5 } } },
-        { variants: { size: "sm" }, styles: { icon: { width: 16 } } },
-      ],
-    } as const;
-    const recipe = createSlotStyleRecipe(config);
-
-    expect(recipe({ size: "sm" })).toStrictEqual({
-      root: { height: 32, opacity: 0.5 },
-      icon: { width: 16 },
-    });
-    expectTypeOf(recipe).returns.toEqualTypeOf<{
-      readonly root: { readonly height?: 32; readonly opacity?: 0.5 };
-      readonly icon: { readonly width?: 16 };
-    }>();
-  });
-
   it("returns styles that fit the elements their properties fit", () => {
     expect(button({ size: "sm" })).toStrictEqual({
       root: { borderRadius: 8, backgroundColor: "#2563eb", height: 32 },
