@@ -208,6 +208,17 @@ describe("a recipe that composes recipes", () => {
     ).toThrow("A recipe composes only recipes created by @lynstack/recipe.");
   });
 
+  it("composes only functions", () => {
+    expect(() =>
+      // @ts-expect-error: undefined is not a recipe.
+      listRecipe({ composes: [undefined], variants: {} }),
+    ).toThrow(
+      new TypeError(
+        "A recipe composes only recipes created by @lynstack/recipe. Check that the app installs one copy of @lynstack/recipe.",
+      ),
+    );
+  });
+
   it("rejects a recipe whose values have another type", () => {
     const sizes = sumRecipe({
       // @ts-expect-error: a sum recipe composes no list recipe.

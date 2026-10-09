@@ -72,6 +72,20 @@ describe("a recipe's config from untyped code", () => {
     );
   });
 
+  it("needs each compound variant to be an object", () => {
+    expect(() =>
+      listRecipe({
+        variants: { size: { sm: "a" } },
+        // @ts-expect-error: a compound variant is an object.
+        compoundVariants: [null],
+      }),
+    ).toThrow(
+      new TypeError(
+        "Compound variant 0 needs `variants`, an object of the options it matches.",
+      ),
+    );
+  });
+
   it("accepts any value, which has the type of the kind", () => {
     const recipe = listRecipe({
       variants: { size: { sm: "a" } },
