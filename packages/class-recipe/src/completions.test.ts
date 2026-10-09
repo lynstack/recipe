@@ -106,6 +106,14 @@ describe("completions in the config of cva", () => {
       ),
     ).toStrictEqual(expect.arrayContaining(["tone", "size", "className"]));
   });
+
+  it("completes the options of a call", () => {
+    expect(
+      completionsAt(
+        `const button = cva({ variants: ${variants} });\nbutton({ tone: "${cursor}" });`,
+      ),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
 });
 
 describe("completions in the config of sva", () => {
@@ -163,5 +171,145 @@ describe("completions in the config of sva", () => {
       completionsAt(`const card = sva({ slots: ["root", "label"], variants: ${slotVariants} });
       card({ classNames: { ${cursor} } });`),
     ).toStrictEqual(expect.arrayContaining(["root", "label"]));
+  });
+
+  it("completes the options of a compound variant's condition", () => {
+    expect(
+      completionsAt(`sva({
+        slots: ["root", "label"],
+        variants: ${slotVariants},
+        compoundVariants: [{ variants: { tone: "${cursor}" }, classNames: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the options of defaultVariants", () => {
+    expect(
+      completionsAt(`sva({
+        slots: ["root", "label"],
+        variants: ${slotVariants},
+        defaultVariants: { tone: "${cursor}" },
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the variant names of a call", () => {
+    expect(
+      completionsAt(`const card = sva({ slots: ["root", "label"], variants: ${slotVariants} });
+      card({ ${cursor} });`),
+    ).toStrictEqual(expect.arrayContaining(["tone", "size", "classNames"]));
+  });
+
+  it("completes the options of a call", () => {
+    expect(
+      completionsAt(`const card = sva({ slots: ["root", "label"], variants: ${slotVariants} });
+      card({ tone: "${cursor}" });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+});
+
+const composed = `const button = cva({ variants: ${variants} });`;
+const composedSlots = `const card = sva({ slots: ["root", "label"], variants: ${slotVariants} });`;
+
+describe("completions in a config that composes recipes", () => {
+  it("completes the composed variant names of defaultVariants", () => {
+    expect(
+      completionsAt(`${composed}
+      cva({ composes: [button], variants: { shape: { round: "" } }, defaultVariants: { ${cursor} } });`),
+    ).toStrictEqual(expect.arrayContaining(["tone", "size", "shape"]));
+  });
+
+  it("completes the composed options of defaultVariants", () => {
+    expect(
+      completionsAt(`${composed}
+      cva({ composes: [button], variants: { shape: { round: "" } }, defaultVariants: { tone: "${cursor}" } });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the composed variant names of a compound variant's condition", () => {
+    expect(
+      completionsAt(`${composed}
+      cva({
+        composes: [button],
+        variants: { shape: { round: "" } },
+        compoundVariants: [{ variants: { ${cursor} }, className: "" }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["tone", "size", "shape"]));
+  });
+
+  it("completes the composed options of a compound variant's condition", () => {
+    expect(
+      completionsAt(`${composed}
+      cva({
+        composes: [button],
+        variants: { shape: { round: "" } },
+        compoundVariants: [{ variants: { tone: "${cursor}" }, className: "" }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the composed variant names of a slot recipe's defaultVariants", () => {
+    expect(
+      completionsAt(`${composedSlots}
+      sva({ composes: [card], slots: ["icon"], variants: { shape: { round: {} } }, defaultVariants: { ${cursor} } });`),
+    ).toStrictEqual(expect.arrayContaining(["tone", "size", "shape"]));
+  });
+
+  it("completes the composed options of a slot recipe's defaultVariants", () => {
+    expect(
+      completionsAt(`${composedSlots}
+      sva({ composes: [card], slots: ["icon"], variants: { shape: { round: {} } }, defaultVariants: { tone: "${cursor}" } });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the composed variant names of a slot recipe's compound variant", () => {
+    expect(
+      completionsAt(`${composedSlots}
+      sva({
+        composes: [card],
+        slots: ["icon"],
+        variants: { shape: { round: {} } },
+        compoundVariants: [{ variants: { ${cursor} }, classNames: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["tone", "size", "shape"]));
+  });
+
+  it("completes the composed options of a slot recipe's compound variant", () => {
+    expect(
+      completionsAt(`${composedSlots}
+      sva({
+        composes: [card],
+        slots: ["icon"],
+        variants: { shape: { round: {} } },
+        compoundVariants: [{ variants: { tone: "${cursor}" }, classNames: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the composed slot names of base", () => {
+    expect(
+      completionsAt(`${composedSlots}
+      sva({ composes: [card], slots: ["icon"], base: { ${cursor} }, variants: {} });`),
+    ).toStrictEqual(expect.arrayContaining(["root", "label", "icon"]));
+  });
+
+  it("completes the composed slot names of a compound variant", () => {
+    expect(
+      completionsAt(`${composedSlots}
+      sva({
+        composes: [card],
+        slots: ["icon"],
+        variants: {},
+        compoundVariants: [{ variants: { tone: "danger" }, classNames: { ${cursor} } }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["root", "label", "icon"]));
+  });
+
+  it("completes the composed slot names of a call's classNames", () => {
+    expect(
+      completionsAt(`${composedSlots}
+      const dialog = sva({ composes: [card], slots: ["icon"], variants: {} });
+      dialog({ classNames: { ${cursor} } });`),
+    ).toStrictEqual(expect.arrayContaining(["root", "label", "icon"]));
   });
 });
