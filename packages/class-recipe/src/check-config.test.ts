@@ -15,6 +15,34 @@ describe("a recipe's config from untyped code", () => {
     );
   });
 
+  it("needs a config object", () => {
+    expect(() =>
+      // @ts-expect-error: a recipe needs a config.
+      createRecipe(),
+    ).toThrow(new TypeError("A recipe needs a config object."));
+  });
+
+  it("needs an object of the options of each variant", () => {
+    expect(() =>
+      // @ts-expect-error: a variant is an object of its options.
+      createRecipe({ variants: { size: "h-8" } }),
+    ).toThrow(
+      new TypeError('The variant "size" needs an object of its options.'),
+    );
+  });
+
+  it("needs an array of compound variants", () => {
+    expect(() =>
+      createRecipe({
+        variants: { size: { sm: "h-8" } },
+        // @ts-expect-error: compoundVariants is an array.
+        compoundVariants: { variants: { size: "sm" }, className: "px-3" },
+      }),
+    ).toThrow(
+      new TypeError("`compoundVariants` needs an array of compound variants."),
+    );
+  });
+
   it("needs strings of classes", () => {
     expect(() =>
       // @ts-expect-error: base is a string.
