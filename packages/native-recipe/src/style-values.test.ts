@@ -289,6 +289,82 @@ describe("the styles of a config declared before the call", () => {
     });
   });
 
+  it("rejects values that only a text or image style rejects in the base style", () => {
+    const text = { base: { textAlign: "middle" }, variants: {} } as const;
+    const image = { base: { resizeMode: "zoom" }, variants: {} } as const;
+    const slotText = {
+      slots: ["root"],
+      base: { root: { textAlign: "middle" } },
+      variants: {},
+    } as const;
+    const slotImage = {
+      slots: ["root"],
+      base: { root: { resizeMode: "zoom" } },
+      variants: {},
+    } as const;
+
+    // @ts-expect-error "middle" is not a text alignment
+    const textRecipe = createStyleRecipe(text);
+    // @ts-expect-error "zoom" is not a resize mode
+    const imageRecipe = createStyleRecipe(image);
+    // @ts-expect-error "middle" is not a text alignment
+    const slotTextRecipe = createSlotStyleRecipe(slotText);
+    // @ts-expect-error "zoom" is not a resize mode
+    const slotImageRecipe = createSlotStyleRecipe(slotImage);
+
+    expect(textRecipe()).toStrictEqual({ textAlign: "middle" });
+    expect(imageRecipe()).toStrictEqual({ resizeMode: "zoom" });
+    expect(slotTextRecipe()).toStrictEqual({ root: { textAlign: "middle" } });
+    expect(slotImageRecipe()).toStrictEqual({ root: { resizeMode: "zoom" } });
+  });
+
+  it("rejects values that only a text or image style rejects in compound variants", () => {
+    const text = {
+      variants: { size: { sm: {} } },
+      compoundVariants: [
+        { variants: { size: "sm" }, style: { textAlign: "middle" } },
+      ],
+    } as const;
+    const image = {
+      variants: { size: { sm: {} } },
+      compoundVariants: [
+        { variants: { size: "sm" }, style: { resizeMode: "zoom" } },
+      ],
+    } as const;
+    const slotText = {
+      slots: ["root"],
+      variants: { size: { sm: {} } },
+      compoundVariants: [
+        { variants: { size: "sm" }, styles: { root: { textAlign: "middle" } } },
+      ],
+    } as const;
+    const slotImage = {
+      slots: ["root"],
+      variants: { size: { sm: {} } },
+      compoundVariants: [
+        { variants: { size: "sm" }, styles: { root: { resizeMode: "zoom" } } },
+      ],
+    } as const;
+
+    // @ts-expect-error "middle" is not a text alignment
+    const textRecipe = createStyleRecipe(text);
+    // @ts-expect-error "zoom" is not a resize mode
+    const imageRecipe = createStyleRecipe(image);
+    // @ts-expect-error "middle" is not a text alignment
+    const slotTextRecipe = createSlotStyleRecipe(slotText);
+    // @ts-expect-error "zoom" is not a resize mode
+    const slotImageRecipe = createSlotStyleRecipe(slotImage);
+
+    expect(textRecipe({ size: "sm" })).toStrictEqual({ textAlign: "middle" });
+    expect(imageRecipe({ size: "sm" })).toStrictEqual({ resizeMode: "zoom" });
+    expect(slotTextRecipe({ size: "sm" })).toStrictEqual({
+      root: { textAlign: "middle" },
+    });
+    expect(slotImageRecipe({ size: "sm" })).toStrictEqual({
+      root: { resizeMode: "zoom" },
+    });
+  });
+
   it("keeps the variants of a config whose options fit a text style", () => {
     const style = {
       variants: { align: { center: { textAlign: "center" } } },
