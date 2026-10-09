@@ -297,3 +297,170 @@ describe("completions in a themed config being written", () => {
     );
   });
 });
+
+const themedConfigs = [
+  ["(theme) =>", "theme.gap"],
+  ["() =>", "themed.themeToken.gap"],
+] as const;
+
+describe.each(themedConfigs)(
+  "completions in the config of a themed style recipe, %s",
+  (parameter, gap) => {
+    const recipe = (config: string): string =>
+      `${themed}\nthemed.createStyleRecipe(${parameter} ({ ${config} }));`;
+
+    it("completes the style properties of base", () => {
+      expect(
+        completionsAt(
+          recipe(`base: { gap: ${gap}, ${cursor} }, variants: ${variants},`),
+        ),
+      ).toStrictEqual(expect.arrayContaining(["margin", "opacity", "color"]));
+    });
+
+    it("completes the style properties of an option", () => {
+      expect(
+        completionsAt(
+          recipe(
+            `base: { gap: ${gap} }, variants: { tone: { neutral: { ${cursor} } } },`,
+          ),
+        ),
+      ).toStrictEqual(expect.arrayContaining(["margin", "opacity", "color"]));
+    });
+
+    it("completes the options of defaultVariants", () => {
+      expect(
+        completionsAt(
+          recipe(
+            `base: { gap: ${gap} }, variants: ${variants}, defaultVariants: { tone: "${cursor}" },`,
+          ),
+        ),
+      ).toStrictEqual(["danger", "neutral"]);
+    });
+  },
+);
+
+describe.each(themedConfigs)(
+  "completions in the config of a themed slot style recipe, %s",
+  (parameter, gap) => {
+    const recipe = (config: string): string =>
+      `${themed}\nthemed.createSlotStyleRecipe(${parameter} ({ slots: ["root", "label"], ${config} }));`;
+
+    it("completes the slot names of base", () => {
+      expect(
+        completionsAt(
+          recipe(
+            `base: { root: { gap: ${gap} }, ${cursor} }, variants: ${slotVariants},`,
+          ),
+        ),
+      ).toStrictEqual(["label"]);
+    });
+
+    it("completes the style properties of a slot of base", () => {
+      expect(
+        completionsAt(
+          recipe(
+            `base: { root: { gap: ${gap}, ${cursor} } }, variants: ${slotVariants},`,
+          ),
+        ),
+      ).toStrictEqual(expect.arrayContaining(["margin", "opacity", "color"]));
+    });
+
+    it("completes the slot names of an option", () => {
+      expect(
+        completionsAt(
+          recipe(
+            `base: { root: { gap: ${gap} } }, variants: { tone: { neutral: { ${cursor} } } },`,
+          ),
+        ),
+      ).toStrictEqual(expect.arrayContaining(["root", "label"]));
+    });
+
+    it("completes the style properties of a slot of an option", () => {
+      expect(
+        completionsAt(
+          recipe(
+            `base: { root: { gap: ${gap} } }, variants: { tone: { neutral: { label: { ${cursor} } } } },`,
+          ),
+        ),
+      ).toStrictEqual(expect.arrayContaining(["margin", "opacity", "color"]));
+    });
+
+    it("completes the options of defaultVariants", () => {
+      expect(
+        completionsAt(
+          recipe(
+            `base: { root: { gap: ${gap} } }, variants: ${slotVariants}, defaultVariants: { tone: "${cursor}" },`,
+          ),
+        ),
+      ).toStrictEqual(["danger", "neutral"]);
+    });
+  },
+);
+
+describe("completions in a call of a recipe", () => {
+  it("completes the options of a variant of a style recipe", () => {
+    expect(
+      completionsAt(
+        `const button = createStyleRecipe({ variants: ${variants} });\nbutton({ tone: "${cursor}" });`,
+      ),
+    ).toStrictEqual(["danger", "neutral"]);
+  });
+
+  it("completes the options of a variant of a slot style recipe", () => {
+    expect(
+      completionsAt(
+        `const field = createSlotStyleRecipe({ slots: ["root"], variants: ${slotVariants} });\nfield({ tone: "${cursor}" });`,
+      ),
+    ).toStrictEqual(["danger", "neutral"]);
+  });
+});
+
+const composed = `const control = createStyleRecipe({ variants: { size: { sm: {}, md: {} } } });
+const field = createSlotStyleRecipe({ slots: ["root", "label"], variants: { invalid: { true: {} } } });`;
+const composesControl = `composes: [control], variants: { tone: { neutral: {} } },`;
+const composesField = `composes: [field], slots: ["icon"], variants: { dense: { true: {} } },`;
+
+describe("completions in a config that composes recipes", () => {
+  it.each([
+    [
+      `createStyleRecipe({ ${composesControl} defaultVariants: { ${cursor} } });`,
+      ["size", "tone"],
+    ],
+    [
+      `createStyleRecipe({ ${composesControl} defaultVariants: { size: "${cursor}" } });`,
+      ["md", "sm"],
+    ],
+    [
+      `createStyleRecipe({ ${composesControl} compoundVariants: [{ variants: { ${cursor} }, style: {} }] });`,
+      ["size", "tone"],
+    ],
+    [
+      `createStyleRecipe({ ${composesControl} compoundVariants: [{ variants: { size: "${cursor}" }, style: {} }] });`,
+      ["md", "sm"],
+    ],
+    [
+      `createSlotStyleRecipe({ ${composesField} defaultVariants: { ${cursor} } });`,
+      ["dense", "invalid"],
+    ],
+    [
+      `createSlotStyleRecipe({ ${composesField} compoundVariants: [{ variants: { ${cursor} }, styles: {} }] });`,
+      ["dense", "invalid"],
+    ],
+    [
+      `createSlotStyleRecipe({ composes: [field], slots: ["icon"], base: { ${cursor} }, variants: {} });`,
+      ["icon", "label", "root"],
+    ],
+    [
+      `createSlotStyleRecipe({ composes: [field], slots: ["icon"], variants: { dense: { true: { ${cursor} } } } });`,
+      ["icon", "label", "root"],
+    ],
+    [
+      `createSlotStyleRecipe({ ${composesField} compoundVariants: [{ variants: { dense: true }, styles: { ${cursor} } }] });`,
+      ["icon", "label", "root"],
+    ],
+  ] as const)("completes in %s", (source, names) => {
+    expect(new Set(completionsAt(`${composed}\n${source}`))).toStrictEqual(
+      new Set(names),
+    );
+  });
+});
