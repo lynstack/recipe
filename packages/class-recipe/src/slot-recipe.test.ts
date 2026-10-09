@@ -465,6 +465,48 @@ describe("a slot recipe with variant names not known at compile time", () => {
   });
 });
 
+describe("the options and defaults of a slot recipe's variants", () => {
+  it("lists the options and defaults of a slot recipe's variants", () => {
+    const recipe = createSlotRecipe({
+      slots: ["root", "title"],
+      variants: {
+        size: { 2: { root: "p-2" }, 1: { root: "p-1" } },
+        tone: { neutral: { root: "bg-surface" } },
+      },
+      defaultVariants: { size: 2 },
+    });
+
+    expect(recipe.variantOptions).toStrictEqual({
+      size: ["1", "2"],
+      tone: ["neutral"],
+    });
+    expect(recipe.defaultVariants).toStrictEqual({ size: "2" });
+    expectTypeOf(recipe.variantOptions).toEqualTypeOf<{
+      readonly size: readonly ("1" | "2")[];
+      readonly tone: readonly "neutral"[];
+    }>();
+    expectTypeOf(recipe.defaultVariants).toEqualTypeOf<{
+      readonly size: "1" | "2";
+    }>();
+  });
+
+  it("lists every variant when the names are not known", () => {
+    const variants: Record<string, Record<string, Record<string, string>>> = {
+      size: { sm: { root: "p-2" } },
+    };
+    const recipe = createSlotRecipe({ slots: ["root"], variants });
+
+    expect(recipe.variantOptions).toStrictEqual({ size: ["sm"] });
+    expect(recipe.defaultVariants).toStrictEqual({});
+    expectTypeOf(recipe.variantOptions).toEqualTypeOf<
+      Readonly<Record<string, readonly string[]>>
+    >();
+    expectTypeOf(recipe.defaultVariants).toEqualTypeOf<
+      Readonly<Record<string, string>>
+    >();
+  });
+});
+
 describe(sva, () => {
   it("is createSlotRecipe", () => {
     expect(sva).toBe(createSlotRecipe);

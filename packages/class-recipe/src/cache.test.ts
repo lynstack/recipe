@@ -19,6 +19,21 @@ function recordingJoin(): {
   };
 }
 
+describe("the cache of a recipe", () => {
+  it("caches a false option that a boolean variant does not declare", () => {
+    const { calls, join } = recordingJoin();
+    const recipe = createRecipes({ join }).cva({
+      base: "inline-flex",
+      variants: { loading: { true: "cursor-wait" } },
+    });
+
+    expect(recipe({ loading: false })).toBe("inline-flex");
+    expect(recipe({ loading: false })).toBe("inline-flex");
+    expect(recipe()).toBe("inline-flex");
+    expect(calls).toStrictEqual([["inline-flex"]]);
+  });
+});
+
 describe("the cache setting of a recipe's config", () => {
   it("builds the class name on every call of that recipe only", () => {
     const { calls, join } = recordingJoin();
