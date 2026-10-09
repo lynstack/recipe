@@ -210,6 +210,35 @@ describe("the type of the themed recipe of a config", () => {
     );
   });
 
+  it("rejects a recipe whose config function reads themeToken", () => {
+    const tokenChipConfig = () =>
+      ({
+        base: { borderRadius: themed.themeToken.radius },
+        variants: { tone: { primary: { opacity: 1 } } },
+      }) as const;
+    const tokenTagConfig = () =>
+      ({
+        slots: ["root"],
+        base: { root: { gap: themed.themeToken.gap } },
+        variants: {},
+      }) as const;
+
+    const chip = themed.createStyleRecipe(tokenChipConfig);
+    const tag = themed.createSlotStyleRecipe(tokenTagConfig);
+    // @ts-expect-error the type reads the theme from a typed parameter
+    const annotatedChip: ThemedStyleRecipeOf<typeof tokenChipConfig> = chip;
+    // @ts-expect-error the type reads the theme from a typed parameter
+    const annotatedTag: ThemedSlotStyleRecipeOf<typeof tokenTagConfig> = tag;
+
+    expect(chip(light, { tone: "primary" })).toStrictEqual({
+      borderRadius: 8,
+      opacity: 1,
+    });
+    expect(tag(light)).toStrictEqual({ root: { gap: 4 } });
+    expect(annotatedChip).toBe(chip);
+    expect(annotatedTag).toBe(tag);
+  });
+
   it("composes the themed slot recipes that its last parameter lists", () => {
     const tag: ThemedSlotStyleRecipeOf<typeof tagConfig> =
       themed.createSlotStyleRecipe(tagConfig);
