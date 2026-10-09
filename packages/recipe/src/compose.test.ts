@@ -153,20 +153,6 @@ describe("a recipe that composes recipes", () => {
     expect(builds()).toBe(1);
   });
 
-  it("caches its results unless its own config turns the cache off", () => {
-    const { builds, recipe } = countingListRecipe();
-    const cached = recipe({ variants: { size: { sm: "a" } } });
-    const uncached = listRecipe({
-      composes: [cached],
-      variants: {},
-      cache: false,
-    });
-
-    expect(uncached({ size: "sm" })).toStrictEqual(["a"]);
-    expect(uncached({ size: "sm" })).not.toBe(uncached({ size: "sm" }));
-    expect(builds()).toBe(0);
-  });
-
   it("reduces nothing for a recipe without a base", () => {
     const sizes = listRecipe({ variants: { size: { sm: "a" } } });
     const tones = listRecipe({

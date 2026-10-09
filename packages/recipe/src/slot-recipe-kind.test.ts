@@ -110,16 +110,6 @@ describe(createSlotRecipeKind, () => {
     });
   });
 
-  it("builds the result on every call without the cache", () => {
-    const recipe = createSlotRecipeKind({ ...styleKind, cache: false })({
-      slots: ["root"],
-      variants: { size: { sm: { root: { height: 32 } } } },
-    });
-
-    expect(recipe({ size: "sm" })).not.toBe(recipe({ size: "sm" }));
-    expect(recipe({ size: "sm" })).toStrictEqual({ root: { height: 32 } });
-  });
-
   it("adds nothing for an undeclared option and does not cache it", () => {
     // @ts-expect-error "xl" is not a size option
     const result = button({ size: "xl" });

@@ -5,6 +5,37 @@ import { createSlotRecipeKind } from "./slot-recipe-kind.js";
 
 type Style = Readonly<Record<string, number>>;
 
+const listRecipe = createRecipeKind({
+  initial: (base: string | undefined): readonly string[] =>
+    base === undefined ? [] : [base],
+  reduce: (list: readonly string[], value: string): readonly string[] => [
+    ...list,
+    value,
+  ],
+});
+
+/** Returns a list recipe kind that counts the results it builds. */
+function countingListRecipe(options: { readonly cache?: boolean } = {}): {
+  readonly builds: () => number;
+  readonly recipe: typeof listRecipe;
+} {
+  let builds = 0;
+  return {
+    builds: () => builds,
+    recipe: createRecipeKind({
+      ...options,
+      initial: (): readonly string[] => {
+        builds += 1;
+        return [];
+      },
+      reduce: (list: readonly string[], value: string): readonly string[] => [
+        ...list,
+        value,
+      ],
+    }),
+  };
+}
+
 /** A style kind that counts the results it builds. */
 function countingStyleKind(cache?: boolean): {
   readonly builds: () => number;
@@ -106,5 +137,103 @@ describe("the cache setting of a slot recipe's config", () => {
     });
 
     expect(card({ size: "sm" })).toStrictEqual({ root: { height: 32 } });
+  });
+});
+
+describe("the cache of a recipe", () => {
+  it("calls initial for each result it builds", () => {
+    const { builds, recipe } = countingListRecipe();
+    const sizes = recipe({ variants: { size: { sm: "a", lg: "b" } } });
+
+    expect(sizes({ size: "sm" })).toStrictEqual(["a"]);
+    expect(sizes({ size: "lg" })).toStrictEqual(["b"]);
+    expect(builds()).toBe(2);
+  });
+
+  it("returns the same result for the same selection", () => {
+    const { builds, recipe } = countingListRecipe();
+    const sizes = recipe({
+      variants: { size: { sm: "a", lg: "b" } },
+      defaultVariants: { size: "sm" },
+    });
+
+    expect(sizes({ size: "sm" })).toBe(sizes());
+    expect(builds()).toBe(1);
+  });
+
+  it("caches the results of each recipe on its own", () => {
+    const { builds, recipe } = countingListRecipe();
+    const first = recipe({ variants: { size: { sm: "a" } } });
+    const second = recipe({ variants: { size: { sm: "b" } } });
+
+    expect(first({ size: "sm" })).toStrictEqual(["a"]);
+    expect(second({ size: "sm" })).toStrictEqual(["b"]);
+    expect(builds()).toBe(2);
+  });
+
+  it("caches an undefined result", () => {
+    let builds = 0;
+    const lastValue = createRecipeKind({
+      initial: (base: string | undefined): string | undefined => {
+        builds += 1;
+        return base;
+      },
+      reduce: (_last: string | undefined, value: string) => value,
+    });
+    const label = lastValue({ variants: { muted: { true: "muted" } } });
+
+    expect(label()).toBeUndefined();
+    expect(label({ muted: false })).toBeUndefined();
+    expect(builds).toBe(1);
+  });
+
+  it("builds the result on every call without the cache", () => {
+    const { builds, recipe } = countingListRecipe({ cache: false });
+    const sizes = recipe({ variants: { size: { sm: "a" } } });
+
+    expect(sizes({ size: "sm" })).toStrictEqual(sizes({ size: "sm" }));
+    expect(builds()).toBe(2);
+  });
+
+  it("adds nothing for an undeclared option and does not cache it", () => {
+    const { builds, recipe } = countingListRecipe();
+    const sizes = recipe({
+      variants: { size: { sm: "a" }, tone: { danger: "b" } },
+    });
+
+    // @ts-expect-error: "xl" is not an option of size.
+    expect(sizes({ size: "xl", tone: "danger" })).toStrictEqual(["b"]);
+    // @ts-expect-error: "xl" is not an option of size.
+    expect(sizes({ size: "xl", tone: "danger" })).toStrictEqual(["b"]);
+    expect(builds()).toBe(2);
+  });
+});
+
+describe("the cache of a slot recipe", () => {
+  it("builds the result on every call without the cache", () => {
+    const { kind } = countingStyleKind(false);
+    const recipe = createSlotRecipeKind(kind)({
+      slots: ["root"],
+      variants: { size: { sm: { root: { height: 32 } } } },
+    });
+
+    expect(recipe({ size: "sm" })).not.toBe(recipe({ size: "sm" }));
+    expect(recipe({ size: "sm" })).toStrictEqual({ root: { height: 32 } });
+  });
+});
+
+describe("the cache of a recipe that composes others", () => {
+  it("caches its results unless its own config turns the cache off", () => {
+    const { builds, recipe } = countingListRecipe();
+    const cached = recipe({ variants: { size: { sm: "a" } } });
+    const uncached = listRecipe({
+      composes: [cached],
+      variants: {},
+      cache: false,
+    });
+
+    expect(uncached({ size: "sm" })).toStrictEqual(["a"]);
+    expect(uncached({ size: "sm" })).not.toBe(uncached({ size: "sm" }));
+    expect(builds()).toBe(0);
   });
 });

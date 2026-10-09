@@ -20,28 +20,6 @@ const listRecipe = createRecipeKind({
   ],
 });
 
-/** Returns a list recipe kind that counts the results it builds. */
-function countingListRecipe(options: { readonly cache?: boolean } = {}): {
-  readonly builds: () => number;
-  readonly recipe: typeof listRecipe;
-} {
-  let builds = 0;
-  return {
-    builds: () => builds,
-    recipe: createRecipeKind({
-      ...options,
-      initial: (): readonly string[] => {
-        builds += 1;
-        return [];
-      },
-      reduce: (list: readonly string[], value: string): readonly string[] => [
-        ...list,
-        value,
-      ],
-    }),
-  };
-}
-
 const text = styleRecipe({
   base: { color: "black" },
   variants: {
@@ -93,15 +71,6 @@ describe(createRecipeKind, () => {
     expect(recipe({ size: "sm" })).toStrictEqual(["a"]);
   });
 
-  it("calls initial for each result it builds", () => {
-    const { builds, recipe } = countingListRecipe();
-    const sizes = recipe({ variants: { size: { sm: "a", lg: "b" } } });
-
-    expect(sizes({ size: "sm" })).toStrictEqual(["a"]);
-    expect(sizes({ size: "lg" })).toStrictEqual(["b"]);
-    expect(builds()).toBe(2);
-  });
-
   it("returns the accumulator without finish", () => {
     const recipe = listRecipe({ variants: { size: { sm: "a" } } });
 
@@ -138,64 +107,6 @@ describe(createRecipeKind, () => {
     const props = { tone: "danger", style: { margin: 0 } } as const;
 
     expect(text(props)).toBe(text({ tone: "danger" }));
-  });
-
-  it("returns the same result for the same selection", () => {
-    const { builds, recipe } = countingListRecipe();
-    const sizes = recipe({
-      variants: { size: { sm: "a", lg: "b" } },
-      defaultVariants: { size: "sm" },
-    });
-
-    expect(sizes({ size: "sm" })).toBe(sizes());
-    expect(builds()).toBe(1);
-  });
-
-  it("caches the results of each recipe on its own", () => {
-    const { builds, recipe } = countingListRecipe();
-    const first = recipe({ variants: { size: { sm: "a" } } });
-    const second = recipe({ variants: { size: { sm: "b" } } });
-
-    expect(first({ size: "sm" })).toStrictEqual(["a"]);
-    expect(second({ size: "sm" })).toStrictEqual(["b"]);
-    expect(builds()).toBe(2);
-  });
-
-  it("caches an undefined result", () => {
-    let builds = 0;
-    const lastValue = createRecipeKind({
-      initial: (base: string | undefined): string | undefined => {
-        builds += 1;
-        return base;
-      },
-      reduce: (_last: string | undefined, value: string) => value,
-    });
-    const label = lastValue({ variants: { muted: { true: "muted" } } });
-
-    expect(label()).toBeUndefined();
-    expect(label({ muted: false })).toBeUndefined();
-    expect(builds).toBe(1);
-  });
-
-  it("builds the result on every call without the cache", () => {
-    const { builds, recipe } = countingListRecipe({ cache: false });
-    const sizes = recipe({ variants: { size: { sm: "a" } } });
-
-    expect(sizes({ size: "sm" })).toStrictEqual(sizes({ size: "sm" }));
-    expect(builds()).toBe(2);
-  });
-
-  it("adds nothing for an undeclared option and does not cache it", () => {
-    const { builds, recipe } = countingListRecipe();
-    const sizes = recipe({
-      variants: { size: { sm: "a" }, tone: { danger: "b" } },
-    });
-
-    // @ts-expect-error: "xl" is not an option of size.
-    expect(sizes({ size: "xl", tone: "danger" })).toStrictEqual(["b"]);
-    // @ts-expect-error: "xl" is not an option of size.
-    expect(sizes({ size: "xl", tone: "danger" })).toStrictEqual(["b"]);
-    expect(builds()).toBe(2);
   });
 
   it("ignores changes to the config after the recipe is created", () => {
