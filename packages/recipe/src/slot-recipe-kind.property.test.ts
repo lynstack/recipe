@@ -14,11 +14,11 @@ import {
 import { describe, expect, it } from "vitest";
 import type { Arbitrary } from "fast-check";
 
+import { entriesOf, own } from "./recipe-kind.arbitraries.js";
+import type { ByName } from "./recipe-kind.arbitraries.js";
 import type { RecipeKind } from "./types.js";
 import { createRecipeKind } from "./recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";
-
-type ByName<Value> = Readonly<Record<string, Value>>;
 
 interface Config {
   readonly slots: readonly string[];
@@ -30,19 +30,6 @@ interface Config {
   }[];
   readonly defaultVariants: ByName<unknown>;
   readonly selections: readonly (ByName<unknown> | undefined)[];
-}
-
-function entriesOf<Value>(
-  names: readonly string[],
-  valueOfName: (name: string) => Arbitrary<Value>,
-): Arbitrary<ByName<Value>> {
-  const values = names.map((name) =>
-    valueOfName(name).map((value): readonly [string, Value] => [name, value]),
-  );
-  return tuple(...values).map(
-    (list: readonly (readonly [string, Value])[]): ByName<Value> =>
-      Object.fromEntries(list),
-  );
 }
 
 function configOf(
@@ -127,10 +114,6 @@ const config = tuple(slotsOfConfig, variantsOfConfig).chain(
     readonly (readonly [string, readonly string[]])[],
   ]) => configOf(slots, new Map(variants)),
 );
-
-function own<Value>(values: ByName<Value>, key: string): Value | undefined {
-  return Object.hasOwn(values, key) ? values[key] : undefined;
-}
 
 function kindOf(
   cache: boolean,

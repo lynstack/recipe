@@ -2,7 +2,6 @@ import { assert, property } from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Arbitrary } from "fast-check";
 
-import type { ByName, Case } from "./compose.arbitraries.js";
 import type {
   ComposableKindRecipe,
   ComposableKindSlotRecipe,
@@ -16,6 +15,8 @@ import {
   valueOf,
   valuesBySlot,
 } from "./compose.arbitraries.js";
+import type { ByName } from "./recipe-kind.arbitraries.js";
+import type { Case } from "./compose.arbitraries.js";
 import type { RecipeKind } from "./types.js";
 import { createRecipeKind } from "./recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";

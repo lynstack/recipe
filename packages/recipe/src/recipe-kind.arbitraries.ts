@@ -157,6 +157,7 @@ function own<Value>(
 }
 
 export {
+  entriesOf,
   isBooleanName,
   narrowConfig,
   optionName,

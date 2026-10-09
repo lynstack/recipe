@@ -12,12 +12,13 @@ import {
 } from "fast-check";
 import type { Arbitrary } from "fast-check";
 
+import { entriesOf, own } from "./recipe-kind.arbitraries.js";
+import type { ByName } from "./recipe-kind.arbitraries.js";
+
 /**
  * The configs and calls that the property tests of composing generate, and
  * the one config that the configs of a case stand for.
  */
-
-type ByName<Value> = Readonly<Record<string, Value>>;
 
 interface Layer<Value> {
   readonly slots: readonly string[];
@@ -40,19 +41,6 @@ type SlotValues = ByName<unknown>;
 const variantNames = ["size", "tone", "0", "valueOf", "__proto__"];
 const optionNames = ["sm", "md", "true", "false", "0", "valueOf"];
 const slotNames = ["root", "label", "__proto__"];
-
-function entriesOf<Value>(
-  names: readonly string[],
-  valueOfName: (name: string) => Arbitrary<Value>,
-): Arbitrary<ByName<Value>> {
-  const entries = names.map((name) =>
-    valueOfName(name).map((value): readonly [string, Value] => [name, value]),
-  );
-  return tuple(...entries).map(
-    (list: readonly (readonly [string, Value])[]): ByName<Value> =>
-      Object.fromEntries(list),
-  );
-}
 
 const optionValue = constantFrom(...optionNames, "x", true, 0, undefined, null);
 
@@ -136,15 +124,6 @@ const unique = (names: readonly string[]): readonly string[] => [
   ...new Set(names),
 ];
 
-function own<Value>(
-  values: ByName<Value> | undefined,
-  key: string,
-): Value | undefined {
-  return values !== undefined && Object.hasOwn(values, key)
-    ? values[key]
-    : undefined;
-}
-
 /** The layers as one config, each value made by `toValue` from theirs. */
 function flatConfigOf<Value, Flat>(
   layers: readonly Layer<Value>[],
@@ -208,4 +187,4 @@ export {
   valueOf,
   valuesBySlot,
 };
-export type { ByName, Case, Layer, SlotValues };
+export type { Case, Layer, SlotValues };
