@@ -180,8 +180,12 @@ describe("a compound variant of a recipe", () => {
       // @ts-expect-error: lg is not an option of size.
       variants: { size: "lg" },
     };
+    const sized = styleRecipe({
+      compoundVariants: [compound],
+      variants: sizes,
+    });
 
-    expect(compound.variants).toStrictEqual({ size: "lg" });
+    expect(sized({ size: "sm" })).toStrictEqual({ padding: 4 });
   });
 });
 
@@ -210,8 +214,13 @@ describe("a compound variant of a slot recipe", () => {
       value: { label: { fontWeight: 700 } },
       variants: { tone: "danger" },
     };
+    const field = slotStyleRecipe({
+      compoundVariants: [compound],
+      slots: ["root"],
+      variants: { tone: { danger: { root: { color: "red" } }, neutral: {} } },
+    });
 
-    expect(compound.value).toStrictEqual({ label: { fontWeight: 700 } });
+    expect(field({ tone: "danger" })).toStrictEqual({ root: { color: "red" } });
   });
 });
 
@@ -234,7 +243,8 @@ describe("the values of some slots", () => {
   it("reject a slot they do not name", () => {
     // @ts-expect-error: label is not a slot.
     const base: SlotValues<"root", Style> = { label: { padding: 4 } };
+    const field = slotStyleRecipe({ base, slots: ["root"], variants: {} });
 
-    expect(base).toStrictEqual({ label: { padding: 4 } });
+    expect(field()).toStrictEqual({ root: {} });
   });
 });

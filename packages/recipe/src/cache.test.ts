@@ -83,8 +83,8 @@ describe("the cache setting of a recipe's config", () => {
     expect(builds()).toBe(1);
   });
 
-  it("rejects a setting that is not a boolean", () => {
-    const { kind } = countingStyleKind();
+  it("rejects a setting that is not a boolean, and caches when it is truthy", () => {
+    const { builds, kind } = countingStyleKind(false);
     const sizes = createRecipeKind(kind)({
       // @ts-expect-error cache must be a boolean
       cache: "no",
@@ -92,6 +92,8 @@ describe("the cache setting of a recipe's config", () => {
     });
 
     expect(sizes({ size: "sm" })).toStrictEqual({ height: 32 });
+    expect(sizes({ size: "sm" })).toBe(sizes({ size: "sm" }));
+    expect(builds()).toBe(1);
   });
 });
 
@@ -127,8 +129,8 @@ describe("the cache setting of a slot recipe's config", () => {
     expect(builds()).toBe(1);
   });
 
-  it("rejects a setting that is not a boolean", () => {
-    const { kind } = countingStyleKind();
+  it("rejects a setting that is not a boolean, and caches when it is truthy", () => {
+    const { builds, kind } = countingStyleKind(false);
     const card = createSlotRecipeKind(kind)({
       // @ts-expect-error cache must be a boolean
       cache: "no",
@@ -137,6 +139,8 @@ describe("the cache setting of a slot recipe's config", () => {
     });
 
     expect(card({ size: "sm" })).toStrictEqual({ root: { height: 32 } });
+    expect(card({ size: "sm" })).toBe(card({ size: "sm" }));
+    expect(builds()).toBe(1);
   });
 });
 

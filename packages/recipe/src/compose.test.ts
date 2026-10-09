@@ -197,7 +197,11 @@ describe("a recipe that composes recipes", () => {
     expect(() =>
       // @ts-expect-error: a plain function is not a recipe.
       listRecipe({ composes: [notARecipe], variants: {} }),
-    ).toThrow(TypeError);
+    ).toThrow(
+      new TypeError(
+        "A recipe composes only recipes created by @lynstack/recipe. Check that the app installs one copy of @lynstack/recipe.",
+      ),
+    );
     expect(() =>
       // @ts-expect-error: a recipe composes no slot recipe.
       listRecipe({ composes: [slotList], variants: {} }),

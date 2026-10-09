@@ -180,8 +180,13 @@ describe("the default variants of a config", () => {
       // @ts-expect-error: lg is not an option of size.
       size: "lg",
     };
+    const box = styleRecipe({ defaultVariants: defaults, variants });
 
-    expect(defaults).toStrictEqual({ size: "lg" });
+    expect(box({ tone: "danger", weight: 400 })).toStrictEqual({
+      color: "red",
+      fontWeight: 400,
+      opacity: 1,
+    });
   });
 });
 
@@ -213,8 +218,17 @@ describe("the condition of a compound variant", () => {
       // @ts-expect-error: lg is not an option of size.
       size: ["lg"],
     };
+    const box = styleRecipe({
+      compoundVariants: [{ value: { borderWidth: 1 }, variants: condition }],
+      variants,
+    });
 
-    expect(condition).toStrictEqual({ size: ["lg"] });
+    expect(box({ size: "sm", tone: "danger", weight: 400 })).toStrictEqual({
+      color: "red",
+      fontWeight: 400,
+      opacity: 1,
+      padding: 4,
+    });
   });
 });
 

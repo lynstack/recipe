@@ -98,7 +98,11 @@ describe("a slot recipe's config from untyped code", () => {
     expect(() =>
       // @ts-expect-error: variants is required.
       listSlotRecipe({ slots: ["root"] }),
-    ).toThrow(TypeError);
+    ).toThrow(
+      new TypeError(
+        "A recipe's config needs `variants`, an object of the options of each variant. Use `variants: {}` for a recipe without variants.",
+      ),
+    );
   });
 
   it("needs a value for each slot in base, options, and compound variants", () => {

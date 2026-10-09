@@ -187,7 +187,11 @@ describe(createSlotRecipeKind, () => {
   });
 
   it("infers the selection and the result", () => {
-    expect(button()).toBeDefined();
+    expect(button()).toStrictEqual({
+      root: { borderRadius: 8, background: "blue", height: 40 },
+      icon: { width: 20 },
+      label: { fontWeight: 600, color: "white" },
+    });
     expectTypeOf(button).parameter(0).toEqualTypeOf<
       | {
           readonly tone?: "primary" | "ghost" | undefined;
@@ -269,7 +273,7 @@ describe(createSlotRecipeKind, () => {
       variants: { size: { sm: { root: 8 } } },
     });
 
-    expect(recipe).toBeTypeOf("function");
+    expect(recipe({ size: "sm" })).toStrictEqual({ root: [8] });
   });
 
   it("rejects undeclared options in compound and default variants", () => {
