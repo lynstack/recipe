@@ -94,6 +94,20 @@ describe("a recipe's config from untyped code", () => {
     );
   });
 
+  it("needs each compound variant to be an object with classes", () => {
+    expect(() =>
+      createRecipe({
+        variants: { size: { sm: "h-8" } },
+        // @ts-expect-error: a compound variant is an object.
+        compoundVariants: [null],
+      }),
+    ).toThrow(
+      new TypeError(
+        "Compound variant 0 needs `className`, the classes it adds.",
+      ),
+    );
+  });
+
   it("accepts empty classes", () => {
     const recipe = createRecipe({
       base: "",
