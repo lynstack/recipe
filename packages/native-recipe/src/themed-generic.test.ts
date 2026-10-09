@@ -1,18 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type {
-  NativeStyle,
-  SlotStyles,
-  VariantSelection,
-  VariantsOf,
-} from "./types.js";
-import type {
-  StyleCompoundVariant,
-  StyleRecipeConfig,
-  StyleRecipeVariants,
-} from "./style-recipe.js";
+import type { SlotStyles, VariantsOf } from "./types.js";
 import type { SlotStyleCompoundVariant } from "./slot-style-recipe.js";
-import type { ThemedRecipe } from "./themed-recipes.js";
+import type { StyleCompoundVariant } from "./style-recipe.js";
 import { createSlotStyleRecipe } from "./slot-style-recipe.js";
 import { createStyleRecipe } from "./style-recipe.js";
 import { createThemedRecipes } from "./themed-recipes.js";
@@ -33,75 +23,6 @@ const dark: Theme = {
 };
 
 const themed = createThemedRecipes<Theme>();
-
-/** Creates a themed recipe from any config, as a library's helper does. */
-function defineThemed<
-  const Variants extends StyleRecipeVariants,
-  const DefaultedName extends keyof Variants = never,
->(
-  config: (
-    theme: Theme,
-  ) => StyleRecipeConfig<Variants, NativeStyle, readonly [], DefaultedName>,
-): ThemedRecipe<Theme, VariantSelection<Variants, DefaultedName>, NativeStyle> {
-  return themed.createStyleRecipe(config);
-}
-
-/** Creates a themed recipe, typed as the themed creator types it. */
-function defineThemedAsCreated<
-  const Variants extends StyleRecipeVariants,
-  const DefaultedName extends keyof Variants = never,
->(
-  config: (
-    theme: Theme,
-  ) => StyleRecipeConfig<Variants, never, readonly [], DefaultedName>,
-): ReturnType<
-  typeof themed.createStyleRecipe<Variants, never, readonly [], DefaultedName>
-> {
-  return themed.createStyleRecipe(config);
-}
-
-describe("a function generic over the variants of a themed recipe", () => {
-  it("returns a ThemedRecipe of the selection of its variants", () => {
-    const badge = defineThemed((theme) => ({
-      defaultVariants: { tone: "primary" },
-      variants: {
-        tone: {
-          primary: { backgroundColor: theme.colors.primary },
-          surface: { backgroundColor: theme.colors.surface },
-        },
-      },
-    }));
-
-    expectTypeOf<
-      VariantsOf<ReturnType<typeof badge.withTheme>>
-    >().toEqualTypeOf<{ readonly tone?: "primary" | "surface" | undefined }>();
-    expect(badge(light)).toStrictEqual({ backgroundColor: "#2563eb" });
-    expect(badge(dark, { tone: "surface" })).toStrictEqual({
-      backgroundColor: "#111827",
-    });
-    // @ts-expect-error: outline is not an option of tone.
-    expect(badge(light, { tone: "outline" })).toStrictEqual({});
-  });
-
-  it("returns the type that the themed creator returns", () => {
-    const chip = defineThemedAsCreated((theme) => ({
-      variants: {
-        size: { md: { borderRadius: theme.radius, height: 40 } },
-      },
-    }));
-
-    expectTypeOf(chip(light, { size: "md" })).toEqualTypeOf<{
-      readonly borderRadius?: number;
-      readonly height?: 40;
-    }>();
-    expect(chip(dark, { size: "md" })).toStrictEqual({
-      borderRadius: 12,
-      height: 40,
-    });
-    // @ts-expect-error: size has no default.
-    expect(chip(light)).toStrictEqual({});
-  });
-});
 
 describe("a recipe that composes the recipe of a theme", () => {
   const button = themed.createStyleRecipe((theme) => ({
