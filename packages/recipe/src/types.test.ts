@@ -1,36 +1,33 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import type {
-  KindRecipe,
+  CompoundCondition,
+  DefaultVariants,
+  RecipeFunction,
   VariantKey,
+  VariantOption,
   VariantSelection,
   VariantsOf,
 } from "./types.js";
-import type { KindRecipeConfig, KindVariants } from "./recipe-kind.js";
-import type {
-  KindSlotRecipeConfig,
-  KindSlotVariants,
-} from "./slot-recipe-kind.js";
-import type { NoUnknownSlots, UnknownSlot } from "./unknown-slots.js";
-import type { KindSelection } from "./kind-selection.js";
 import { createRecipeKind } from "./recipe-kind.js";
-import { createSlotRecipeKind } from "./slot-recipe-kind.js";
 
 type Style = Readonly<Record<string, string | number>>;
 
 const styleRecipe = createRecipeKind({
   initial: (base: Style | undefined): Style => ({ ...base }),
   reduce: (style: Style, value: Style): Style => ({ ...style, ...value }),
-  finish: (style: Style): Style => Object.freeze(style),
 });
 
-const slotStyleRecipe = createSlotRecipeKind({
-  initial: (base: Style | undefined): Style => ({ ...base }),
-  reduce: (style: Style, value: Style): Style => ({ ...style, ...value }),
-  finish: (style: Style): Style => Object.freeze(style),
-});
+const variants = {
+  muted: { false: { opacity: 1 }, true: { opacity: 0.5 } },
+  size: { md: { padding: 8 }, sm: { padding: 4 } },
+  tone: { danger: { color: "red" }, neutral: { color: "gray" } },
+  weight: { 400: { fontWeight: 400 }, 700: { fontWeight: 700 } },
+} as const;
 
-const box = styleRecipe({
+type Variants = typeof variants;
+
+const panel = styleRecipe({
   variants: {
     size: { sm: { padding: 4 }, md: { padding: 8 } },
     tone: { neutral: { color: "gray" }, danger: { color: "red" } },
@@ -41,11 +38,11 @@ const box = styleRecipe({
 
 describe("the variants of a recipe", () => {
   it("returns the variants a recipe accepts", () => {
-    expect(box({ tone: "danger" })).toStrictEqual({
+    expect(panel({ tone: "danger" })).toStrictEqual({
       padding: 8,
       color: "red",
     });
-    expectTypeOf<VariantsOf<typeof box>>().toEqualTypeOf<{
+    expectTypeOf<VariantsOf<typeof panel>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | undefined;
       readonly tone: "neutral" | "danger";
       readonly muted?: boolean | "true" | "false" | undefined;
@@ -70,7 +67,7 @@ describe("the variant names of a recipe", () => {
     const sized = styleRecipe({ variants: { 2: { sm: { padding: 4 } } } });
 
     expect(sized.variantKeys).toStrictEqual(["2"]);
-    expectTypeOf<VariantKey<VariantsOf<typeof box>>>().toEqualTypeOf<
+    expectTypeOf<VariantKey<VariantsOf<typeof panel>>>().toEqualTypeOf<
       "size" | "tone" | "muted"
     >();
     expectTypeOf(sized.variantKeys).toEqualTypeOf<
@@ -79,127 +76,170 @@ describe("the variant names of a recipe", () => {
   });
 });
 
-describe("the slots a slot recipe's variants name", () => {
-  type SlotVariants = Readonly<
-    Record<string, Readonly<Record<string, Readonly<Record<string, Style>>>>>
-  >;
+describe("the option of a variant", () => {
+  it("is the name of each of its options", () => {
+    const box = styleRecipe({ variants });
 
-  /** The config of a library's slot recipe, which rejects unknown slots. */
-  interface SlotConfig<Slot extends string, Variants extends SlotVariants> {
-    readonly slots: readonly Slot[];
-    readonly variants: Variants & NoUnknownSlots<Variants, NoInfer<Slot>>;
-  }
-
-  /** Returns a library's slot recipe config, typed. */
-  function slotConfig<
-    const Slot extends string,
-    const Variants extends SlotVariants,
-  >(config: SlotConfig<Slot, Variants>): SlotConfig<Slot, Variants> {
-    return config;
-  }
-
-  it("rejects a value for a slot that the config does not name", () => {
-    const config = slotConfig({
-      slots: ["root"],
-      variants: { size: { sm: { root: { padding: 4 } } } },
-    });
-    const unknownSlot = slotConfig({
-      slots: ["root"],
-      // @ts-expect-error: title is not a slot.
-      variants: { size: { sm: { title: { padding: 4 } } } },
-    });
-
-    expect(config.variants.size.sm.root).toStrictEqual({ padding: 4 });
-    expect(unknownSlot.slots).toStrictEqual(["root"]);
-    expectTypeOf<
-      NoUnknownSlots<{ size: { sm: { title: Style } } }, "root">
-    >().toEqualTypeOf<{
-      readonly size: {
-        readonly sm: { readonly title?: UnknownSlot<"title", "root"> };
-      };
-    }>();
-  });
-});
-
-/** Creates a recipe from any config, as a library's own helper does. */
-function defineStyle<
-  const Variants extends KindVariants<Style>,
-  const DefaultedName extends keyof Variants = never,
->(
-  config: KindRecipeConfig<Style, Variants, DefaultedName>,
-): KindRecipe<KindSelection<Variants, DefaultedName>, Style> {
-  return styleRecipe(config);
-}
-
-/** Creates a slot recipe from any config, as a library's own helper does. */
-function defineSlotStyles<
-  const Slot extends string,
-  const Variants extends KindSlotVariants<Style>,
-  const DefaultedName extends keyof Variants = never,
->(
-  config: KindSlotRecipeConfig<Slot, Style, Variants, DefaultedName>,
-): KindRecipe<
-  KindSelection<Variants, DefaultedName>,
-  Readonly<Record<Slot, Style>>
-> {
-  return slotStyleRecipe(config);
-}
-
-describe("the selection of a recipe", () => {
-  it("is the selection of its variants when their names are known", () => {
-    expect(box({ tone: "neutral" })).toStrictEqual({
-      padding: 8,
-      color: "gray",
-    });
-    expectTypeOf<
-      KindSelection<{ size: { sm: Style }; muted: { true: Style } }, never>
-    >().toEqualTypeOf<
-      VariantSelection<{ size: { sm: Style }; muted: { true: Style } }, never>
+    expectTypeOf<VariantOption<Variants["size"]>>().toEqualTypeOf<
+      "md" | "sm"
     >();
+    expect(
+      box({ muted: false, size: "sm", tone: "danger", weight: 700 }),
+    ).toStrictEqual({ color: "red", fontWeight: 700, opacity: 1, padding: 4 });
   });
 
-  it("is any selection when the variant names are not known", () => {
-    const looseVariants: Readonly<
-      Record<string, Readonly<Record<string, Style>>>
-    > = { size: { sm: { padding: 4 } } };
-    const loose = styleRecipe({
-      variants: looseVariants,
-    });
+  it("is a number or its name for a numeric option", () => {
+    const box = styleRecipe({ variants });
 
-    expect(loose({ size: "sm" })).toStrictEqual({ padding: 4 });
-    expectTypeOf<
-      KindSelection<Readonly<Record<string, Record<string, Style>>>, never>
-    >().toEqualTypeOf<Readonly<Record<string, unknown>>>();
+    expectTypeOf<VariantOption<Variants["weight"]>>().toEqualTypeOf<
+      400 | 700 | "400" | "700"
+    >();
+    expect(box({ size: "md", tone: "neutral", weight: "400" })).toStrictEqual({
+      color: "gray",
+      fontWeight: 400,
+      opacity: 1,
+      padding: 8,
+    });
+  });
+
+  it("is a boolean or its name for a variant of true and false", () => {
+    const box = styleRecipe({ variants });
+
+    expectTypeOf<VariantOption<Variants["muted"]>>().toEqualTypeOf<
+      boolean | "false" | "true"
+    >();
+    expect(
+      box({ muted: "true", size: "md", tone: "neutral", weight: 400 }),
+    ).toStrictEqual({
+      color: "gray",
+      fontWeight: 400,
+      opacity: 0.5,
+      padding: 8,
+    });
   });
 });
 
-describe("a function generic over a config", () => {
-  it("returns the recipe of its config as a KindRecipe", () => {
-    const badge = defineStyle({
-      variants: {
-        tone: { neutral: { color: "gray" }, danger: { color: "red" } },
-      },
-      defaultVariants: { tone: "neutral" },
-    });
+describe("the selection of a recipe's variants", () => {
+  it("requires the variants without a default, except a boolean one", () => {
+    const box = styleRecipe({ defaultVariants: { size: "md" }, variants });
 
-    expect(badge({})).toStrictEqual({ color: "gray" });
-    expectTypeOf<VariantsOf<typeof badge>>().toEqualTypeOf<{
-      readonly tone?: "neutral" | "danger" | undefined;
+    expectTypeOf<VariantSelection<Variants, "size">>().toEqualTypeOf<{
+      readonly muted?: boolean | "false" | "true" | undefined;
+      readonly size?: "md" | "sm" | undefined;
+      readonly tone: "danger" | "neutral";
+      readonly weight: 400 | 700 | "400" | "700";
     }>();
+    expectTypeOf<Parameters<typeof box>[0]>().toEqualTypeOf<
+      VariantSelection<Variants, "size">
+    >();
+    // @ts-expect-error: tone and weight have no default.
+    expect(box({ size: "sm" })).toStrictEqual({ opacity: 1, padding: 4 });
   });
 
-  it("returns the slot recipe of its config as a KindRecipe", () => {
-    const field = defineSlotStyles({
-      slots: ["label", "input"],
-      variants: { invalid: { true: { input: { borderColor: "red" } } } },
+  it("accepts a selection declared before the call", () => {
+    const box = styleRecipe({ defaultVariants: { size: "md" }, variants });
+    const selection: VariantSelection<Variants, "size"> = {
+      tone: "danger",
+      weight: 400,
+    };
+
+    expect(box(selection)).toStrictEqual({
+      color: "red",
+      fontWeight: 400,
+      opacity: 1,
+      padding: 8,
+    });
+  });
+});
+
+describe("the default variants of a config", () => {
+  it("name an option of each variant that has a default", () => {
+    const defaults: DefaultVariants<Variants, "size" | "tone"> = {
+      size: "sm",
+      tone: "neutral",
+    };
+    const box = styleRecipe({ defaultVariants: defaults, variants });
+
+    expectTypeOf<DefaultVariants<Variants, "size" | "tone">>().toEqualTypeOf<{
+      readonly size: "md" | "sm";
+      readonly tone: "danger" | "neutral";
+    }>();
+    expectTypeOf<VariantsOf<typeof box>>().toEqualTypeOf<
+      VariantSelection<Variants, "size" | "tone">
+    >();
+    expect(box({ weight: 400 })).toStrictEqual({
+      color: "gray",
+      fontWeight: 400,
+      opacity: 1,
+      padding: 4,
+    });
+  });
+
+  it("reject an option the variant does not declare", () => {
+    const defaults: DefaultVariants<Variants, "size"> = {
+      // @ts-expect-error: lg is not an option of size.
+      size: "lg",
+    };
+
+    expect(defaults).toStrictEqual({ size: "lg" });
+  });
+});
+
+describe("the condition of a compound variant", () => {
+  it("names one option, or several, of some variants", () => {
+    const condition: CompoundCondition<Variants> = {
+      size: ["md", "sm"],
+      tone: "danger",
+    };
+    const box = styleRecipe({
+      compoundVariants: [{ value: { borderWidth: 1 }, variants: condition }],
+      variants,
     });
 
-    expect(field({ invalid: true })).toStrictEqual({
-      label: {},
-      input: { borderColor: "red" },
+    expectTypeOf<CompoundCondition<Variants>["size"]>().toEqualTypeOf<
+      "md" | "sm" | readonly ("md" | "sm")[] | undefined
+    >();
+    expect(box({ size: "md", tone: "danger", weight: 400 })).toStrictEqual({
+      borderWidth: 1,
+      color: "red",
+      fontWeight: 400,
+      opacity: 1,
+      padding: 8,
     });
-    expectTypeOf<VariantsOf<typeof field>>().toEqualTypeOf<{
-      readonly invalid?: boolean | "true" | "false" | undefined;
-    }>();
+  });
+
+  it("rejects an option the variant does not declare", () => {
+    const condition: CompoundCondition<Variants> = {
+      // @ts-expect-error: lg is not an option of size.
+      size: ["lg"],
+    };
+
+    expect(condition).toStrictEqual({ size: ["lg"] });
+  });
+});
+
+describe("the function of a recipe", () => {
+  it("takes optional props when every prop is optional", () => {
+    const box = styleRecipe({
+      defaultVariants: { size: "md" },
+      variants: { size: variants.size },
+    });
+    const call: RecipeFunction<{ readonly size?: "md" | "sm" }, Style> = box;
+
+    expectTypeOf<
+      RecipeFunction<{ readonly size?: "md" | "sm" }, Style>
+    >().toEqualTypeOf<(props?: { readonly size?: "md" | "sm" }) => Style>();
+    expect(call()).toStrictEqual({ padding: 8 });
+  });
+
+  it("requires props when a prop is required", () => {
+    const box = styleRecipe({ variants: { size: variants.size } });
+    const call: RecipeFunction<{ readonly size: "md" | "sm" }, Style> = box;
+
+    expectTypeOf<
+      RecipeFunction<{ readonly size: "md" | "sm" }, Style>
+    >().toEqualTypeOf<(props: { readonly size: "md" | "sm" }) => Style>();
+    // @ts-expect-error: size is required.
+    expect(call()).toStrictEqual({});
   });
 });
