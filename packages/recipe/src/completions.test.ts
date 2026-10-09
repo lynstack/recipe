@@ -137,6 +137,14 @@ describe("completions in the config of a recipe", () => {
       ),
     ).toStrictEqual(expect.arrayContaining(["tone", "size"]));
   });
+
+  it("completes the options of a call", () => {
+    expect(
+      completionsAt(
+        `const button = recipe({ variants: ${variants} });\nbutton({ tone: "${cursor}" });`,
+      ),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
 });
 
 describe("completions in the config of a slot recipe", () => {
@@ -196,5 +204,67 @@ describe("completions in the config of a slot recipe", () => {
         defaultVariants: { ${cursor} },
       });`),
     ).toStrictEqual(expect.arrayContaining(["tone", "size"]));
+  });
+
+  it("completes the value of a slot of base", () => {
+    expect(
+      completionsAt(`slotRecipe({
+        slots: ["root", "label"],
+        base: { root: { ${cursor} } },
+        variants: ${slotVariants},
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["opacity", "color"]));
+  });
+
+  it("completes the options of a compound variant's condition", () => {
+    expect(
+      completionsAt(`slotRecipe({
+        slots: ["root", "label"],
+        variants: ${slotVariants},
+        compoundVariants: [{ variants: { tone: "${cursor}" }, value: {} }],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the value of a slot of a compound variant", () => {
+    expect(
+      completionsAt(`slotRecipe({
+        slots: ["root", "label"],
+        variants: ${slotVariants},
+        compoundVariants: [
+          { variants: { tone: "danger" }, value: { label: { ${cursor} } } },
+        ],
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["opacity", "color"]));
+  });
+
+  it("completes the options of defaultVariants", () => {
+    expect(
+      completionsAt(`slotRecipe({
+        slots: ["root", "label"],
+        variants: ${slotVariants},
+        defaultVariants: { tone: "${cursor}" },
+      });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
+  });
+
+  it("completes the variant names of a call", () => {
+    expect(
+      completionsAt(`const field = slotRecipe({
+        slots: ["root", "label"],
+        variants: ${slotVariants},
+      });
+      field({ ${cursor} });`),
+    ).toStrictEqual(expect.arrayContaining(["tone", "size"]));
+  });
+
+  it("completes the options of a call", () => {
+    expect(
+      completionsAt(`const field = slotRecipe({
+        slots: ["root", "label"],
+        variants: ${slotVariants},
+      });
+      field({ tone: "${cursor}" });`),
+    ).toStrictEqual(expect.arrayContaining(["neutral", "danger"]));
   });
 });
