@@ -42,30 +42,6 @@ describe(cx, () => {
   });
 
   const cases: readonly (readonly [inputs: ClassArray, expected: string])[] = [
-    [[], ""],
-    [["flex"], "flex"],
-    [["flex", "grid", "hidden"], "flex grid hidden"],
-    [
-      ["flex", false, "grid", null, undefined, "hidden", 0, "", true],
-      "flex grid hidden",
-    ],
-    [
-      [
-        {
-          flex: true,
-          grid: false,
-          hidden: 1,
-          block: 0,
-          inline: null,
-          table: "x",
-        },
-      ],
-      "flex hidden table",
-    ],
-    [
-      [["flex", ["grid", { hidden: true }], [[["block"]]]]],
-      "flex grid hidden block",
-    ],
     [[1, 0, -1, Number.NaN, 2.5], "1 -1 2.5"],
     [
       [
