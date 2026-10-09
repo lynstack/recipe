@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type { ClassArray } from "./cx.js";
+import type { ClassArray, ClassDictionary, ClassValue } from "./cx.js";
 import { cx } from "./cx.js";
 
 describe(cx, () => {
@@ -59,5 +59,77 @@ describe(cx, () => {
 
   it.for(cases)("joins %j into %j", ([inputs, expected]) => {
     expect(cx(...inputs)).toBe(expected);
+  });
+});
+
+/** Joins class names with cx, as a user's own helper does. */
+const classNamesOf = (...values: readonly ClassValue[]): string =>
+  cx(...values);
+
+describe("the types of the values of cx", () => {
+  it("accept every value that cx joins as a ClassValue", () => {
+    const values: ClassValue[] = [
+      "flex",
+      1,
+      true,
+      false,
+      null,
+      undefined,
+      ["grid"],
+      { hidden: true },
+    ];
+
+    expectTypeOf<ClassValue>().toEqualTypeOf<
+      | ClassArray
+      | ClassDictionary
+      | string
+      | number
+      | boolean
+      | null
+      | undefined
+    >();
+    expect(cx(...values)).toBe("flex 1 grid hidden");
+  });
+
+  it("reject a value that is not a ClassValue", () => {
+    // @ts-expect-error: a symbol is not a class value.
+    expect(cx("flex", Symbol("grid"))).toBe("flex");
+  });
+
+  it("accept an object of conditions as a ClassDictionary", () => {
+    const isDisabled = true;
+    const conditions: ClassDictionary = {
+      "cursor-wait": undefined,
+      "opacity-50": isDisabled,
+    };
+
+    expectTypeOf<ClassDictionary>().toEqualTypeOf<
+      Readonly<Record<string, unknown>>
+    >();
+    expect(cx(conditions)).toBe("opacity-50");
+    // @ts-expect-error: a string is not a dictionary of classes.
+    const notConditions: ClassDictionary = "opacity-50";
+    expect(cx(notConditions)).toBe("opacity-50");
+  });
+
+  it("accept a nested, read-only list as a ClassArray", () => {
+    const list: ClassArray = ["flex", ["grid", { hidden: true }]] as const;
+
+    expectTypeOf<ClassArray>().toEqualTypeOf<readonly ClassValue[]>();
+    expect(cx(list)).toBe("flex grid hidden");
+    // @ts-expect-error: a symbol is not a class value.
+    const withSymbol: ClassArray = ["flex", Symbol("grid")];
+    expect(cx(withSymbol)).toBe("flex");
+  });
+
+  it("pass through a function of the user's that takes ClassValues", () => {
+    expectTypeOf(classNamesOf).parameters.toEqualTypeOf<
+      Parameters<typeof cx>
+    >();
+    expect(classNamesOf("flex", ["grid"], { hidden: true })).toBe(
+      "flex grid hidden",
+    );
+    // @ts-expect-error: a symbol is not a class value.
+    expect(classNamesOf("flex", Symbol("grid"))).toBe("flex");
   });
 });
