@@ -1,9 +1,10 @@
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
+import type { SlotStyles, VariantsOf } from "./types.js";
 import type { SlotStyleRecipeVariants } from "./slot-style-recipe.js";
-import type { VariantsOf } from "./types.js";
 import { createSlotStyleRecipe } from "./slot-style-recipe.js";
+import { createThemedRecipes } from "./themed-recipes.js";
 
 const button = createSlotStyleRecipe({
   slots: ["root", "label"],
@@ -23,6 +24,8 @@ const button = createSlotStyleRecipe({
   },
   defaultVariants: { tone: "primary", size: "md" },
 });
+
+const wide: SlotStyles<string> = { root: { gap: 4 } };
 
 describe(createSlotStyleRecipe, () => {
   it("merges the base style and the selected options per slot", () => {
@@ -212,6 +215,31 @@ describe(createSlotStyleRecipe, () => {
     expectTypeOf(button().label).not.toExtend<StyleProp<ViewStyle>>();
   });
 
+  it("rejects only the undeclared slot of its base and of an option", () => {
+    const recipe = createSlotStyleRecipe({
+      slots: ["root", "label"],
+      base: {
+        root: { borderRadius: 8 },
+        // @ts-expect-error lable is not a slot
+        lable: { fontWeight: "600" },
+      },
+      variants: {
+        size: {
+          sm: {
+            root: { height: 32 },
+            // @ts-expect-error lable is not a slot
+            lable: { fontSize: 12 },
+          },
+        },
+      },
+    });
+
+    expect(recipe({ size: "sm" })).toStrictEqual({
+      root: { borderRadius: 8, height: 32 },
+      label: {},
+    });
+  });
+
   it("rejects styles of undeclared slots", () => {
     const recipe = createSlotStyleRecipe({
       slots: ["root"],
@@ -231,8 +259,10 @@ describe(createSlotStyleRecipe, () => {
       root: { flex: 1, height: 32 },
     });
   });
+});
 
-  it("accepts variants whose slot names are not known", () => {
+describe("a slot style recipe given styles whose slot names are not known", () => {
+  it("accepts them as its variants", () => {
     const variants: SlotStyleRecipeVariants = {
       size: { sm: { root: { height: 32 } } },
     };
@@ -243,6 +273,44 @@ describe(createSlotStyleRecipe, () => {
 
     expect(recipe({ size: "sm" })).toStrictEqual({
       root: { height: 32 },
+      label: {},
+    });
+  });
+
+  it("accepts them as its base", () => {
+    const recipe = createSlotStyleRecipe({
+      slots: ["root", "label"],
+      base: wide,
+      variants: {},
+    });
+
+    expect(recipe()).toStrictEqual({ root: { gap: 4 }, label: {} });
+  });
+
+  it("accepts them in a compound variant", () => {
+    const recipe = createSlotStyleRecipe({
+      slots: ["root", "label"],
+      variants: { size: { sm: {} } },
+      compoundVariants: [{ variants: { size: "sm" }, styles: wide }],
+    });
+
+    expect(recipe({ size: "sm" })).toStrictEqual({
+      root: { gap: 4 },
+      label: {},
+    });
+  });
+
+  it("accepts them in a themed recipe", () => {
+    const themed = createThemedRecipes<{ readonly gap: number }>();
+    const recipe = themed.createSlotStyleRecipe(() => ({
+      slots: ["root", "label"],
+      base: wide,
+      variants: { size: { sm: {} } },
+      compoundVariants: [{ variants: { size: "sm" }, styles: wide }],
+    }));
+
+    expect(recipe({ gap: 4 }, { size: "sm" })).toStrictEqual({
+      root: { gap: 4 },
       label: {},
     });
   });
