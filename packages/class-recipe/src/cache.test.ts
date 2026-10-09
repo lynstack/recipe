@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { cva, sva } from "./index.js";
+import { createRecipe, cva, cx, sva } from "./index.js";
 import type { ClassJoin } from "./join.js";
 import { createRecipes } from "./create-recipes.js";
+
+function keepLastOfEachPrefix(...classNames: readonly string[]): string {
+  const byPrefix = new Map<string, string>();
+  for (const className of classNames.join(" ").split(" ")) {
+    const [prefix = className] = className.split("-");
+    byPrefix.delete(prefix);
+    byPrefix.set(prefix, className);
+  }
+  return [...byPrefix.values()].join(" ");
+}
 
 /** Returns a join that records the class strings of each call. */
 function recordingJoin(): {
@@ -19,7 +29,35 @@ function recordingJoin(): {
   };
 }
 
+const panel = sva({
+  slots: ["root", "title"],
+  base: { root: "rounded-md", title: "text-label" },
+  variants: {
+    tone: {
+      neutral: { root: "bg-surface" },
+      danger: { root: "bg-danger", title: "text-on-danger" },
+    },
+    size: {
+      md: { root: "p-4" },
+      sm: { root: "p-2", title: "text-sm" },
+    },
+  },
+  defaultVariants: { size: "md" },
+});
+
 describe("the cache of a recipe", () => {
+  it("calls the join function once per selection", () => {
+    const { calls, join } = recordingJoin();
+    const recipe = createRecipes({ join }).cva({
+      variants: { size: { sm: "p-2", md: "p-4" } },
+    });
+
+    expect(recipe({ size: "sm" })).toBe("p-2");
+    expect(recipe({ size: "sm" })).toBe("p-2");
+    expect(recipe({ size: "md" })).toBe("p-4");
+    expect(calls).toStrictEqual([["p-2"], ["p-4"]]);
+  });
+
   it("caches a false option that a boolean variant does not declare", () => {
     const { calls, join } = recordingJoin();
     const recipe = createRecipes({ join }).cva({
@@ -31,6 +69,94 @@ describe("the cache of a recipe", () => {
     expect(recipe({ loading: false })).toBe("inline-flex");
     expect(recipe()).toBe("inline-flex");
     expect(calls).toStrictEqual([["inline-flex"]]);
+  });
+});
+
+describe("the cache of a slot recipe", () => {
+  it("returns the same frozen object for the same selection", () => {
+    const first = panel({ tone: "danger" });
+
+    expect(panel({ tone: "danger", size: "md" })).toBe(first);
+    expect(Object.isFrozen(first)).toBe(true);
+  });
+
+  it("keeps selections that differ apart", () => {
+    expect(panel({ tone: "neutral", size: "sm" })).not.toBe(
+      panel({ tone: "danger", size: "md" }),
+    );
+  });
+
+  it("returns the cached object when classNames overrides nothing", () => {
+    const cached = panel({ tone: "neutral" });
+
+    expect(panel({ tone: "neutral", classNames: {} })).toBe(cached);
+    expect(panel({ tone: "neutral", classNames: { root: "" } })).toBe(cached);
+    expect(panel({ tone: "neutral", classNames: { root: undefined } })).toBe(
+      cached,
+    );
+  });
+
+  it("does not change the cached object when classNames is passed", () => {
+    panel({ tone: "neutral", classNames: { root: "w-full" } });
+
+    expect(panel({ tone: "neutral" })).toStrictEqual({
+      root: "rounded-md bg-surface p-4",
+      title: "text-label",
+    });
+  });
+});
+
+describe("the cache option of createRecipes", () => {
+  it("keeps the default cx without the cache", () => {
+    expect(createRecipes({ cache: false }).cx).toBe(cx);
+  });
+
+  it("builds a recipe's class name on every call without the cache", () => {
+    const { calls, join } = recordingJoin();
+    const button = createRecipes({ cache: false, join }).createRecipe({
+      base: "rounded-md",
+      variants: { size: { sm: "h-8", md: "h-10" } },
+    });
+
+    expect(button({ size: "sm" })).toBe("rounded-md h-8");
+    expect(button({ size: "sm" })).toBe("rounded-md h-8");
+    expect(calls).toStrictEqual([
+      ["rounded-md", "h-8"],
+      ["rounded-md", "h-8"],
+    ]);
+  });
+
+  it("returns a new slot recipe object on every call without the cache", () => {
+    const uncached = createRecipes({ cache: false }).createSlotRecipe({
+      slots: ["root", "title"],
+      base: { root: "p-4" },
+      variants: { size: { sm: { title: "text-sm" } } },
+    });
+
+    const first = uncached({ size: "sm" });
+    const second = uncached({ size: "sm" });
+    expect(first).toStrictEqual({ root: "p-4", title: "text-sm" });
+    expect(second).toStrictEqual(first);
+    expect(second).not.toBe(first);
+  });
+
+  it("resolves conflicts without the cache", () => {
+    const button = createRecipes({
+      cache: false,
+      join: keepLastOfEachPrefix,
+    }).createRecipe({
+      base: "px-4 py-2",
+      variants: { size: { sm: "px-2" } },
+    });
+
+    expect(button({ size: "sm" })).toBe("py-2 px-2");
+  });
+
+  it("rejects a cache setting that is not a boolean", () => {
+    // @ts-expect-error cache must be a boolean
+    const recipes = createRecipes({ cache: "no" });
+
+    expect(recipes.createRecipe).toBe(createRecipe);
   });
 });
 

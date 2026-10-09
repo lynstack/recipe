@@ -83,23 +83,6 @@ describe(createRecipe, () => {
     expect(recipe({ size: "sm", className: "d" })).toBe("a|b|c|d");
   });
 
-  it("calls the join function once per selection", () => {
-    const calls: (readonly string[])[] = [];
-    const join: ClassJoin = (...classNames) => {
-      calls.push(classNames);
-      return classNames.join(" ");
-    };
-    const recipe = makeCreateRecipe({ cache: true, join })({
-      variants: { size: { sm: "p-2", md: "p-4" } },
-    });
-
-    recipe({ size: "sm" });
-    recipe({ size: "sm" });
-    recipe({ size: "md" });
-
-    expect(calls).toStrictEqual([["p-2"], ["p-4"]]);
-  });
-
   it("infers variant options", () => {
     expectTypeOf(badge).returns.toEqualTypeOf<string>();
     expectTypeOf<VariantsOf<typeof badge>>().toEqualTypeOf<{

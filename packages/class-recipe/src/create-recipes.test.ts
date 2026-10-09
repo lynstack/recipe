@@ -72,43 +72,6 @@ describe(createRecipes, () => {
     expect(card({ size: "sm" })).toStrictEqual({ root: "p-2" });
   });
 
-  it("keeps the default cx without the cache", () => {
-    expect(createRecipes({ cache: false }).cx).toBe(cx);
-  });
-
-  it("builds a recipe's class name on every call without the cache", () => {
-    const calls: (readonly string[])[] = [];
-    const join: ClassJoin = (...classNames) => {
-      calls.push(classNames);
-      return classNames.join(" ");
-    };
-    const button = createRecipes({ cache: false, join }).createRecipe({
-      base: "rounded-md",
-      variants: { size: { sm: "h-8", md: "h-10" } },
-    });
-
-    expect(button({ size: "sm" })).toBe("rounded-md h-8");
-    expect(button({ size: "sm" })).toBe("rounded-md h-8");
-    expect(calls).toStrictEqual([
-      ["rounded-md", "h-8"],
-      ["rounded-md", "h-8"],
-    ]);
-  });
-
-  it("returns a new slot recipe object on every call without the cache", () => {
-    const card = createRecipes({ cache: false }).createSlotRecipe({
-      slots: ["root", "title"],
-      base: { root: "p-4" },
-      variants: { size: { sm: { title: "text-sm" } } },
-    });
-
-    const first = card({ size: "sm" });
-    const second = card({ size: "sm" });
-    expect(first).toStrictEqual({ root: "p-4", title: "text-sm" });
-    expect(second).toStrictEqual(first);
-    expect(second).not.toBe(first);
-  });
-
   it("lists the variant names of configured recipes", () => {
     const configured = createRecipes({
       cache: false,
@@ -123,25 +86,6 @@ describe(createRecipes, () => {
     expect(button.variantOptions).toStrictEqual({ size: ["sm"], tone: [] });
     expect(card.variantKeys).toStrictEqual(["size"]);
     expect(card.variantOptions).toStrictEqual({ size: [] });
-  });
-
-  it("resolves conflicts without the cache", () => {
-    const button = createRecipes({
-      cache: false,
-      join: keepLastOfEachPrefix,
-    }).createRecipe({
-      base: "px-4 py-2",
-      variants: { size: { sm: "px-2" } },
-    });
-
-    expect(button({ size: "sm" })).toBe("py-2 px-2");
-  });
-
-  it("rejects a cache setting that is not a boolean", () => {
-    // @ts-expect-error cache must be a boolean
-    const recipes = createRecipes({ cache: "no" });
-
-    expect(recipes.createRecipe).toBe(createRecipe);
   });
 
   it("passes cx's result through the join function", () => {

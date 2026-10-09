@@ -56,19 +56,6 @@ describe(createSlotRecipe, () => {
     });
   });
 
-  it("returns the same frozen object for the same selection", () => {
-    const first = card({ tone: "danger" });
-
-    expect(card({ tone: "danger", size: "md" })).toBe(first);
-    expect(Object.isFrozen(first)).toBe(true);
-  });
-
-  it("keeps selections that differ apart", () => {
-    expect(card({ tone: "neutral", size: "sm" })).not.toBe(
-      card({ tone: "danger", size: "md" }),
-    );
-  });
-
   it("accepts no argument when every variant has a default", () => {
     const recipe = createSlotRecipe({
       slots: ["root"],
@@ -91,16 +78,6 @@ describe(createSlotRecipe, () => {
     });
   });
 
-  it("returns the cached object when classNames overrides nothing", () => {
-    const cached = card({ tone: "neutral" });
-
-    expect(card({ tone: "neutral", classNames: {} })).toBe(cached);
-    expect(card({ tone: "neutral", classNames: { root: "" } })).toBe(cached);
-    expect(card({ tone: "neutral", classNames: { root: undefined } })).toBe(
-      cached,
-    );
-  });
-
   it("freezes the classes of a selection with classNames", () => {
     const classNames = card({
       tone: "neutral",
@@ -112,15 +89,6 @@ describe(createSlotRecipe, () => {
       title: "text-label",
     });
     expect(Object.isFrozen(classNames)).toBe(true);
-  });
-
-  it("does not change the cached object when classNames is passed", () => {
-    card({ tone: "neutral", classNames: { root: "w-full" } });
-
-    expect(card({ tone: "neutral" })).toStrictEqual({
-      root: "rounded-md bg-surface p-4",
-      title: "text-label",
-    });
   });
 
   it("adds compound classes to their slots when every condition matches", () => {
