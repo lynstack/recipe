@@ -233,7 +233,10 @@ describe(createSlotRecipe, () => {
       variants: { classNames: { sm: { root: "p-2" } } },
     });
 
-    expect(recipe).toBeTypeOf("function");
+    expect(
+      // @ts-expect-error the overrides cannot also name an option
+      recipe({ classNames: { root: "w-full" } }),
+    ).toStrictEqual({ root: "w-full" });
   });
 
   it("treats null classNames as absent", () => {

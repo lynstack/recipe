@@ -31,7 +31,11 @@ describe("a recipe's config from untyped code", () => {
     expect(() =>
       // @ts-expect-error: an option's classes are a string.
       createRecipe({ variants: { size: { sm: null } } }),
-    ).toThrow(TypeError);
+    ).toThrow(
+      new TypeError(
+        'The option "sm" of the variant "size" needs a string of classes.',
+      ),
+    );
   });
 
   it("names the classes of a compound variant className", () => {
@@ -100,7 +104,11 @@ describe("a slot recipe's config from untyped code", () => {
         // @ts-expect-error: the classes of a slot are a string.
         variants: { size: { sm: { root: ["p-2"] } } },
       }),
-    ).toThrow(TypeError);
+    ).toThrow(
+      new TypeError(
+        'The option "sm" of the variant "size" needs the classes of each slot, such as `{ root: "p-4" }`.',
+      ),
+    );
   });
 
   it("names the classes of a compound variant classNames", () => {

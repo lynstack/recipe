@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createRecipe, cva, cx, sva } from "./index.js";
+import { createRecipe, cx, sva } from "./index.js";
 import type { ClassJoin } from "./join.js";
 import { createRecipes } from "./create-recipes.js";
 
@@ -153,10 +153,16 @@ describe("the cache option of createRecipes", () => {
   });
 
   it("rejects a cache setting that is not a boolean", () => {
+    const { calls, join } = recordingJoin();
     // @ts-expect-error cache must be a boolean
-    const recipes = createRecipes({ cache: "no" });
+    const recipes = createRecipes({ cache: "no", join });
+    const button = recipes.cva({ variants: { size: { sm: "h-8" } } });
 
-    expect(recipes.createRecipe).toBe(createRecipe);
+    expect(button({ size: "sm" })).toBe("h-8");
+    expect(button({ size: "sm" })).toBe("h-8");
+    expect(calls).toStrictEqual([["h-8"]]);
+    // @ts-expect-error cache must be a boolean
+    expect(createRecipes({ cache: "no" }).createRecipe).toBe(createRecipe);
   });
 });
 
@@ -189,14 +195,17 @@ describe("the cache setting of a recipe's config", () => {
     expect(calls).toStrictEqual([["h-8"]]);
   });
 
-  it("rejects a setting that is not a boolean", () => {
-    const button = cva({
+  it("rejects a setting that is not a boolean, and caches", () => {
+    const { calls, join } = recordingJoin();
+    const button = createRecipes({ join }).cva({
       // @ts-expect-error cache must be a boolean
       cache: "no",
       variants: { size: { sm: "h-8" } },
     });
 
     expect(button({ size: "sm" })).toBe("h-8");
+    expect(button({ size: "sm" })).toBe("h-8");
+    expect(calls).toStrictEqual([["h-8"]]);
   });
 });
 
@@ -228,7 +237,7 @@ describe("the cache setting of a slot recipe's config", () => {
     expect(card({ size: "sm" })).toBe(card({ size: "sm" }));
   });
 
-  it("rejects a setting that is not a boolean", () => {
+  it("rejects a setting that is not a boolean, and caches", () => {
     const card = sva({
       // @ts-expect-error cache must be a boolean
       cache: "no",
@@ -237,5 +246,6 @@ describe("the cache setting of a slot recipe's config", () => {
     });
 
     expect(card({ size: "sm" })).toStrictEqual({ root: "h-8" });
+    expect(card({ size: "sm" })).toBe(card({ size: "sm" }));
   });
 });

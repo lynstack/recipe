@@ -51,6 +51,13 @@ describe(createRecipe, () => {
     });
 
     expect(recipe()).toBe("p-2");
+    expectTypeOf(recipe).parameter(0).toEqualTypeOf<
+      | {
+          readonly size?: "md" | "sm" | undefined;
+          readonly className?: string | undefined;
+        }
+      | undefined
+    >();
   });
 
   it("adds className after every class of the recipe", () => {
@@ -95,26 +102,11 @@ describe(createRecipe, () => {
     expectTypeOf(recipe.variantKeys).toEqualTypeOf<readonly never[]>();
   });
 
-  it("makes the argument optional only when every variant has a default", () => {
-    const recipe = createRecipe({
-      variants: { size: { sm: "p-2", md: "p-4" } },
-      defaultVariants: { size: "md" },
-    });
-
-    expectTypeOf(recipe).parameter(0).toEqualTypeOf<
-      | {
-          readonly size?: "sm" | "md" | undefined;
-          readonly className?: string | undefined;
-        }
-      | undefined
-    >();
-    // @ts-expect-error tone has no default, so the argument is required
-    expect(badge()).toBe("rounded-md p-4");
-  });
-
   it("rejects a missing required variant", () => {
     // @ts-expect-error tone has no default, so it is required
     expect(badge({ size: "sm" })).toBe("rounded-md p-2");
+    // @ts-expect-error tone has no default, so the argument is required
+    expect(badge()).toBe("rounded-md p-4");
   });
 
   it("rejects an undeclared option and ignores it at runtime", () => {
@@ -156,7 +148,7 @@ describe(createRecipe, () => {
       variants: { className: { sm: "p-2" } },
     });
 
-    expect(recipe).toBeTypeOf("function");
+    expect(recipe({ className: "sm" })).toBe("p-2 sm");
   });
 
   it("never matches a compound condition on an undeclared variant", () => {
