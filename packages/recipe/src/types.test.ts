@@ -4,6 +4,7 @@ import type {
   CompoundCondition,
   DefaultVariants,
   RecipeFunction,
+  RecipeKind,
   VariantKey,
   VariantOption,
   VariantSelection,
@@ -255,5 +256,34 @@ describe("the function of a recipe", () => {
     >().toEqualTypeOf<(props: { readonly size: "md" | "sm" }) => Style>();
     // @ts-expect-error: size is required.
     expect(call()).toStrictEqual({});
+  });
+});
+
+describe("the kind of a recipe", () => {
+  it("rejects a reduce whose values have another type than the kind's", () => {
+    const kind: RecipeKind<string, readonly string[], readonly string[]> = {
+      initial: () => [],
+      // @ts-expect-error: the kind's values are strings, not numbers.
+      reduce: (list, value: number) => [...list, value.toFixed(1)],
+    };
+    const sizes = createRecipeKind(kind)({ variants: { size: { sm: "sm" } } });
+
+    expect(() => sizes({ size: "sm" })).toThrow(
+      new TypeError("value.toFixed is not a function"),
+    );
+  });
+
+  it("rejects a finish whose accumulator has another type than the kind's", () => {
+    const kind: RecipeKind<string, readonly string[], string> = {
+      initial: () => [],
+      reduce: (list, value) => [...list, value],
+      // @ts-expect-error: the kind's accumulator is a list, not a string.
+      finish: (text: string) => text.trim(),
+    };
+    const sizes = createRecipeKind(kind)({ variants: { size: { sm: "sm" } } });
+
+    expect(() => sizes({ size: "sm" })).toThrow(
+      new TypeError("text.trim is not a function"),
+    );
   });
 });

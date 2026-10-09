@@ -4,6 +4,7 @@ import type {
   Composable,
   ComposedDefaultedName,
   ComposedSlot,
+  ComposedVariants,
   InheritedDefaultedName,
   InheritedSlot,
   RecipeComposition,
@@ -118,6 +119,62 @@ describe("the slots of a slot recipe that composes others", () => {
     expect(panel()).toStrictEqual({
       footer: {},
       root: { padding: 8, margin: 0 },
+    });
+  });
+});
+
+describe("the variants of a recipe that composes others", () => {
+  it("are its own and those of the recipes it composes", () => {
+    type BadgeVariants = ComposedVariants<readonly [typeof box], typeof tones>;
+
+    const compound: KindCompoundVariant<BadgeVariants, Style> = {
+      value: { borderWidth: 1 },
+      variants: { size: "sm", tone: "danger" },
+    };
+    const badge = styleRecipe({
+      composes: [box],
+      compoundVariants: [compound],
+      variants: tones,
+    });
+
+    expectTypeOf<BadgeVariants>().toEqualTypeOf<{
+      readonly size: {
+        readonly md: { readonly padding: 8 };
+        readonly sm: { readonly padding: 4 };
+      };
+      readonly tone: {
+        readonly danger: { readonly color: "red" };
+        readonly neutral: { readonly color: "gray" };
+      };
+    }>();
+    expectTypeOf<ComposedVariants<readonly [], typeof tones>>().toEqualTypeOf<
+      typeof tones
+    >();
+    expect(badge({ size: "sm", tone: "danger" })).toStrictEqual({
+      borderWidth: 1,
+      color: "red",
+      padding: 4,
+    });
+  });
+
+  it("reject an option that no recipe declares", () => {
+    const compound: KindCompoundVariant<
+      ComposedVariants<readonly [typeof box], typeof tones>,
+      Style
+    > = {
+      value: { borderWidth: 1 },
+      // @ts-expect-error: lg is not an option of size.
+      variants: { size: "lg" },
+    };
+    const badge = styleRecipe({
+      composes: [box],
+      compoundVariants: [compound],
+      variants: tones,
+    });
+
+    expect(badge({ size: "sm", tone: "danger" })).toStrictEqual({
+      color: "red",
+      padding: 4,
     });
   });
 });

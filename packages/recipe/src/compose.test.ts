@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
+import type { ComposableKindRecipe } from "./composition.js";
 import type { VariantsOf } from "./types.js";
 import { createRecipeKind } from "./recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";
@@ -241,4 +242,37 @@ describe("a recipe that composes recipes", () => {
 
     expect(sizes({ size: "sm" })).toStrictEqual(["control", "control-sm"]);
   });
+
+  it("composes a recipe in a function generic over the recipe it composes", () => {
+    const toned = withTone(control);
+
+    expect(toned({ size: "md", tone: "danger" })).toStrictEqual([
+      "control",
+      "tone",
+      "control-md",
+      "tone-danger",
+    ]);
+    expectTypeOf<VariantsOf<typeof toned>>().toEqualTypeOf<{
+      readonly size?: "sm" | "md" | undefined;
+      readonly disabled?: boolean | "true" | "false" | undefined;
+      readonly tone: "danger";
+    }>();
+  });
 });
+
+/** Adds a tone to any recipe, as a library's own helper does. */
+function withTone<const Base extends ComposableKindRecipe<string>>(
+  base: Base,
+): ReturnType<
+  typeof listRecipe<
+    { readonly tone: { readonly danger: "tone-danger" } },
+    never,
+    readonly [Base]
+  >
+> {
+  return listRecipe({
+    composes: [base],
+    base: "tone",
+    variants: { tone: { danger: "tone-danger" } },
+  });
+}
