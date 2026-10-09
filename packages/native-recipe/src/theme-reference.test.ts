@@ -69,6 +69,23 @@ describe("the themeToken of createThemedRecipes", () => {
     });
   });
 
+  it("describes the own properties of the theme only", () => {
+    let descriptors: readonly (PropertyDescriptor | undefined)[] = [];
+    const box = createStyleRecipe(() => {
+      descriptors = [
+        Object.getOwnPropertyDescriptor(themeToken, "gap"),
+        Object.getOwnPropertyDescriptor(themeToken, "spacing"),
+      ];
+      return { variants: {} };
+    });
+
+    expect(box(light)).toStrictEqual({});
+    expect(descriptors).toStrictEqual([
+      { value: 4, writable: true, enumerable: true, configurable: true },
+      undefined,
+    ]);
+  });
+
   it("throws when it is read outside a config function", () => {
     const outside = new TypeError(
       "The themeToken of createThemedRecipes is read outside the config function of a recipe. Read it inside the function, as in `createStyleRecipe(() => ({ base: { gap: themeToken.gap } }))`.",
