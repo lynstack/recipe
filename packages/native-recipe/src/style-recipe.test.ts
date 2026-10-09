@@ -198,7 +198,11 @@ describe(createStyleRecipe, () => {
   });
 
   it("infers its variants", () => {
-    expect(badge({ tone: "neutral" })).toBeDefined();
+    expect(badge({ tone: "neutral" })).toStrictEqual({
+      borderRadius: 6,
+      padding: 8,
+      backgroundColor: "#f3f4f6",
+    });
     expectTypeOf<VariantsOf<typeof badge>>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "md" | "sm" | undefined;

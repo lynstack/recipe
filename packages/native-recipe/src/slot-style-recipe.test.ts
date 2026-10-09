@@ -158,7 +158,10 @@ describe(createSlotStyleRecipe, () => {
   });
 
   it("infers its variants", () => {
-    expect(button()).toBeDefined();
+    expect(button({ tone: "ghost", size: "md" })).toStrictEqual({
+      root: { borderRadius: 8, height: 40 },
+      label: { fontWeight: "600", color: "#2563eb" },
+    });
     expectTypeOf<VariantsOf<typeof button>>().toEqualTypeOf<{
       readonly tone?: "primary" | "ghost" | undefined;
       readonly size?: "sm" | "md" | undefined;
@@ -221,7 +224,10 @@ describe(createSlotStyleRecipe, () => {
   });
 
   it("returns styles that fit the elements their properties fit", () => {
-    expect(button()).toBeDefined();
+    expect(button({ size: "sm" })).toStrictEqual({
+      root: { borderRadius: 8, backgroundColor: "#2563eb", height: 32 },
+      label: { fontWeight: "600", color: "#ffffff", fontSize: 14 },
+    });
     expectTypeOf(button().root).toExtend<StyleProp<ViewStyle>>();
     expectTypeOf(button().label).toExtend<StyleProp<TextStyle>>();
     expectTypeOf(button().label).not.toExtend<StyleProp<ViewStyle>>();
@@ -245,7 +251,16 @@ describe(createSlotStyleRecipe, () => {
       ],
     });
 
-    expect(recipe).toBeTypeOf("function");
+    expect(recipe({ size: "sm" })).toStrictEqual({
+      root: {
+        colour: "#111827",
+        flex: 1,
+        fontSize: 12,
+        fontSise: 12,
+        opacity: 1,
+        opactiy: 0.5,
+      },
+    });
   });
 
   it("rejects styles of undeclared slots", () => {

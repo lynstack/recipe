@@ -39,7 +39,11 @@ const badge = createStyleRecipe({
 
 describe("the styles of createStyleRecipe", () => {
   it("returns the properties its config declares", () => {
-    expect(badge({ tone: "neutral" })).toBeDefined();
+    expect(badge({ tone: "neutral" })).toStrictEqual({
+      borderRadius: 6,
+      padding: 8,
+      backgroundColor: "#f3f4f6",
+    });
     expectTypeOf(badge).returns.toEqualTypeOf<{
       readonly borderRadius?: 6;
       readonly padding?: 4 | 8;
@@ -136,7 +140,14 @@ describe("the styles of createStyleRecipe", () => {
       ],
     });
 
-    expect(recipe).toBeTypeOf("function");
+    expect(recipe({ size: "sm" })).toStrictEqual({
+      colour: "#111827",
+      flex: 1,
+      fontSize: 12,
+      fontSise: 12,
+      opacity: 1,
+      opactiy: 0.5,
+    });
   });
 
   it("rejects values that no style accepts", () => {
@@ -150,7 +161,7 @@ describe("the styles of createStyleRecipe", () => {
       variants: {},
     });
 
-    expect(recipe).toBeTypeOf("function");
+    expect(recipe({ size: "sm" })).toStrictEqual({ fontSize: "12px" });
     expect(mixed()).toStrictEqual({ borderRadius: 3, fontWeight: 650 });
   });
 

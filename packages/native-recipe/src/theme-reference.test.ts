@@ -77,14 +77,14 @@ describe("the themeToken of createThemedRecipes", () => {
   });
 
   it("throws when it is read outside a config function", () => {
-    expect(() => themeToken.gap).toThrow(
-      new TypeError(
-        "The themeToken of createThemedRecipes is read outside the config function of a recipe. Read it inside the function, as in `createStyleRecipe(() => ({ base: { gap: themeToken.gap } }))`.",
-      ),
+    const outside = new TypeError(
+      "The themeToken of createThemedRecipes is read outside the config function of a recipe. Read it inside the function, as in `createStyleRecipe(() => ({ base: { gap: themeToken.gap } }))`.",
     );
-    expect(() => "gap" in themeToken).toThrow(TypeError);
-    expect(() => button(themeToken)).toThrow(TypeError);
-    expect(() => button.withTheme(themeToken)).toThrow(TypeError);
+
+    expect(() => themeToken.gap).toThrow(outside);
+    expect(() => "gap" in themeToken).toThrow(outside);
+    expect(() => button(themeToken)).toThrow(outside);
+    expect(() => button.withTheme(themeToken)).toThrow(outside);
   });
 
   it("is not needed by a config function that takes the theme", () => {

@@ -188,9 +188,13 @@ describe(createThemedRecipes, () => {
 
   it("requires a theme", () => {
     // @ts-expect-error the theme is required
-    expect(() => button({ tone: "primary" })).toThrow(TypeError);
+    expect(() => button({ tone: "primary" })).toThrow(
+      new TypeError("Cannot read properties of undefined (reading 'primary')"),
+    );
     // @ts-expect-error the theme lacks colors
-    expect(() => button({ radius: 8 }, { tone: "primary" })).toThrow(TypeError);
+    expect(() => button({ radius: 8 }, { tone: "primary" })).toThrow(
+      new TypeError("Cannot read properties of undefined (reading 'primary')"),
+    );
   });
 
   it("rejects properties that no style has", () => {
@@ -217,10 +221,14 @@ describe(createThemedRecipes, () => {
       variants: {},
     }));
 
-    expect(variantStyle).toBeTypeOf("function");
-    expect(baseStyle).toBeTypeOf("function");
-    expect(compoundStyle).toBeTypeOf("function");
-    expect(slotStyle).toBeTypeOf("function");
+    expect(variantStyle(light, { tone: "primary" })).toStrictEqual({
+      colour: "#2563eb",
+    });
+    expect(baseStyle(light)).toStrictEqual({ colour: "#2563eb" });
+    expect(compoundStyle(light, { tone: "primary" })).toStrictEqual({
+      colour: "#000000",
+    });
+    expect(slotStyle(light)).toStrictEqual({ root: { colour: "#2563eb" } });
   });
 
   it("rejects options, slots, and tokens that do not exist", () => {
@@ -243,13 +251,16 @@ describe(createThemedRecipes, () => {
     }));
     const token = createStyleRecipe((theme) => {
       expectTypeOf(theme).toEqualTypeOf<Theme>();
-      expectTypeOf(theme).not.toHaveProperty("spacing");
+      // @ts-expect-error spacing is not a token of the theme
+      expect(theme.spacing).toBeUndefined();
       return { variants: { size: { sm: { padding: theme.radius } } } };
     });
 
-    expect(defaultOption).toBeTypeOf("function");
-    expect(compoundOption).toBeTypeOf("function");
-    expect(slot).toBeTypeOf("function");
-    expect(token).toBeTypeOf("function");
+    expect(defaultOption(light)).toStrictEqual({});
+    expect(compoundOption(light, { tone: "primary" })).toStrictEqual({
+      color: "#2563eb",
+    });
+    expect(slot(light, { raised: true })).toStrictEqual({ root: {} });
+    expect(token(light, { size: "sm" })).toStrictEqual({ padding: 8 });
   });
 });

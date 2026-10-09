@@ -62,7 +62,7 @@ describe(createThemedRecipes, () => {
       },
       base: { borderRadius: themeToken.radius },
     }));
-    // @ts-expect-error a theme object is not a color
+    // @ts-expect-error a theme object is not a color, reported at a typed config function
     const optionSlotStyles = createSlotStyleRecipe((theme: Theme) => ({
       slots: ["root", "label"],
       variants: {
