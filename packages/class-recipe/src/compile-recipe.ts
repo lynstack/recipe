@@ -4,8 +4,6 @@ import { createRecipeKind } from "@lynstack/recipe";
 import { concatKind, joinKind } from "./class-kind.js";
 import type { BuildOptions } from "./build-options.js";
 import { createEngineRecipes } from "./engine-recipes.js";
-import { createJoinClasses } from "./join-classes.js";
-import { cx } from "./cx.js";
 
 type LooseSelection = Readonly<Record<string, unknown>>;
 
@@ -39,28 +37,26 @@ const engineRecipes = createEngineRecipes<ComposableKindRecipe<string>>();
 
 /**
  * Returns the function that builds the recipe of a config, whose classes
- * are combined with `options.join` and cached unless `options.cache` is
- * false.
+ * are combined and cached as `options` says.
  */
 function createRecipeBuilder(
   options: BuildOptions,
 ): (config: LooseRecipeConfig) => LooseRecipe {
-  const joinClasses = createJoinClasses(options.join);
   const valueName = "className";
-  const classRecipe =
-    options.join === cx
-      ? createRecipeKind({ ...concatKind(options), valueName })
-      : createRecipeKind({ ...joinKind(options, joinClasses), valueName });
+  const classRecipe = options.concatenates
+    ? createRecipeKind({ ...concatKind(options), valueName })
+    : createRecipeKind({ ...joinKind(options), valueName });
 
   return (config) => {
     const classesOf = classRecipe(engineRecipes.configOf(config));
+    const addClasses = options.addClassesOf(config.cache ?? options.cache);
 
     const recipe = (props?: LooseRecipeProps | null): string => {
       const selected = props ?? noProps;
       const classes = classesOf(selected);
       const { className } = selected;
       return typeof className === "string" && className !== ""
-        ? joinClasses([classes, className])
+        ? addClasses(classes, className)
         : classes;
     };
     const result = Object.assign(recipe, {

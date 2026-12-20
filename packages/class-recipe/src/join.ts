@@ -5,9 +5,10 @@
  * `tailwind-merge` or `cn` from `cn`, to `createRecipes` to also resolve
  * conflicting classes.
  * A recipe calls it once for each declared selection of variants and caches
- * the result. It calls it again for each call that passes a `className` or
- * `classNames` override, and for each call with an undeclared option, which
- * is never cached. Without the cache, it calls it on every call.
+ * the result. It calls it once more for each class name and the classes
+ * that a `className` or `classNames` override adds to it, and keeps the
+ * results used last. It calls it for each call with an undeclared option,
+ * which is never cached. Without the cache, it calls it on every call.
  *
  * A class string may hold several classes, separated by spaces, and the
  * join must return the same class name however the classes are split into

@@ -2,12 +2,8 @@ import type { ComposableKindSlotRecipe, KindVariants } from "@lynstack/recipe";
 import { createEngineRecipes } from "./engine-recipes.js";
 import { createSlotRecipeKind } from "@lynstack/recipe";
 
-import {
-  appendClasses,
-  concatClasses,
-  createJoinClasses,
-} from "./join-classes.js";
 import { concatKind, joinKind } from "./class-kind.js";
+import type { AddClasses } from "./add-classes.js";
 import type { BuildOptions } from "./build-options.js";
 
 type LooseSelection = Readonly<Record<string, unknown>>;
@@ -49,54 +45,52 @@ type LooseSlotRecipe = ((
  */
 interface Slots {
   readonly names: readonly string[];
-  readonly addClasses: (className: string, classes: string) => string;
+  readonly addClasses: AddClasses;
 }
 
 const engineSlotRecipes =
   createEngineRecipes<ComposableKindSlotRecipe<string>>();
 
 /**
- * Returns the slot recipe function for `config`, whose classes are combined
- * with `options.join` and cached unless `options.cache` is false.
+ * Returns the function that builds the slot recipe of a config, whose
+ * classes are combined and cached as `options` says.
  */
-function buildSlotRecipe(
-  config: LooseSlotRecipeConfig,
+function createSlotRecipeBuilder(
   options: BuildOptions,
-): LooseSlotRecipe {
-  const joinClasses = createJoinClasses(options.join);
-  const concatenates = joinClasses === concatClasses;
+): (config: LooseSlotRecipeConfig) => LooseSlotRecipe {
   const valueName = "classNames";
-  const classRecipe = concatenates
+  const classRecipe = options.concatenates
     ? createSlotRecipeKind({ ...concatKind(options), valueName })
-    : createSlotRecipeKind({ ...joinKind(options, joinClasses), valueName });
-  const classNamesOf = classRecipe(engineSlotRecipes.configOf(config));
-  const slots: Slots = {
-    addClasses: concatenates
-      ? appendClasses
-      : (className, classes): string => joinClasses([className, classes]),
-    // The result of a slot recipe that composes others lists their slots.
-    names:
-      config.composes === undefined
-        ? [...config.slots]
-        : Object.keys(classNamesOf()),
-  };
+    : createSlotRecipeKind({ ...joinKind(options), valueName });
 
-  const slotRecipe = (
-    props?: LooseSlotRecipeProps | null,
-  ): LooseSlotClassNames => {
-    const classNames = classNamesOf(props ?? undefined);
-    const overrides = props?.classNames;
-    return overrides === undefined || overrides === null
-      ? classNames
-      : withOverrides(slots, classNames, overrides);
+  return (config) => {
+    const classNamesOf = classRecipe(engineSlotRecipes.configOf(config));
+    const slots: Slots = {
+      addClasses: options.addClassesOf(config.cache ?? options.cache),
+      // The result of a slot recipe that composes others lists their slots.
+      names:
+        config.composes === undefined
+          ? [...config.slots]
+          : Object.keys(classNamesOf()),
+    };
+
+    const slotRecipe = (
+      props?: LooseSlotRecipeProps | null,
+    ): LooseSlotClassNames => {
+      const classNames = classNamesOf(props ?? undefined);
+      const overrides = props?.classNames;
+      return overrides === undefined || overrides === null
+        ? classNames
+        : withOverrides(slots, classNames, overrides);
+    };
+    const result = Object.assign(slotRecipe, {
+      defaultVariants: classNamesOf.defaultVariants,
+      variantKeys: classNamesOf.variantKeys,
+      variantOptions: classNamesOf.variantOptions,
+    });
+    engineSlotRecipes.set(result, classNamesOf);
+    return result;
   };
-  const result = Object.assign(slotRecipe, {
-    defaultVariants: classNamesOf.defaultVariants,
-    variantKeys: classNamesOf.variantKeys,
-    variantOptions: classNamesOf.variantOptions,
-  });
-  engineSlotRecipes.set(result, classNamesOf);
-  return result;
 }
 
 /**
@@ -124,5 +118,5 @@ function classOfSlot(classes: LooseSlotClasses, slot: string): string {
   return typeof classesOfSlot === "string" ? classesOfSlot : "";
 }
 
-export { buildSlotRecipe };
+export { createSlotRecipeBuilder };
 export type { LooseSlotRecipe, LooseSlotRecipeConfig, LooseSlotRecipeProps };

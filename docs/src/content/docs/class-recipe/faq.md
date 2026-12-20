@@ -93,9 +93,9 @@ See
 
 ## Is the cache safe on the server?
 
-Yes. A recipe is pure, and its cache holds only the class names of
-declared selections, never `className` or other props, so requests can
-share it. Create recipes at the top level of a module. If the variants
+Yes. A recipe is pure, and its cache holds only class names, which depend
+on nothing but the variants and the classes that a call adds, so requests
+can share it. Create recipes at the top level of a module. If the variants
 come from requests and the recipe declares many combinations, turn its
 cache off. See
 [Frameworks and SSR](/recipe/class-recipe/frameworks/#server-rendering-and-react-server-components).

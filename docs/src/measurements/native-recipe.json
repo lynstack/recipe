@@ -1,20 +1,20 @@
 {
   "cpu": "Apple M1 Pro",
   "date": "2026-12-20",
-  "node": "24.21.0",
+  "node": "26.15.1",
   "slotStyleRecipeCache": [
-    { "hz": 15241198.780704826, "name": "cached" },
-    { "hz": 1402945.5484539105, "name": "uncached" }
+    { "hz": 15349010.395295698, "name": "cached" },
+    { "hz": 1493573.721500942, "name": "uncached" }
   ],
   "styleRecipeCache": [
-    { "hz": 15369364.246901002, "name": "cached" },
-    { "hz": 3251353.364569631, "name": "uncached" }
+    { "hz": 16204000.673533017, "name": "cached" },
+    { "hz": 3373033.2493960233, "name": "uncached" }
   ],
   "themedStyleRecipe": [
-    { "hz": 15551424.44814226, "name": "plain" },
-    { "hz": 14730953.989775235, "name": "themed, one theme" },
-    { "hz": 14269521.823564561, "name": "themed, two themes" },
-    { "hz": 3454321.1362116653, "name": "uncached" }
+    { "hz": 16413752.38401758, "name": "plain" },
+    { "hz": 15234667.851912264, "name": "themed, one theme" },
+    { "hz": 14956108.624030577, "name": "themed, two themes" },
+    { "hz": 3695478.274211979, "name": "uncached" }
   ],
   "versions": { "native-recipe": "1.9.2" }
 }

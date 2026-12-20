@@ -22,11 +22,8 @@ mostly mechanical. It differs in four ways:
   cannot forget to choose it.
 - It resolves conflicting classes with **any join function**, such as
   `twMerge`, and caches the result, so the join runs once per selection.
-- It is **faster** without merging: it prepares each config once and
-  caches the class name of each selection, so most calls are a lookup.
-  With merging, a recipe without slots is slower than one of
-  tailwind-variants, which merges with rules of its own, on the calls that
-  add classes.
+- It is **faster**: it prepares each config once and caches the class
+  name of each selection, so most calls are a lookup.
 
 |                                          | class-recipe <code>{measurements.versions["class-recipe"]}</code> | class-variance-authority <code>{measurements.versions["class-variance-authority"]}</code> | tailwind-variants <code>{measurements.versions["tailwind-variants"]}</code> |
 | ---------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |

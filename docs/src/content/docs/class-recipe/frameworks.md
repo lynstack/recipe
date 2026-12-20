@@ -38,9 +38,11 @@ and its cache lasts.
 Sharing one recipe across requests is safe:
 
 - A recipe is pure. The same variants always give the same class name.
-- The cache stores only the class names of declared selections, keyed by
-  their options. It never stores `className`, `classNames`, or any other
-  prop, so one request never sees another request's data.
+- The caches hold only class names: that of each declared selection, keyed
+  by its options, and, with a join of your own, the last ones with classes
+  that a call added, keyed by those classes. A call reads only what its
+  own options and classes give, so one request never sees another
+  request's data.
 - A slot recipe returns a frozen object, so no request can change the
   cached result.
 

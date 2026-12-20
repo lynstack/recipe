@@ -112,15 +112,18 @@ for every setting.
 ## What it costs
 
 `twMerge` is slow next to concatenating strings, but a recipe calls it
-once for each declared selection and caches the result. Only a call that
-passes `className` or `classNames`, or an undeclared option, calls it
-again (see [How it works](/recipe/class-recipe/how-it-works/#the-join-function)).
+once for each declared selection and caches the result. A call that passes
+`className` or `classNames` calls it once for each class name and added
+classes, and reads the result again while it is among the last ones used.
+Only a call with an undeclared option calls it every time (see
+[How it works](/recipe/class-recipe/how-it-works/#the-join-function)).
 The configured `cx` calls it on every call, after joining its inputs like
 the default `cx`.
 
 Since a recipe already caches its class names, a faster join, such as `cn`,
-mostly speeds up the configured `cx` and the calls that pass `className`
-or `classNames`.
+mostly speeds up the configured `cx` and the calls that add classes that
+change every time, such as `w-[${width}px]`. Pass such a value in `style`
+instead.
 
 ## Next steps
 

@@ -25,7 +25,11 @@ The docs lead with the short names, `cva` and `sva`.
     `createRecipeKind`, and `compile-slot-recipe.ts` the slot recipe
     functions on slot recipe kinds of `createSlotRecipeKind`.
   - `join-classes.ts` joins the classes of a selection.
-  - `build-options.ts` holds the join and cache settings of a recipe.
+  - `add-classes.ts` adds the classes of a call to a class name, and keeps
+    the last results of a join, up to a limit, in one cache for all the
+    recipes of a `createRecipes`.
+  - `build-options.ts` holds the join and cache settings of the recipes of
+    a `createRecipes`.
   - `class-kind.ts` holds the two kinds of class names, concatenated or
     joined, and the check that a value is a string, which the engine runs.
   - `engine-recipes.ts` keeps the engine's recipe of each recipe, which

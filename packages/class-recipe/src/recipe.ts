@@ -17,7 +17,6 @@ import type {
   VariantOptions,
   VariantSelection,
 } from "./types.js";
-import type { LooseRecipe, LooseRecipeConfig } from "./compile-recipe.js";
 import type { BuildOptions } from "./build-options.js";
 import { createRecipeBuilder } from "./compile-recipe.js";
 import { defaultBuildOptions } from "./build-options.js";
@@ -180,8 +179,7 @@ type CreateRecipe = <
 function makeCreateRecipe(options: BuildOptions): CreateRecipe;
 
 function makeCreateRecipe(options: BuildOptions): unknown {
-  const buildRecipe = createRecipeBuilder(options);
-  return (config: LooseRecipeConfig): LooseRecipe => buildRecipe(config);
+  return createRecipeBuilder(options);
 }
 
 /**

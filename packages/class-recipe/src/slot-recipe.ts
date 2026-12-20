@@ -20,12 +20,8 @@ import type {
   VariantKey,
   VariantOptions,
 } from "./types.js";
-import type {
-  LooseSlotRecipe,
-  LooseSlotRecipeConfig,
-} from "./compile-slot-recipe.js";
 import type { BuildOptions } from "./build-options.js";
-import { buildSlotRecipe } from "./compile-slot-recipe.js";
+import { createSlotRecipeBuilder } from "./compile-slot-recipe.js";
 import { defaultBuildOptions } from "./build-options.js";
 
 /**
@@ -196,8 +192,7 @@ type CreateSlotRecipe = <
 function makeCreateSlotRecipe(options: BuildOptions): CreateSlotRecipe;
 
 function makeCreateSlotRecipe(options: BuildOptions): unknown {
-  return (config: LooseSlotRecipeConfig): LooseSlotRecipe =>
-    buildSlotRecipe(config, options);
+  return createSlotRecipeBuilder(options);
 }
 
 /**

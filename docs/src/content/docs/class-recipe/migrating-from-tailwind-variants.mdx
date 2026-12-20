@@ -100,8 +100,8 @@ from the same settings, as
 shows. Move the settings of class groups that the config gives at its top
 level, such as `classGroups` or `theme`, under `extend`.
 
-A call with `className` or `classNames` runs the join again, where a call
-without them reads the cache (see
+A recipe runs the join once for each selection, and once for each class
+name and the classes that a call adds to it (see
 [What it costs](/recipe/class-recipe/tailwind-merge/#what-it-costs)).
 
 ## Slots

@@ -52,7 +52,7 @@ instead, which the recipe adds last and merges with the join:
   `buttonVariants({ variant, size, className: cn("w-full", className) })`.
 
 Keeping the `cn` call gives the same classes, but runs the join on every
-call, where a recipe call without `className` reads the cache (see
+call, where a recipe reads its cache (see
 [What it costs](/recipe/class-recipe/tailwind-merge/#what-it-costs)).
 
 ## Compound variants and the `class` prop

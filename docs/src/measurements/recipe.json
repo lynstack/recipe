@@ -1,14 +1,14 @@
 {
   "cpu": "Apple M1 Pro",
   "date": "2026-12-20",
-  "node": "24.21.0",
+  "node": "26.15.1",
   "cache": [
-    { "hz": 15048472.231080143, "name": "cached" },
-    { "hz": 1750067.1351400905, "name": "uncached" }
+    { "hz": 15593270.555917805, "name": "cached" },
+    { "hz": 1890229.9848783538, "name": "uncached" }
   ],
   "slotCache": [
-    { "hz": 15207957.50589639, "name": "cached" },
-    { "hz": 1493759.2650705318, "name": "uncached" }
+    { "hz": 16239016.58980964, "name": "cached" },
+    { "hz": 1533889.0121755353, "name": "uncached" }
   ],
   "versions": { "recipe": "1.9.2" }
 }

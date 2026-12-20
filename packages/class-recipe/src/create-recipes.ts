@@ -1,10 +1,10 @@
 import { createRecipe, cva, makeCreateRecipe } from "./recipe.js";
 import { createSlotRecipe, makeCreateSlotRecipe, sva } from "./slot-recipe.js";
-import type { BuildOptions } from "./build-options.js";
 import type { ClassArray } from "./cx.js";
 import type { ClassJoin } from "./join.js";
 import type { CreateRecipe } from "./recipe.js";
 import type { CreateSlotRecipe } from "./slot-recipe.js";
+import { createBuildOptions } from "./build-options.js";
 import { cx } from "./cx.js";
 
 /** The options of {@link createRecipes}. */
@@ -79,7 +79,7 @@ function createRecipes(options: RecipesOptions = {}): Recipes {
     return { createRecipe, createSlotRecipe, cva, cx, sva };
   }
 
-  const buildOptions: BuildOptions = { cache, join };
+  const buildOptions = createBuildOptions(join, cache);
   const configuredCreateRecipe = makeCreateRecipe(buildOptions);
   const configuredCreateSlotRecipe = makeCreateSlotRecipe(buildOptions);
   return {

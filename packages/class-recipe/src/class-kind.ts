@@ -1,6 +1,5 @@
 import type { RecipeKind, ValueCheck } from "@lynstack/recipe";
 import type { BuildOptions } from "./build-options.js";
-import type { JoinClasses } from "./join-classes.js";
 import { appendClasses } from "./join-classes.js";
 
 const valueCheck: ValueCheck = {
@@ -21,11 +20,11 @@ function concatKind({
   };
 }
 
-/** The kind of recipes whose classes are passed to `joinClasses`. */
-function joinKind(
-  { cache }: BuildOptions,
-  joinClasses: JoinClasses,
-): RecipeKind<string, readonly string[], string> {
+/** The kind of recipes whose classes are passed to a join. */
+function joinKind({
+  cache,
+  joinClasses,
+}: BuildOptions): RecipeKind<string, readonly string[], string> {
   return {
     cache,
     combine: appendClasses,

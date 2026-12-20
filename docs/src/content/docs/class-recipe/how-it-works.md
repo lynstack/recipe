@@ -55,13 +55,17 @@ such as `twMerge`, can resolve conflicts between them instead.
 A recipe calls the join:
 
 - Once for each declared selection, whose class name it then caches.
-- Again for each call that passes `className` or `classNames`, which it
-  adds to the cached class name.
+- Once for each class name and the classes that a call adds to it with
+  `className` or `classNames`. The recipes of one `createRecipes` keep the
+  last of these results together, 2,000 at most, so a component that adds
+  the same classes on every render joins them once. The default join keeps
+  none, since concatenating costs less than a lookup.
 - On each call with an option that its variant does not declare, which is
   never cached.
 
 So an expensive join, such as `twMerge`, costs little: a call without an
-override returns the cached class name.
+override returns the cached class name, and one with an override that was
+used lately reads it too.
 
 ## Overrides
 
@@ -93,10 +97,13 @@ recipe turns the cache off for that recipe only. See
 ## On a server
 
 A recipe is pure: the same variants always give the same class name. The
-cache holds only the class names of declared selections, keyed by their
-options. It never holds `className`, `classNames`, or any other prop. So
-one recipe, created at the top level of a module, can serve every request
-of a server, and two requests never see each other's data. See
+cache of a recipe holds only the class names of declared selections, keyed
+by their options. With a join of your own, the recipes of one
+`createRecipes` also share a cache of up to 2,000 class names with the
+classes that calls added, which only a call that adds exactly the same
+classes reads. No cache holds any other prop. So one recipe, created at
+the top level of a module, can serve every request of a server, and two
+requests never see each other's data. See
 [Frameworks and SSR](/recipe/class-recipe/frameworks/).
 
 ## Variants from untrusted input
@@ -117,7 +124,9 @@ const badge = cva({
 ```
 
 A recipe with few combinations, or whose variants the program chooses
-itself, needs no change. An option that the config does not declare is
+itself, needs no change. Neither does a `className` from requests: the
+cache of added classes drops those that were not read lately, so it never
+grows past its limit. An option that the config does not declare is
 never cached, so it cannot grow the cache.
 
 :::note[Under the hood]
