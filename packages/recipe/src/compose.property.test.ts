@@ -17,7 +17,7 @@ import {
 } from "./compose.arbitraries.js";
 import type { ByName } from "./recipe-kind.arbitraries.js";
 import type { Case } from "./compose.arbitraries.js";
-import type { RecipeKind } from "./types.js";
+import type { RecipeKind } from "./kind.js";
 import { createRecipeKind } from "./recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";
 

@@ -90,7 +90,7 @@ declare const level2: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, never, import("@lynstack/native-recipe").NativeStyle, readonly ("label" | ("icon" | "root"))[]>>;
+}, never, import("@lynstack/native-recipe").NativeStyle, readonly ("icon" | "label" | "root")[]>>;
 declare const level3: import("@lynstack/native-recipe").SlotStyleRecipe<{
     readonly shape: "round";
     readonly size: "md" | "sm";
@@ -143,7 +143,7 @@ declare const level3: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, never, import("@lynstack/native-recipe").NativeStyle, readonly ("badge" | ("label" | ("icon" | "root")))[]>>;
+}, never, import("@lynstack/native-recipe").NativeStyle, readonly ("badge" | "icon" | "label" | "root")[]>>;
 declare const level4: import("@lynstack/native-recipe").SlotStyleRecipe<{
     readonly muted?: "false" | "true" | boolean | undefined;
     readonly shape: "round";
@@ -207,5 +207,5 @@ declare const level4: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, never, import("@lynstack/native-recipe").NativeStyle, readonly ("hint" | ("badge" | ("label" | ("icon" | "root"))))[]>>;
+}, never, import("@lynstack/native-recipe").NativeStyle, readonly ("badge" | "hint" | "icon" | "label" | "root")[]>>;
 export { level0, level1, level2, level3, level4 };

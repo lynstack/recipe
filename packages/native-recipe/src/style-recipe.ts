@@ -5,6 +5,7 @@ import type {
   KindRecipe,
   KindVariants,
   RecipeComposition,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 
 import type {
@@ -17,8 +18,8 @@ import type {
   PropertyOfEach,
   VariantSelection,
 } from "./types.js";
-import type { WrittenCompounds, WrittenDefaults } from "./written-config.js";
 import type { LooseStyleRecipeConfig } from "./compile-style-recipe.js";
+import type { WrittenCompounds } from "./written-config.js";
 import { buildStyleRecipe } from "./compile-style-recipe.js";
 
 /**

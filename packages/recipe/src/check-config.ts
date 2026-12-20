@@ -1,26 +1,58 @@
+import type { ValueCheck } from "./kind.js";
+
 type UncheckedRecord = Readonly<Record<string, unknown>>;
 
-/** Checks a value of a slot recipe, such as an option's value. */
-type CheckValue = (value: unknown, describe: () => string) => void;
-
-const anyValue: CheckValue = () => {
-  // A recipe's values have the type of its kind, which the engine cannot check.
-};
+/** What the values of a kind's configs are named, and which it accepts. */
+interface ConfigRules {
+  /** The property that holds the value of a compound variant. */
+  readonly valueName: string;
+  /**
+   * The check of a base, of an option's value, and of a compound variant's
+   * value: for a slot recipe, of the values of its slots together. Without
+   * it, every value is accepted, and a compound variant may leave it out.
+   */
+  readonly valueCheck: ValueCheck | undefined;
+}
 
 function isRecord(value: unknown): value is UncheckedRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Checks a value of a slot recipe: undefined, or a value for each slot. */
-const slotValues: CheckValue = (value, describe) => {
-  if (value !== undefined && !isRecord(value)) {
-    throw new TypeError(
-      `${describe()} needs an object of the value of each slot.`,
-    );
+/**
+ * Returns the check of the values of a slot recipe's slots together, from
+ * the check of the value of one slot.
+ */
+function slotValuesCheck(check: ValueCheck | undefined): ValueCheck {
+  if (check === undefined) {
+    return {
+      accepts: (values) => values === undefined || isRecord(values),
+      expected: "an object of the value of each slot",
+    };
   }
-};
+  return {
+    accepts: (values) =>
+      isRecord(values) &&
+      Object.values(values).every(
+        (value) => value === undefined || check.accepts(value),
+      ),
+    expected: `an object of slots, each with ${check.expected}`,
+  };
+}
 
-function checkVariants(variants: unknown, checkValue: CheckValue): void {
+function checkValue(
+  value: unknown,
+  check: ValueCheck | undefined,
+  describe: () => string,
+): void {
+  if (check !== undefined && !check.accepts(value)) {
+    throw new TypeError(`${describe()} needs ${check.expected}.`);
+  }
+}
+
+function checkVariants(
+  variants: unknown,
+  check: ValueCheck | undefined,
+): asserts variants is UncheckedRecord {
   if (!isRecord(variants)) {
     throw new TypeError(
       "A recipe's config needs `variants`, an object of the options of each variant. Use `variants: {}` for a recipe without variants.",
@@ -35,15 +67,65 @@ function checkVariants(variants: unknown, checkValue: CheckValue): void {
     for (const [option, value] of Object.entries(options)) {
       checkValue(
         value,
+        check,
         () => `The option "${option}" of the variant "${name}"`,
       );
     }
   }
 }
 
+/**
+ * Returns a hint for a compound variant without a value, when it has one
+ * property that is neither its condition nor a variant, which is then
+ * probably its value under the name that another library gives it.
+ */
+function renameHint(
+  compound: UncheckedRecord,
+  variants: UncheckedRecord,
+  valueName: string,
+): string {
+  const [misnamed, ...others] = Object.keys(compound).filter(
+    (name) =>
+      !["variants", valueName].includes(name) && !Object.hasOwn(variants, name),
+  );
+  return misnamed === undefined || others.length > 0
+    ? ""
+    : ` Rename \`${misnamed}\` to \`${valueName}\`.`;
+}
+
+/**
+ * Checks one compound variant. A missing value is reported before a missing
+ * condition, since a config of another library lacks both and its value is
+ * then the property to rename first.
+ */
+function checkCompoundVariant(
+  compound: UncheckedRecord,
+  name: string,
+  rules: ConfigRules & { readonly variants: UncheckedRecord },
+): void {
+  const { valueName, valueCheck, variants } = rules;
+  const { [valueName]: value, variants: condition } = compound;
+  if (value === undefined && valueCheck?.accepts(value) === false) {
+    throw new TypeError(
+      `Compound variant ${name} needs \`${valueName}\`, ${valueCheck.expected}.${renameHint(compound, variants, valueName)}`,
+    );
+  }
+  checkValue(
+    value,
+    valueCheck,
+    () => `The \`${valueName}\` of compound variant ${name}`,
+  );
+  if (!isRecord(condition)) {
+    throw new TypeError(
+      `Compound variant ${name} needs \`variants\`, an object of the options it matches.`,
+    );
+  }
+}
+
 function checkCompoundVariants(
   compoundVariants: unknown,
-  checkValue: CheckValue,
+  variants: UncheckedRecord,
+  rules: ConfigRules,
 ): void {
   if (compoundVariants === undefined) {
     return;
@@ -54,62 +136,45 @@ function checkCompoundVariants(
     );
   }
   for (const [index, compound] of compoundVariants.entries()) {
-    const { variants, value }: UncheckedRecord = isRecord(compound)
-      ? compound
-      : {};
-    if (!isRecord(variants)) {
-      throw new TypeError(
-        `Compound variant ${String(index)} needs \`variants\`, an object of the options it matches.`,
-      );
-    }
-    checkValue(
-      value,
-      () => `The \`value\` of compound variant ${String(index)}`,
-    );
+    const fields = isRecord(compound) ? compound : {};
+    checkCompoundVariant(fields, String(index), { ...rules, variants });
   }
-}
-
-function checkLayer(config: unknown, checkValue: CheckValue): UncheckedRecord {
-  if (!isRecord(config)) {
-    throw new TypeError("A recipe needs a config object.");
-  }
-  const { variants, compoundVariants } = config;
-  checkVariants(variants, checkValue);
-  checkCompoundVariants(compoundVariants, checkValue);
-  return config;
 }
 
 /**
- * Checks the shape of a recipe's config, which its types already check, so
- * that a config from untyped code fails when the recipe is created, with a
- * message that names what is wrong.
+ * Checks the shape of a recipe's config, which a config from untyped code
+ * can get wrong.
  *
- * @returns The config.
- * @throws {TypeError} When `variants` or a compound variant's `variants` is
- *   not an object.
+ * @throws {TypeError} When a part is missing or has the wrong type.
  */
-function checkRecipeConfig<Config>(config: Config): Config {
-  checkLayer(config, anyValue);
-  return config;
+function checkRecipeConfig(
+  config: unknown,
+  rules: ConfigRules,
+): asserts config is UncheckedRecord {
+  if (!isRecord(config)) {
+    throw new TypeError("A recipe needs a config object.");
+  }
+  const { base, variants, compoundVariants } = config;
+  if (base !== undefined) {
+    checkValue(base, rules.valueCheck, () => "`base`");
+  }
+  checkVariants(variants, rules.valueCheck);
+  checkCompoundVariants(compoundVariants, variants, rules);
 }
 
 /**
  * Checks the shape of a slot recipe's config, as {@link checkRecipeConfig}
- * does, and that `slots` is an array and each value is an object of the
- * value of each slot.
+ * checks a recipe's.
  *
- * @returns The config.
- * @throws {TypeError} When a part of the config has the wrong shape.
+ * @throws {TypeError} When a part is missing or has the wrong type.
  */
-function checkSlotRecipeConfig<Config>(config: Config): Config {
-  const { slots, base } = checkLayer(config, slotValues);
-  if (!Array.isArray(slots)) {
+function checkSlotRecipeConfig(config: unknown, rules: ConfigRules): void {
+  checkRecipeConfig(config, rules);
+  if (!Array.isArray(config["slots"])) {
     throw new TypeError(
       "A slot recipe's config needs `slots`, an array of the names of its slots.",
     );
   }
-  slotValues(base, () => "The `base` of a slot recipe");
-  return config;
 }
 
-export { checkRecipeConfig, checkSlotRecipeConfig };
+export { checkRecipeConfig, checkSlotRecipeConfig, slotValuesCheck };

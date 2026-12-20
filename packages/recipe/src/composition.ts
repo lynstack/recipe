@@ -173,15 +173,6 @@ type ComposedKindRecipe<
   RecipeComposition<Variants, DefaultedName, Value, Slots>
 >;
 
-/**
- * The slots of a slot recipe and of those it composes. Not ComposedSlot,
- * which declarations print with each composed type.
- */
-type RecipeSlot<
-  Slot extends string,
-  Composed extends readonly ComposableKindSlotRecipe<unknown>[],
-> = Slot | InheritedSlot<Composed>;
-
 export type {
   Composable,
   ComposableKindRecipe,
@@ -193,5 +184,4 @@ export type {
   InheritedDefaultedName,
   InheritedSlot,
   RecipeComposition,
-  RecipeSlot,
 };

@@ -1,12 +1,7 @@
 import type {
-  ComposableKindSlotRecipe,
-  DefaultVariants,
-  InheritedSlot,
   KindRecipe,
   VariantKey as KindVariantKey,
   VariantsOf as KindVariantsOf,
-  UnknownSlot,
-  VariantOption,
   VariantSelection,
 } from "@lynstack/recipe";
 
@@ -15,16 +10,6 @@ import type {
  * its properties instead of the types it was built from.
  */
 type Simplify<Type> = { [Key in keyof Type]: Type[Key] };
-
-/**
- * The names of the variants with a default in a config of type `Config`:
- * the keys of its `defaultVariants`.
- */
-type DefaultedNameOf<Config> = Config extends {
-  readonly defaultVariants: infer Defaults;
-}
-  ? keyof Defaults
-  : never;
 
 /** The props of a recipe that override its classes, which are not variants. */
 type OverrideName = "className" | "classNames";
@@ -120,57 +105,6 @@ type SlotClasses<Slot extends string> = {
 type SlotClassNames<Slot extends string> = Readonly<Record<Slot, string>>;
 
 /**
- * Rejects the slots of each option's classes that neither `Slot` nor
- * `Inherited` names, unless the option's slot names are not known at
- * compile time. The recipe's own slots are checked before the inherited
- * ones, so that they are accepted even when the inherited slots are
- * generic.
- *
- * It also lists every slot, so that an editor completes their names. It
- * leaves out a slot named after a property that every object has, such as
- * `toString`: an option that does not give it would still have it, with
- * another type.
- */
-type NoUnknownSlots<
-  Variants,
-  Slot extends string,
-  Inherited extends string = never,
-> = {
-  readonly [Name in keyof Variants]: {
-    readonly [
-      Option in keyof Variants[Name]
-    ]: string extends keyof Variants[Name][Option]
-      ? unknown
-      : {
-          readonly [
-            Unknown in Exclude<
-              Exclude<keyof Variants[Name][Option], Slot>,
-              Inherited
-            >
-          ]: UnknownSlot<Unknown, Slot | Inherited>;
-        } & SlotClasses<
-          Exclude<Slot | Inherited, keyof typeof Object.prototype>
-        >;
-  };
-};
-
-/**
- * The type of `defaultVariants`: the defaults as written, checked. While an
- * editor completes them, TypeScript has not yet inferred their names and
- * takes `never`, which would allow no name, so the type then takes an
- * optional default for each variant.
- */
-type WrittenDefaults<Variants, DefaultedName extends keyof Variants> = [
-  DefaultedName,
-] extends [never]
-  ? {
-      readonly [Name in keyof Variants]?: VariantOption<
-        NoInfer<Variants>[Name]
-      >;
-    }
-  : DefaultVariants<Variants, DefaultedName>;
-
-/**
  * The variants of a slot recipe whose variant names are not known at
  * compile time. Every property but `classNames` is a variant, which
  * TypeScript cannot express, so a value may also be classes by slot.
@@ -205,15 +139,6 @@ type SlotRecipeProps<
   }
 >;
 
-/**
- * The slots of a slot recipe and of those it composes. Not ComposedSlot,
- * which declarations print with each composed type.
- */
-type RecipeSlot<
-  Slot extends string,
-  Composed extends readonly ComposableKindSlotRecipe<string>[],
-> = Slot | InheritedSlot<Composed>;
-
 export type {
   ComposableKindRecipe,
   ComposableKindSlotRecipe,
@@ -227,10 +152,7 @@ export type {
   VariantSelection,
 } from "@lynstack/recipe";
 export type {
-  DefaultedNameOf,
-  NoUnknownSlots,
   PropsOf,
-  RecipeSlot,
   Simplify,
   SlotClasses,
   SlotClassNames,
@@ -239,5 +161,4 @@ export type {
   VariantKey,
   VariantOptions,
   VariantsOf,
-  WrittenDefaults,
 };

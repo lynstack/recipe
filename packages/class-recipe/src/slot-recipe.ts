@@ -5,21 +5,20 @@ import type {
   InheritedDefaultedName,
   InheritedSlot,
   KindVariants,
+  NoUnknownSlots,
   RecipeComposition,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 
 import type {
   CompoundCondition,
-  NoUnknownSlots,
   RecipeFunction,
-  RecipeSlot,
   SlotClassNames,
   SlotClasses,
   SlotRecipeProps,
   VariantDefaults,
   VariantKey,
   VariantOptions,
-  WrittenDefaults,
 } from "./types.js";
 import type {
   LooseSlotRecipe,
@@ -86,7 +85,7 @@ interface SlotRecipeConfig<
    * The names `className` and `classNames` are reserved for overrides.
    */
   readonly variants: Variants &
-    NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>> & {
+    NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>, string> & {
       readonly className?: never;
       readonly classNames?: never;
     };
@@ -175,9 +174,9 @@ type CreateSlotRecipe = <
   // Infers from the config only, not a caller's return type (TS2590).
 ) => NoInfer<
   SlotRecipe<
-    RecipeSlot<Slot, Composed>,
+    Slot | InheritedSlot<Composed>,
     SlotRecipeProps<
-      RecipeSlot<Slot, Composed>,
+      Slot | InheritedSlot<Composed>,
       ComposedVariants<Composed, Variants>,
       DefaultedName | InheritedDefaultedName<Composed, Variants>
     >,
@@ -185,7 +184,7 @@ type CreateSlotRecipe = <
       ComposedVariants<Composed, Variants>,
       DefaultedName | InheritedDefaultedName<Composed, Variants>,
       string,
-      readonly RecipeSlot<Slot, Composed>[]
+      readonly (Slot | InheritedSlot<Composed>)[]
     >
   >
 >;

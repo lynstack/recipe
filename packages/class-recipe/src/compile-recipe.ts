@@ -1,13 +1,10 @@
-import type {
-  ComposableKindRecipe,
-  CreateKindRecipe,
-  KindVariants,
-} from "@lynstack/recipe";
+import type { ComposableKindRecipe, KindVariants } from "@lynstack/recipe";
 import { createRecipeKind } from "@lynstack/recipe";
 
-import { appendClasses, createJoinClasses } from "./join-classes.js";
+import { concatKind, joinKind } from "./class-kind.js";
 import type { BuildOptions } from "./build-options.js";
-import { checkRecipeConfig } from "./check-config.js";
+import { createEngineRecipes } from "./engine-recipes.js";
+import { createJoinClasses } from "./join-classes.js";
 import { cx } from "./cx.js";
 
 type LooseSelection = Readonly<Record<string, unknown>>;
@@ -38,19 +35,7 @@ type LooseRecipe = ((props?: LooseRecipeProps | null) => string) & {
 
 const noProps: LooseRecipeProps = Object.freeze({});
 
-/** The recipe of the engine that each recipe of the package is built on. */
-const engineRecipes = new WeakMap<object, ComposableKindRecipe<string>>();
-
-/**
- * Returns the recipes of the engine that `composes` names: the one each
- * recipe of the package is built on, or the recipe itself, which the engine
- * rejects unless it created it.
- */
-function engineRecipesOf(
-  composes: readonly ComposableKindRecipe<string>[] = [],
-): readonly ComposableKindRecipe<string>[] {
-  return composes.map((recipe) => engineRecipes.get(recipe) ?? recipe);
-}
+const engineRecipes = createEngineRecipes<ComposableKindRecipe<string>>();
 
 /**
  * Returns the function that builds the recipe of a config, whose classes
@@ -61,22 +46,14 @@ function createRecipeBuilder(
   options: BuildOptions,
 ): (config: LooseRecipeConfig) => LooseRecipe {
   const joinClasses = createJoinClasses(options.join);
+  const valueName = "className";
   const classRecipe =
-    options.join === cx ? concatKind(options) : joinKind(options, joinClasses);
+    options.join === cx
+      ? createRecipeKind({ ...concatKind(options), valueName })
+      : createRecipeKind({ ...joinKind(options, joinClasses), valueName });
 
   return (config) => {
-    checkRecipeConfig(config);
-    const classesOf = classRecipe({
-      base: config.base,
-      cache: config.cache,
-      composes: engineRecipesOf(config.composes),
-      compoundVariants: (config.compoundVariants ?? []).map((compound) => ({
-        value: compound.className,
-        variants: compound.variants,
-      })),
-      defaultVariants: config.defaultVariants,
-      variants: config.variants,
-    });
+    const classesOf = classRecipe(engineRecipes.configOf(config));
 
     const recipe = (props?: LooseRecipeProps | null): string => {
       const selected = props ?? noProps;
@@ -94,33 +71,6 @@ function createRecipeBuilder(
     engineRecipes.set(result, classesOf);
     return result;
   };
-}
-
-/** Recipes whose classes are concatenated. */
-function concatKind(options: BuildOptions): CreateKindRecipe<string, string> {
-  return createRecipeKind({
-    cache: options.cache,
-    combine: appendClasses,
-    initial: (base: string | undefined): string => base ?? "",
-    reduce: appendClasses,
-  });
-}
-
-/** Recipes whose classes are passed to `joinClasses`. */
-function joinKind(
-  options: BuildOptions,
-  joinClasses: (classNames: readonly string[]) => string,
-): CreateKindRecipe<string, string> {
-  return createRecipeKind({
-    cache: options.cache,
-    combine: appendClasses,
-    finish: joinClasses,
-    initial: (base: string | undefined): readonly string[] => [base ?? ""],
-    reduce: (classNames: readonly string[], classes: string) => [
-      ...classNames,
-      classes,
-    ],
-  });
 }
 
 export { createRecipeBuilder };

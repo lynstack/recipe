@@ -4,116 +4,15 @@ import type {
   InheritedDefaultedName,
   InheritedSlot,
   RecipeComposition,
-  RecipeSlot,
 } from "./composition.js";
 import type {
-  KindCompoundCondition,
-  KindSelection,
-  SlotVariantsCheck,
-  WrittenKindDefaults,
-} from "./kind-selection.js";
-import type { KindRecipe, RecipeKind } from "./types.js";
-import type { LooseSlotValues, SlotsKind } from "./slots.js";
-import type { SelectedVariants, WithVariants } from "./variants.js";
-import { compileVariants, withVariants } from "./variants.js";
-import { createRegistry, layerOf, mergeLayers } from "./compose.js";
-import { createSlotsBuilder, noSlotValues } from "./slots.js";
-import type { KindVariants } from "./recipe-kind.js";
-import { checkSlotRecipeConfig } from "./check-config.js";
-import { createSelector } from "./selector.js";
-import { warnUnknownNames } from "./check-names.js";
-
-const slotRecipes = createRegistry<LooseSlotValues>("slot recipe");
-
-/**
- * Values for some of a slot recipe's slots, keyed by slot name.
- *
- * @typeParam Slot - The names of the slots.
- * @typeParam Value - The value of a slot.
- */
-type SlotValues<Slot extends string, Value> = {
-  readonly [Name in Slot]?: Value | undefined;
-};
-
-/**
- * The variants of a {@link KindSlotRecipeConfig}: for each variant name,
- * the values of each slot for each of its options.
- *
- * @typeParam Value - The value of a slot.
- */
-type KindSlotVariants<Value> = KindVariants<SlotValues<string, Value>>;
-
-/**
- * Values added to some slots when several variants have particular options
- * at the same time.
- *
- * @typeParam Variants - The variant definitions of the slot recipe.
- * @typeParam Slot - The names of the slots.
- * @typeParam Value - The value of a slot.
- */
-interface KindSlotCompoundVariant<Variants, Slot extends string, Value> {
-  /**
-   * The options that must all be selected for
-   * {@link KindSlotCompoundVariant.value} to apply.
-   */
-  readonly variants: KindCompoundCondition<Variants>;
-  /** The value added to each slot when the condition matches. */
-  readonly value: SlotValues<Slot, Value>;
-}
-
-/**
- * The configuration of a slot recipe made from a {@link RecipeKind}.
- *
- * @typeParam Slot - The names of the slots.
- * @typeParam Value - The value of a slot.
- * @typeParam Variants - The variant definitions, keyed by variant name.
- * @typeParam DefaultedName - The names of the variants that have a default.
- */
-interface KindSlotRecipeConfig<
-  Slot extends string,
-  Value,
-  Variants extends KindSlotVariants<Value>,
-  DefaultedName extends keyof ComposedVariants<Composed, Variants>,
-  Composed extends readonly ComposableKindSlotRecipe<Value>[] = readonly [],
-> {
-  /**
-   * Slot recipes whose config the recipe adds to its own, in order, as if
-   * it were written in one config: their slots and bases first, the values
-   * of each of their options before its own, and their compound variants
-   * first. A slot recipe composed several times counts once.
-   */
-  readonly composes?: Composed | undefined;
-  /**
-   * The names of the slots, in the order of the recipe's result, after
-   * those of the slot recipes it composes. A name of a property that every
-   * object has, such as `toString`, is not supported.
-   */
-  readonly slots: readonly Slot[];
-  /** The value of each slot that the values of every selection are added to. */
-  readonly base?:
-    SlotValues<NoInfer<Slot> | InheritedSlot<Composed>, Value> | undefined;
-  /** For each variant name, the values of each slot for each of its options. */
-  readonly variants: Variants &
-    SlotVariantsCheck<Variants, NoInfer<Slot>, InheritedSlot<Composed>, Value>;
-  /**
-   * Values added to some slots when several variants have particular
-   * options at the same time, applied in order after the values of the
-   * variants' options.
-   */
-  readonly compoundVariants?:
-    | readonly KindSlotCompoundVariant<
-        NoInfer<ComposedVariants<Composed, Variants>>,
-        NoInfer<Slot> | InheritedSlot<Composed>,
-        Value
-      >[]
-    | undefined;
-  /** The option each variant uses when the recipe is called without it. */
-  readonly defaultVariants?:
-    | WrittenKindDefaults<ComposedVariants<Composed, Variants>, DefaultedName>
-    | undefined;
-  /** Whether the recipe caches its results. Defaults to the kind's `cache`. */
-  readonly cache?: boolean | undefined;
-}
+  KindSlotRecipeConfig,
+  KindSlotVariants,
+} from "./slot-recipe-config.js";
+import type { LooseRecipeKind, RecipeKind } from "./kind.js";
+import type { KindRecipe } from "./types.js";
+import type { KindSelection } from "./kind-selection.js";
+import { slotRecipeCreatorOf } from "./create-slot-recipe.js";
 
 /**
  * Creates slot recipes of one kind, the function that
@@ -121,12 +20,14 @@ interface KindSlotRecipeConfig<
  *
  * @typeParam Value - The value of a slot.
  * @typeParam Result - What a recipe of this kind returns for each slot.
+ * @typeParam ValueName - The property that holds the values of a compound
+ *   variant, the kind's `valueName`.
  * @param config - The slot recipes it composes, and the slots, base values,
  *   variants, compound variants, and default variants of the slot recipe,
  *   and whether it caches its results.
  * @returns The slot recipe.
  */
-type CreateKindSlotRecipe<Value, Result> = <
+type CreateKindSlotRecipe<Value, Result, ValueName extends string = "value"> = <
   const Slot extends string,
   const Variants extends KindSlotVariants<Value>,
   const DefaultedName extends keyof ComposedVariants<Composed, Variants> =
@@ -134,42 +35,26 @@ type CreateKindSlotRecipe<Value, Result> = <
   const Composed extends readonly ComposableKindSlotRecipe<Value>[] =
     readonly [],
 >(
-  config: KindSlotRecipeConfig<Slot, Value, Variants, DefaultedName, Composed>,
+  config: KindSlotRecipeConfig<
+    Slot,
+    Value,
+    Variants,
+    DefaultedName,
+    Composed,
+    ValueName
+  >,
 ) => KindRecipe<
   KindSelection<
     ComposedVariants<Composed, Variants>,
     DefaultedName | InheritedDefaultedName<Composed, Variants>
   >,
-  Readonly<Record<RecipeSlot<Slot, Composed>, Result>>,
+  Readonly<Record<Slot | InheritedSlot<Composed>, Result>>,
   RecipeComposition<
     ComposedVariants<Composed, Variants>,
     DefaultedName | InheritedDefaultedName<Composed, Variants>,
     Value,
-    readonly RecipeSlot<Slot, Composed>[]
+    readonly (Slot | InheritedSlot<Composed>)[]
   >
->;
-
-interface LooseRecipeKind extends SlotsKind {
-  readonly cache?: boolean | undefined;
-}
-
-interface LooseSlotRecipeConfig {
-  readonly composes?: readonly unknown[] | undefined;
-  readonly slots: readonly string[];
-  readonly base?: LooseSlotValues | undefined;
-  readonly variants: KindSlotVariants<unknown>;
-  readonly compoundVariants?:
-    | readonly {
-        readonly variants: SelectedVariants;
-        readonly value: LooseSlotValues;
-      }[]
-    | undefined;
-  readonly defaultVariants?: SelectedVariants | undefined;
-  readonly cache?: boolean | undefined;
-}
-
-type LooseSlotRecipe = WithVariants<
-  (selection?: SelectedVariants | null) => Readonly<Record<string, unknown>>
 >;
 
 /**
@@ -210,9 +95,12 @@ type LooseSlotRecipe = WithVariants<
  *   inferred from `kind.initial`.
  * @typeParam Result - What a slot recipe returns for each slot, inferred
  *   from `kind.finish`, or the accumulator without it.
+ * @typeParam ValueName - The property that holds the values of a compound
+ *   variant, inferred from `kind.valueName`.
  * @param kind - How a slot recipe turns the values of each slot into its
- *   result, and whether it caches its results. The same kind can create
- *   recipes with {@link createRecipeKind}.
+ *   result, whether it caches its results, and how its configs name and
+ *   check their values. The same kind can create recipes with
+ *   {@link createRecipeKind}.
  * @returns The function that creates slot recipes of this kind.
  *
  * @example
@@ -265,34 +153,18 @@ type LooseSlotRecipe = WithVariants<
  * dialog({ tone: "dark" }).footer; // => { borderColor: "white" }
  * ```
  */
-function createSlotRecipeKind<Value, Accumulator, Result = Accumulator>(
-  kind: RecipeKind<Value, Accumulator, Result>,
-): CreateKindSlotRecipe<Value, Result>;
+function createSlotRecipeKind<
+  Value,
+  Accumulator,
+  Result = Accumulator,
+  const ValueName extends string = "value",
+>(
+  kind: RecipeKind<Value, Accumulator, Result, ValueName>,
+): CreateKindSlotRecipe<Value, Result, ValueName>;
 
 function createSlotRecipeKind(kind: LooseRecipeKind): unknown {
-  const kindCache = kind.cache ?? true;
-
-  return (config: LooseSlotRecipeConfig): LooseSlotRecipe => {
-    const own = layerOf(checkSlotRecipeConfig(config), config.slots);
-    const layers = slotRecipes.layersOf(config.composes ?? [], own);
-    warnUnknownNames(own, layers, true);
-    const merged = mergeLayers(layers);
-    const compiled = compileVariants<readonly LooseSlotValues[]>({
-      ...merged,
-      noValue: noSlotValues,
-    });
-    const build = createSlotsBuilder(kind, compiled, merged);
-    const options = { cache: config.cache ?? kindCache };
-    const recipe = createSelector(compiled, build, options);
-    return slotRecipes.withLayers(withVariants(recipe, compiled), layers);
-  };
+  return slotRecipeCreatorOf(kind);
 }
 
 export { createSlotRecipeKind };
-export type {
-  CreateKindSlotRecipe,
-  KindSlotCompoundVariant,
-  KindSlotRecipeConfig,
-  KindSlotVariants,
-  SlotValues,
-};
+export type { CreateKindSlotRecipe };

@@ -4,12 +4,12 @@ import type {
   CompoundCondition,
   DefaultVariants,
   RecipeFunction,
-  RecipeKind,
   VariantKey,
   VariantOption,
   VariantSelection,
   VariantsOf,
 } from "./types.js";
+import type { RecipeKind } from "./kind.js";
 import { createRecipeKind } from "./recipe-kind.js";
 
 type Style = Readonly<Record<string, string | number>>;

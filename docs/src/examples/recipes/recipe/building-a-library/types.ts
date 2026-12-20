@@ -1,9 +1,9 @@
 import type {
   CompoundCondition,
-  DefaultVariants,
   KindRecipe,
   KindVariants,
   RecipeFunction,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 import type { Style } from "./kinds.ts";
 
@@ -17,7 +17,7 @@ export interface StyleVariantsConfig<
     readonly variants: CompoundCondition<NoInfer<Variants>>;
     readonly style: Style;
   }[];
-  readonly defaultVariants?: DefaultVariants<Variants, DefaultedName>;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName>;
 }
 
 export type StyleVariants<Selection> = RecipeFunction<

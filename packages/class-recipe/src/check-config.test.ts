@@ -75,7 +75,7 @@ describe("a recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        "Compound variant 0 needs `className`, the classes it adds. Rename `class` to `className`.",
+        "Compound variant 0 needs `className`, a string of classes. Rename `class` to `className`.",
       ),
     );
   });
@@ -103,7 +103,7 @@ describe("a recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        "Compound variant 0 needs `className`, the classes it adds.",
+        "Compound variant 0 needs `className`, a string of classes.",
       ),
     );
   });
@@ -126,7 +126,7 @@ describe("a slot recipe's config from untyped code", () => {
       createSlotRecipe({ slots: ["root"], base: "p-4", variants: {} }),
     ).toThrow(
       new TypeError(
-        '`base` needs the classes of each slot, such as `{ root: "p-4" }`.',
+        "`base` needs an object of slots, each with a string of classes.",
       ),
     );
     expect(() =>
@@ -137,7 +137,7 @@ describe("a slot recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        'The option "sm" of the variant "size" needs the classes of each slot, such as `{ root: "p-4" }`.',
+        'The option "sm" of the variant "size" needs an object of slots, each with a string of classes.',
       ),
     );
     expect(() =>
@@ -148,7 +148,7 @@ describe("a slot recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        'The option "sm" of the variant "size" needs the classes of each slot, such as `{ root: "p-4" }`.',
+        'The option "sm" of the variant "size" needs an object of slots, each with a string of classes.',
       ),
     );
   });
@@ -163,7 +163,7 @@ describe("a slot recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        "Compound variant 0 needs `classNames`, the classes it adds. Rename `class` to `classNames`.",
+        "Compound variant 0 needs `classNames`, an object of slots, each with a string of classes. Rename `class` to `classNames`.",
       ),
     );
     expect(() =>
@@ -175,7 +175,7 @@ describe("a slot recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        'The `classNames` of compound variant 0 needs the classes of each slot, such as `{ root: "p-4" }`.',
+        "The `classNames` of compound variant 0 needs an object of slots, each with a string of classes.",
       ),
     );
   });

@@ -24,8 +24,15 @@ interface LayerConfig<Value> {
   readonly base?: Value | undefined;
   readonly variants: LooseVariants<Value>;
   readonly compoundVariants?:
-    readonly LooseCompoundVariant<Value>[] | undefined;
+    readonly { readonly variants: SelectedVariants }[] | undefined;
   readonly defaultVariants?: SelectedVariants | undefined;
+}
+
+/** How a recipe's config gives its slots and the values of its compounds. */
+interface LayerShape {
+  readonly slots: readonly string[];
+  /** The property that holds the value of a compound variant. */
+  readonly valueName: string;
 }
 
 /**
@@ -34,12 +41,25 @@ interface LayerConfig<Value> {
  */
 function layerOf<Value>(
   config: LayerConfig<Value>,
-  slots: readonly string[],
-): Layer<Value> {
+  shape: LayerShape,
+): Layer<Value>;
+
+function layerOf(
+  config: LayerConfig<unknown>,
+  { slots, valueName }: LayerShape,
+): Layer<unknown> {
   return {
     base: config.base,
     compoundVariants: (config.compoundVariants ?? []).map(
-      ({ variants, value }) => ({ value, variants: { ...variants } }),
+      ({
+        variants,
+        [valueName]: value,
+      }: Readonly<Record<string, unknown>> & {
+        readonly variants: SelectedVariants;
+      }) => ({
+        value,
+        variants: { ...variants },
+      }),
     ),
     defaultVariants: { ...config.defaultVariants },
     slots: [...slots],
@@ -47,7 +67,7 @@ function layerOf<Value>(
       Object.entries(config.variants).map(
         ([name, options]: readonly [
           string,
-          Readonly<Record<string, Value>>,
+          Readonly<Record<string, unknown>>,
         ]) => [name, { ...options }],
       ),
     ),

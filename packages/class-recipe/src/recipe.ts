@@ -5,6 +5,7 @@ import type {
   InheritedDefaultedName,
   KindVariants,
   RecipeComposition,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 
 import type {
@@ -15,7 +16,6 @@ import type {
   VariantKey,
   VariantOptions,
   VariantSelection,
-  WrittenDefaults,
 } from "./types.js";
 import type { LooseRecipe, LooseRecipeConfig } from "./compile-recipe.js";
 import type { BuildOptions } from "./build-options.js";

@@ -9,21 +9,25 @@
  */
 
 export { createRecipeKind } from "./recipe-kind.js";
+export type { CreateKindRecipe } from "./recipe-kind.js";
 export type {
-  CreateKindRecipe,
   KindCompoundVariant,
   KindRecipeConfig,
   KindVariants,
-} from "./recipe-kind.js";
-export type { KindRecipeOf, KindSlotRecipeOf } from "./recipe-of.js";
-export { createSlotRecipeKind } from "./slot-recipe-kind.js";
+} from "./recipe-config.js";
 export type {
-  CreateKindSlotRecipe,
+  DefaultedNameOf,
+  KindRecipeOf,
+  KindSlotRecipeOf,
+} from "./recipe-of.js";
+export { createSlotRecipeKind } from "./slot-recipe-kind.js";
+export type { CreateKindSlotRecipe } from "./slot-recipe-kind.js";
+export type {
   KindSlotCompoundVariant,
   KindSlotRecipeConfig,
   KindSlotVariants,
   SlotValues,
-} from "./slot-recipe-kind.js";
+} from "./slot-recipe-config.js";
 export type {
   Composable,
   ComposableKindRecipe,
@@ -40,11 +44,11 @@ export type {
   DefaultVariants,
   KindRecipe,
   RecipeFunction,
-  RecipeKind,
   VariantKey,
   VariantOption,
   VariantSelection,
   VariantsOf,
 } from "./types.js";
-export type { KindSelection } from "./kind-selection.js";
+export type { KindSelection, WrittenDefaults } from "./kind-selection.js";
 export type { NoUnknownSlots, UnknownSlot } from "./unknown-slots.js";
+export type { RecipeKind, ValueCheck } from "./kind.js";

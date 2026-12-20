@@ -30,8 +30,8 @@ declare const level1: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"icon"
         };
     };
 }, never, string, readonly ("icon" | "root")[]>>>;
-declare const level2: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"label" | ("icon" | "root"), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"label" | ("icon" | "root")> | undefined;
+declare const level2: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"icon" | "label" | "root", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"icon" | "label" | "root"> | undefined;
     readonly size: "md" | "sm";
     readonly tone: "danger";
     readonly weight: "bold";
@@ -54,9 +54,9 @@ declare const level2: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"label
             readonly label: "font-bold";
         };
     };
-}, never, string, readonly ("label" | ("icon" | "root"))[]>>>;
-declare const level3: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"badge" | ("label" | ("icon" | "root")), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"badge" | ("label" | ("icon" | "root"))> | undefined;
+}, never, string, readonly ("icon" | "label" | "root")[]>>>;
+declare const level3: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"badge" | "icon" | "label" | "root", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"badge" | "icon" | "label" | "root"> | undefined;
     readonly shape: "round";
     readonly size: "md" | "sm";
     readonly tone: "danger";
@@ -85,9 +85,9 @@ declare const level3: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"badge
             readonly label: "font-bold";
         };
     };
-}, never, string, readonly ("badge" | ("label" | ("icon" | "root")))[]>>>;
-declare const level4: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"hint" | ("badge" | ("label" | ("icon" | "root"))), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"hint" | ("badge" | ("label" | ("icon" | "root")))> | undefined;
+}, never, string, readonly ("badge" | "icon" | "label" | "root")[]>>>;
+declare const level4: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"badge" | "hint" | "icon" | "label" | "root", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"badge" | "hint" | "icon" | "label" | "root"> | undefined;
     readonly muted?: "false" | "true" | boolean | undefined;
     readonly shape: "round";
     readonly size: "md" | "sm";
@@ -122,5 +122,5 @@ declare const level4: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"hint"
             readonly label: "font-bold";
         };
     };
-}, never, string, readonly ("hint" | ("badge" | ("label" | ("icon" | "root"))))[]>>>;
+}, never, string, readonly ("badge" | "hint" | "icon" | "label" | "root")[]>>>;
 export { level0, level1, level2, level3, level4 };

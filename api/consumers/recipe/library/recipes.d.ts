@@ -1,7 +1,12 @@
 type Style = Readonly<Record<string, string | number>>;
-declare const styleRecipe: import("@lynstack/recipe").CreateKindRecipe<Readonly<Record<string, string | number>>, Readonly<Record<string, string | number>>>;
-declare const slotStyleRecipe: import("@lynstack/recipe").CreateKindSlotRecipe<Readonly<Record<string, string | number>>, Readonly<Record<string, string | number>>>;
-declare const classRecipe: import("@lynstack/recipe").CreateKindRecipe<string, string>;
+declare const styleKind: {
+    finish: (style: Style) => Style;
+    initial: (base: Style | undefined) => Style;
+    reduce: (style: Style, value: Style) => Style;
+};
+declare const styleRecipe: import("@lynstack/recipe").CreateKindRecipe<Readonly<Record<string, string | number>>, Readonly<Record<string, string | number>>, "value">;
+declare const slotStyleRecipe: import("@lynstack/recipe").CreateKindSlotRecipe<Readonly<Record<string, string | number>>, Readonly<Record<string, string | number>>, "value">;
+declare const classRecipe: import("@lynstack/recipe").CreateKindRecipe<string, string, "value">;
 declare const text: import("@lynstack/recipe").KindRecipe<{
     readonly size?: "lg" | "md" | "sm" | undefined;
     readonly truncated?: "false" | "true" | boolean | undefined;
@@ -74,7 +79,7 @@ declare const heading: import("@lynstack/recipe").KindRecipe<{
 }, "size", Readonly<Record<string, string | number>>, undefined>>;
 declare const dialog: import("@lynstack/recipe").KindRecipe<{
     readonly tone?: "dark" | "light" | undefined;
-}, Readonly<Record<"footer" | ("root" | "title"), Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
+}, Readonly<Record<"footer" | "root" | "title", Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
     readonly tone: {
         readonly dark: {
             readonly root: {
@@ -94,7 +99,7 @@ declare const dialog: import("@lynstack/recipe").KindRecipe<{
             };
         };
     };
-}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | ("root" | "title"))[]>>;
+}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | "root" | "title")[]>>;
 declare const link: import("@lynstack/recipe").KindRecipe<{
     readonly tone: "muted" | "primary";
 }, string, import("@lynstack/recipe").RecipeComposition<{
@@ -103,5 +108,5 @@ declare const link: import("@lynstack/recipe").KindRecipe<{
         readonly primary: "text-blue-600";
     };
 }, never, string, undefined>>;
-export { card, classRecipe, dialog, heading, link, slotStyleRecipe, styleRecipe, text, };
+export { card, classRecipe, dialog, heading, link, slotStyleRecipe, styleKind, styleRecipe, text, };
 export type { Style };

@@ -101,7 +101,7 @@ describe("a style recipe's config from untyped code", () => {
         compoundVariants: [null],
       }),
     ).toThrow(
-      new TypeError("Compound variant 0 needs `style`, the style it adds."),
+      new TypeError("Compound variant 0 needs `style`, a style object."),
     );
   });
 
@@ -130,7 +130,7 @@ describe("a style recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        "Compound variant 0 needs `style`, the style it adds. Rename `styles` to `style`.",
+        "Compound variant 0 needs `style`, a style object. Rename `styles` to `style`.",
       ),
     );
   });
@@ -170,7 +170,7 @@ describe("a slot style recipe's config from untyped code", () => {
       createSlotStyleRecipe({ slots: ["root"], base: 8, variants: {} }),
     ).toThrow(
       new TypeError(
-        "`base` needs the style of each slot, such as `{ root: { padding: 16 } }`.",
+        "`base` needs an object of slots, each with a style object.",
       ),
     );
     expect(() =>
@@ -181,7 +181,7 @@ describe("a slot style recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        'The option "sm" of the variant "size" needs the style of each slot, such as `{ root: { padding: 16 } }`.',
+        'The option "sm" of the variant "size" needs an object of slots, each with a style object.',
       ),
     );
   });
@@ -198,7 +198,7 @@ describe("a slot style recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        "The `styles` of compound variant 0 needs the style of each slot, such as `{ root: { padding: 16 } }`.",
+        "The `styles` of compound variant 0 needs an object of slots, each with a style object.",
       ),
     );
   });
@@ -215,7 +215,7 @@ describe("a slot style recipe's config from untyped code", () => {
       }),
     ).toThrow(
       new TypeError(
-        "Compound variant 0 needs `styles`, the style it adds. Rename `style` to `styles`.",
+        "Compound variant 0 needs `styles`, an object of slots, each with a style object. Rename `style` to `styles`.",
       ),
     );
   });

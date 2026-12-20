@@ -61,8 +61,8 @@ declare const iconButton: import("@lynstack/class-recipe").Recipe<{
         readonly neutral: "bg-gray-100";
     };
 }, "size" | "tone", string, undefined>>;
-declare const dialog: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"footer" | ("body" | "root" | "title"), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"footer" | ("body" | "root" | "title")> | undefined;
+declare const dialog: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"body" | "footer" | "root" | "title", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"body" | "footer" | "root" | "title"> | undefined;
     readonly raised?: "false" | "true" | boolean | undefined;
     readonly size?: "lg" | "md" | "sm" | undefined;
 }, import("@lynstack/class-recipe").RecipeComposition<{
@@ -83,7 +83,7 @@ declare const dialog: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"foote
             readonly root: "p-2";
         };
     };
-}, "size", string, readonly ("footer" | ("body" | "root" | "title"))[]>>>;
+}, "size", string, readonly ("body" | "footer" | "root" | "title")[]>>>;
 declare const badge: import("@lynstack/class-recipe").Recipe<{
     readonly className?: string | undefined;
     readonly tone: "danger" | "neutral";

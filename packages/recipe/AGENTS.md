@@ -13,7 +13,9 @@ that API.
 
 ## Modules
 
-- `recipe-kind.ts`, `slot-recipe-kind.ts`, `types.ts`,
+- `recipe-kind.ts` and `slot-recipe-kind.ts`, the two functions and their
+  types, `kind.ts`, the type of a kind, `recipe-config.ts` and
+  `slot-recipe-config.ts`, the types of a config, `types.ts`,
   `composition.ts`, the types of composing recipes, and
   `kind-selection.ts`, the types that accept any selection when the
   variant names are not known and that let an editor complete a config's
@@ -22,9 +24,12 @@ that API.
   the recipe of a config, for `isolatedDeclarations`, hold the public API
   and its types.
 - The other modules are internal:
-  - `check-config.ts` checks the shape of a config when a recipe is
-    created, so that a config from untyped code fails with a message
-    that names what is wrong.
+  - `create-recipe.ts` and `create-slot-recipe.ts` create the recipes of a
+    kind, from the config to the cached function, with the modules below.
+  - `check-config.ts` checks the shape of a config, and its values with the
+    kind's `valueCheck`, when a recipe is created, so that a config from
+    untyped code fails with a message that names what is wrong. It is the
+    one check of the three packages.
   - `check-names.ts` warns, once, about the variants, options, and slots
     that a config names without declaring, which the types do not catch
     in a config declared before the call. It is the only place that

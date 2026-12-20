@@ -3,13 +3,13 @@ import type {
   ComposableKindRecipe,
   ComposedVariants,
   CompoundCondition,
-  DefaultVariants,
   InheritedDefaultedName,
   KindRecipe,
   KindVariants,
   RecipeComposition,
   RecipeFunction,
   VariantSelection,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 import { overrideStyle, styleRecipe } from "../building-a-library/kinds.ts";
 import type { Style } from "../building-a-library/kinds.ts";
@@ -28,7 +28,7 @@ interface StyleVariantsConfig<
     >;
     readonly style: Style;
   }[];
-  readonly defaultVariants?: DefaultVariants<
+  readonly defaultVariants?: WrittenDefaults<
     ComposedVariants<Composed, Variants>,
     DefaultedName
   >;
@@ -83,10 +83,6 @@ export function sv(config: LooseConfig): unknown {
     composes: (config.composes ?? []).map(
       (composed) => engineRecipes.get(composed) ?? composed,
     ),
-    compoundVariants: (config.compoundVariants ?? []).map((compound) => ({
-      variants: compound.variants,
-      value: compound.style,
-    })),
   });
   const styleVariants = (props: LooseProps = {}): Style =>
     props.style === undefined

@@ -3,6 +3,7 @@ import type {
   ComposableKindSlotRecipe,
   ComposedVariants,
   InheritedDefaultedName,
+  InheritedSlot,
   KindRecipe,
   RecipeComposition,
 } from "@lynstack/recipe";
@@ -17,7 +18,6 @@ import type {
 } from "./compile-style-recipe.js";
 import type {
   NativeStyle,
-  RecipeSlot,
   RecipeSlotStyles,
   SlotStyles,
   VariantSelection,
@@ -177,7 +177,7 @@ interface ThemedRecipeCreators<Theme extends object> {
       NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>
     >,
     RecipeSlotStyles<
-      RecipeSlot<Slot, Composed>,
+      Slot | InheritedSlot<Composed>,
       Variants,
       Base,
       Compounds,
@@ -187,7 +187,7 @@ interface ThemedRecipeCreators<Theme extends object> {
       ComposedVariants<Composed, Variants>,
       NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>,
       NativeStyle,
-      readonly RecipeSlot<Slot, Composed>[]
+      readonly (Slot | InheritedSlot<Composed>)[]
     >
   >;
 }

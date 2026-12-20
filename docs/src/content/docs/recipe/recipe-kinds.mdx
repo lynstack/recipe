@@ -1,6 +1,6 @@
 ---
 title: Recipe kinds
-description: "The contract of a recipe kind: what initial, reduce, combine, finish, and cache do, when and how the engine calls them, and how they set the types of the kind's recipes."
+description: "The contract of a recipe kind: what initial, reduce, combine, finish, cache, valueName, and valueCheck do, when and how the engine calls them, and how they set the types of the kind's recipes."
 ---
 
 import RecipeExample from "../../../components/RecipeExample.astro";
@@ -10,12 +10,19 @@ result. It is the only part of a recipe that you write; the engine does
 the rest. `createRecipeKind` and `createSlotRecipeKind` take the same kind:
 
 ```ts
-interface RecipeKind<Value, Accumulator, Result> {
+interface RecipeKind<
+  Value,
+  Accumulator,
+  Result,
+  ValueName extends string = "value",
+> {
   readonly initial: (base: Value | undefined) => Accumulator;
   readonly reduce: (accumulator: Accumulator, value: Value) => Accumulator;
   readonly combine?: ((first: Value, second: Value) => Value) | undefined;
   readonly finish?: ((accumulator: Accumulator) => Result) | undefined;
   readonly cache?: boolean | undefined;
+  readonly valueName?: ValueName | undefined;
+  readonly valueCheck?: ValueCheck | undefined;
 }
 ```
 
@@ -25,6 +32,7 @@ interface RecipeKind<Value, Accumulator, Result> {
   built.
 - **`Result`** is what a recipe returns. Without `finish`, it is the
   accumulator.
+- **`ValueName`** is what a config calls the value of a compound variant.
 
 A result is built in three steps: `initial` starts an accumulator from the
 recipe's base, `reduce` adds each value that applies to the selection, and
@@ -123,6 +131,54 @@ returns it again for the same selection. It defaults to `true`, and the
 `cache` of a recipe's config overrides it. See
 [Caching](/recipe/recipe/caching/).
 
+## `valueName`
+
+```ts
+readonly valueName?: ValueName | undefined;
+```
+
+The property of a compound variant that holds the value it adds. It
+defaults to `"value"`. A library names it in its own words, as
+`@lynstack/class-recipe` does with `className`, and the configs of its
+recipes are then the engine's own:
+
+```ts
+const classRecipe = createRecipeKind({ ...classKind, valueName: "className" });
+
+classRecipe({
+  variants: { size: { sm: "h-8" } },
+  compoundVariants: [{ variants: { size: "sm" }, className: "px-2" }],
+});
+```
+
+- The types of the kind's configs take the name from the kind, so declare
+  a kind that is an object of its own `as const`.
+- It cannot be `"variants"`, the property of the condition.
+- It names the value in a config only. Recipes of kinds with other names
+  compose each other.
+
+## `valueCheck`
+
+```ts
+readonly valueCheck?:
+  | {
+      readonly accepts: (value: unknown) => boolean;
+      readonly expected: string;
+    }
+  | undefined;
+```
+
+Tells the values of the kind from others, for configs from untyped code.
+Creating a recipe checks its base, the value of each option, and the value
+of each compound variant, which must then have one. When `accepts` returns
+`false`, it throws a `TypeError` that names where the value is and what
+was expected: with `expected: "a string of classes"`, the message is
+`The option "sm" of the variant "size" needs a string of classes.` In a
+slot recipe, it checks the value of each slot, and a slot may be left out.
+
+The check runs once for each recipe, never on a call. Without it, the types
+alone check the values.
+
 ## How the engine calls a kind
 
 The engine calls a kind's functions at fixed times, and in a fixed way:
@@ -133,8 +189,9 @@ The engine calls a kind's functions at fixed times, and in a fixed way:
   would. `this` is `undefined` in them, so a kind written as a class whose
   methods read `this` throws. Write plain functions that close over what
   they need.
-- **`cache`, once.** `createRecipeKind` and `createSlotRecipeKind` read
-  `cache` once, when they are called. Changing it later changes nothing.
+- **The settings, once.** `createRecipeKind` and `createSlotRecipeKind`
+  read `cache`, `valueName`, and `valueCheck` once, when they are called.
+  Changing them later changes nothing.
 - **`combine`, when a recipe is created.** A recipe that composes others
   combines the values of each base and option then, as a left fold:
   `combine(combine(a, b), c)` for three values. It never calls `combine`

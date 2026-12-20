@@ -6,7 +6,6 @@ import type {
 import { createSlotRecipeKind } from "@lynstack/recipe";
 
 import type { LooseSelection, LooseStyle } from "./compile-style-recipe.js";
-import { checkSlotStyleRecipeConfig } from "./check-config.js";
 import { styleKind } from "./compile-style-recipe.js";
 
 type LooseSlotStyles = Readonly<Record<string, LooseStyle | undefined>>;
@@ -32,7 +31,10 @@ type LooseSlotStyleRecipe = KindRecipe<
   Readonly<Record<string, LooseStyle>>
 >;
 
-const slotStyleRecipe = createSlotRecipeKind(styleKind);
+const slotStyleRecipe = createSlotRecipeKind({
+  ...styleKind,
+  valueName: "styles",
+});
 
 /**
  * Returns the slot style recipe function for `config`.
@@ -42,19 +44,7 @@ const slotStyleRecipe = createSlotRecipeKind(styleKind);
 function buildSlotStyleRecipe(
   config: LooseSlotStyleRecipeConfig,
 ): LooseSlotStyleRecipe {
-  checkSlotStyleRecipeConfig(config);
-  return slotStyleRecipe({
-    base: config.base,
-    cache: config.cache,
-    composes: config.composes,
-    compoundVariants: (config.compoundVariants ?? []).map((compound) => ({
-      value: compound.styles,
-      variants: compound.variants,
-    })),
-    defaultVariants: config.defaultVariants,
-    slots: config.slots,
-    variants: config.variants,
-  });
+  return slotStyleRecipe(config);
 }
 
 export { buildSlotStyleRecipe };

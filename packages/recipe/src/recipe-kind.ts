@@ -4,94 +4,11 @@ import type {
   InheritedDefaultedName,
   RecipeComposition,
 } from "./composition.js";
-import type {
-  KindCompoundCondition,
-  KindSelection,
-  WrittenKindDefaults,
-} from "./kind-selection.js";
-import type { KindRecipe, RecipeKind } from "./types.js";
-import type { LooseKindRecipeConfig, LooseRecipeKind } from "./build-recipe.js";
-import type {
-  LooseVariants,
-  SelectedVariants,
-  WithVariants,
-} from "./variants.js";
-import { compileLayer, compileMergedLayers } from "./build-recipe.js";
-import { createRegistry, layerOf, mergeLayers } from "./compose.js";
-import { checkRecipeConfig } from "./check-config.js";
-import { createSelector } from "./selector.js";
-import { warnUnknownNames } from "./check-names.js";
-import { withVariants } from "./variants.js";
-
-const recipes = createRegistry<unknown>("recipe");
-
-/**
- * The variants of a {@link KindRecipeConfig}: for each variant name, the
- * value of each of its options.
- *
- * @typeParam Value - The value of an option.
- */
-type KindVariants<Value> = LooseVariants<Value>;
-
-/**
- * A value added when several variants have particular options at the same
- * time.
- *
- * @typeParam Variants - The variant definitions of the recipe.
- * @typeParam Value - The value of an option.
- */
-interface KindCompoundVariant<Variants, Value> {
-  /**
-   * The options that must all be selected for
-   * {@link KindCompoundVariant.value} to apply.
-   */
-  readonly variants: KindCompoundCondition<Variants>;
-  /** The value added when the condition matches. */
-  readonly value: Value;
-}
-
-/**
- * The configuration of a recipe made from a {@link RecipeKind}.
- *
- * @typeParam Value - The value of an option.
- * @typeParam Variants - The variant definitions, keyed by variant name.
- * @typeParam DefaultedName - The names of the variants that have a default.
- * @typeParam Composed - The types of the recipes that the recipe composes.
- */
-interface KindRecipeConfig<
-  Value,
-  Variants extends KindVariants<Value>,
-  DefaultedName extends keyof ComposedVariants<Composed, Variants>,
-  Composed extends readonly ComposableKindRecipe<Value>[] = readonly [],
-> {
-  /**
-   * Recipes whose config the recipe adds to its own, in order, as if it
-   * were written in one config: their bases first, the values of each of
-   * their options before its own, and their compound variants first. A
-   * recipe composed several times counts once.
-   */
-  readonly composes?: Composed | undefined;
-  /** The value that the values of every selection are added to. */
-  readonly base?: Value | undefined;
-  /** For each variant name, the value of each of its options. */
-  readonly variants: Variants;
-  /**
-   * Values added when several variants have particular options at the same
-   * time, applied in order after the values of the variants' options.
-   */
-  readonly compoundVariants?:
-    | readonly KindCompoundVariant<
-        NoInfer<ComposedVariants<Composed, Variants>>,
-        Value
-      >[]
-    | undefined;
-  /** The option each variant uses when the recipe is called without it. */
-  readonly defaultVariants?:
-    | WrittenKindDefaults<ComposedVariants<Composed, Variants>, DefaultedName>
-    | undefined;
-  /** Whether the recipe caches its results. Defaults to the kind's `cache`. */
-  readonly cache?: boolean | undefined;
-}
+import type { KindRecipeConfig, KindVariants } from "./recipe-config.js";
+import type { LooseRecipeKind, RecipeKind } from "./kind.js";
+import type { KindRecipe } from "./types.js";
+import type { KindSelection } from "./kind-selection.js";
+import { recipeCreatorOf } from "./create-recipe.js";
 
 /**
  * Creates recipes of one kind, the function that {@link createRecipeKind}
@@ -99,17 +16,19 @@ interface KindRecipeConfig<
  *
  * @typeParam Value - The value of an option.
  * @typeParam Result - What a recipe of this kind returns.
+ * @typeParam ValueName - The property that holds the value of a compound
+ *   variant, the kind's `valueName`.
  * @param config - The base value, variants, compound variants, and default
  *   variants of the recipe, and whether it caches its results.
  * @returns The recipe.
  */
-type CreateKindRecipe<Value, Result> = <
+type CreateKindRecipe<Value, Result, ValueName extends string = "value"> = <
   const Variants extends KindVariants<Value>,
   const DefaultedName extends keyof ComposedVariants<Composed, Variants> =
     never,
   const Composed extends readonly ComposableKindRecipe<Value>[] = readonly [],
 >(
-  config: KindRecipeConfig<Value, Variants, DefaultedName, Composed>,
+  config: KindRecipeConfig<Value, Variants, DefaultedName, Composed, ValueName>,
 ) => KindRecipe<
   KindSelection<
     ComposedVariants<Composed, Variants>,
@@ -122,10 +41,6 @@ type CreateKindRecipe<Value, Result> = <
     Value,
     undefined
   >
->;
-
-type LooseKindRecipe = WithVariants<
-  (selection?: SelectedVariants | null) => unknown
 >;
 
 /**
@@ -182,8 +97,11 @@ type LooseKindRecipe = WithVariants<
  *   `kind.initial`.
  * @typeParam Result - What a recipe returns, inferred from `kind.finish`,
  *   or the accumulator without it.
+ * @typeParam ValueName - The property that holds the value of a compound
+ *   variant, inferred from `kind.valueName`.
  * @param kind - How a recipe turns the values of a selection into its
- *   result, and whether it caches the result.
+ *   result, whether it caches the result, and how its configs name and
+ *   check their values.
  * @returns The function that creates recipes of this kind.
  *
  * @example
@@ -228,31 +146,18 @@ type LooseKindRecipe = WithVariants<
  * // => { color: "black", fontWeight: 700, fontSize: 32 }
  * ```
  */
-function createRecipeKind<Value, Accumulator, Result = Accumulator>(
-  kind: RecipeKind<Value, Accumulator, Result>,
-): CreateKindRecipe<Value, Result>;
+function createRecipeKind<
+  Value,
+  Accumulator,
+  Result = Accumulator,
+  const ValueName extends string = "value",
+>(
+  kind: RecipeKind<Value, Accumulator, Result, ValueName>,
+): CreateKindRecipe<Value, Result, ValueName>;
 
 function createRecipeKind(kind: LooseRecipeKind): unknown {
-  const kindCache = kind.cache ?? true;
-
-  return (config: LooseKindRecipeConfig): LooseKindRecipe => {
-    const own = layerOf(checkRecipeConfig(config), []);
-    const layers = recipes.layersOf(config.composes ?? [], own);
-    warnUnknownNames(own, layers, false);
-    const { compiled, build } =
-      layers.length === 1
-        ? compileLayer(kind, own)
-        : compileMergedLayers(kind, mergeLayers(layers));
-    const options = { cache: config.cache ?? kindCache };
-    const recipe = createSelector(compiled, build, options);
-    return recipes.withLayers(withVariants(recipe, compiled), layers);
-  };
+  return recipeCreatorOf(kind);
 }
 
 export { createRecipeKind };
-export type {
-  CreateKindRecipe,
-  KindCompoundVariant,
-  KindRecipeConfig,
-  KindVariants,
-};
+export type { CreateKindRecipe };

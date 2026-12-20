@@ -2,13 +2,12 @@ import type {
   ComposableKindRecipe,
   ComposableKindSlotRecipe,
   ComposedVariants,
-  InheritedDefaultedName,
+  DefaultedNameOf,
   InheritedSlot,
   RecipeComposition,
 } from "@lynstack/recipe";
 
 import type {
-  DefaultedNameOf,
   NativeStyle,
   RecipeSlotStyles,
   SlotStyles,
@@ -133,11 +132,7 @@ type StyleRecipeOf<
   Composed extends readonly ComposableKindRecipe<NativeStyle>[] = readonly [],
 > = ComposedStyleRecipe<
   ComposedVariants<Composed, Config["variants"]>,
-  | Extract<
-      DefaultedNameOf<Config>,
-      keyof ComposedVariants<Composed, Config["variants"]>
-    >
-  | InheritedDefaultedName<Composed, Config["variants"]>,
+  DefaultedNameOf<Config, Composed>,
   RecipeStyle<Config["variants"], BaseOf<Config>, CompoundsOf<Config>, Composed>
 >;
 
@@ -189,11 +184,7 @@ type SlotStyleRecipeOf<
 > = ComposedSlotStyleRecipe<
   Config["slots"][number] | InheritedSlot<Composed>,
   ComposedVariants<Composed, Config["variants"]>,
-  | Extract<
-      DefaultedNameOf<Config>,
-      keyof ComposedVariants<Composed, Config["variants"]>
-    >
-  | InheritedDefaultedName<Composed, Config["variants"]>,
+  DefaultedNameOf<Config, Composed>,
   RecipeSlotStyles<
     Config["slots"][number] | InheritedSlot<Composed>,
     Config["variants"],

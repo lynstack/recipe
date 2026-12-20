@@ -1,10 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type {
-  CreateKindSlotRecipe,
-  KindSlotVariants,
-} from "./slot-recipe-kind.js";
+import type { KindSlotVariants, SlotValues } from "./slot-recipe-config.js";
 import type { NoUnknownSlots, UnknownSlot } from "./unknown-slots.js";
+import type { CreateKindSlotRecipe } from "./slot-recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";
 
 type Style = Readonly<Record<string, string | number>>;
@@ -355,7 +353,7 @@ describe("the type of a slot that a slot recipe does not declare", () => {
       readonly size: {
         readonly sm: {
           readonly lable?: UnknownSlot<"lable", "label" | "root">;
-        };
+        } & SlotValues<"label" | "root", unknown>;
       };
     }>();
 
@@ -403,7 +401,9 @@ describe("the slots a slot recipe's variants name", () => {
       NoUnknownSlots<{ size: { sm: { title: Style } } }, "root">
     >().toEqualTypeOf<{
       readonly size: {
-        readonly sm: { readonly title?: UnknownSlot<"title", "root"> };
+        readonly sm: {
+          readonly title?: UnknownSlot<"title", "root">;
+        } & SlotValues<"root", unknown>;
       };
     }>();
   });

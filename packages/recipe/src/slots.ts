@@ -1,4 +1,5 @@
 import type { CompiledVariants, Compound } from "./variants.js";
+import type { LooseRecipeKind } from "./kind.js";
 import { combineValues } from "./compose.js";
 import { matches } from "./reduce-values.js";
 import { noOption } from "./variants.js";
@@ -8,14 +9,6 @@ type LooseSlotValues = Readonly<Record<string, unknown>>;
 
 /** The values of the `false` option a boolean variant of a slot recipe adds. */
 const noSlotValues: readonly LooseSlotValues[] = Object.freeze([]);
-
-/** How the values of each slot are reduced, as a recipe kind gives it. */
-interface SlotsKind {
-  readonly initial: (base: unknown) => unknown;
-  readonly reduce: (accumulator: unknown, value: unknown) => unknown;
-  readonly combine?: ((first: unknown, second: unknown) => unknown) | undefined;
-  readonly finish?: ((accumulator: unknown) => unknown) | undefined;
-}
 
 /** The slots of a slot recipe and their bases, in the order of its layers. */
 interface SlotsConfig {
@@ -59,7 +52,7 @@ function valueOfSlot(
 function slotValuesOf(
   slots: readonly string[],
   valuesList: readonly LooseSlotValues[],
-  combine: SlotsKind["combine"],
+  combine: LooseRecipeKind["combine"],
 ): readonly (readonly unknown[])[] {
   return slots.map((slot) => {
     const values = valuesList.flatMap((each) =>
@@ -94,7 +87,7 @@ function listOf(value: unknown): readonly unknown[] {
 function compileEntries(
   compiled: CompiledVariants<readonly LooseSlotValues[]>,
   slots: readonly string[],
-  combine: SlotsKind["combine"],
+  combine: LooseRecipeKind["combine"],
 ): CompiledVariants<SlotEntries | undefined> {
   const entriesOf = (
     valuesList: readonly LooseSlotValues[],
@@ -118,7 +111,7 @@ function compileEntries(
 function addEntries(
   accumulators: SlotAccumulators,
   added: SlotEntries,
-  reduce: SlotsKind["reduce"],
+  reduce: LooseRecipeKind["reduce"],
 ): void {
   const { slots, values } = added;
   for (let entry = 0; entry < slots.length; entry += 1) {
@@ -163,7 +156,7 @@ const asResult = (accumulator: unknown): unknown => accumulator;
  * see only the reducers of slot recipes and can be inlined.
  */
 function createSlotsBuilder(
-  kind: SlotsKind,
+  kind: LooseRecipeKind,
   compiled: CompiledVariants<readonly LooseSlotValues[]>,
   config: SlotsConfig,
 ): (indexes: Int32Array) => Readonly<Record<string, unknown>> {
@@ -207,4 +200,4 @@ function createSlotsBuilder(
 }
 
 export { createSlotsBuilder, noSlotValues };
-export type { LooseSlotValues, SlotsKind };
+export type { LooseSlotValues };

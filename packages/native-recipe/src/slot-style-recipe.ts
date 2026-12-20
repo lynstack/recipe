@@ -6,6 +6,7 @@ import type {
   KindRecipe,
   KindVariants,
   RecipeComposition,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 
 import type {
@@ -15,13 +16,12 @@ import type {
   NoUnknownCompoundStyles,
   NoUnknownSlotStyles,
   NoUnknownVariantStyles,
-  RecipeSlot,
   RecipeSlotStyles,
   SlotStyles,
   VariantSelection,
 } from "./types.js";
-import type { WrittenCompounds, WrittenDefaults } from "./written-config.js";
 import type { LooseSlotStyleRecipeConfig } from "./compile-slot-style-recipe.js";
+import type { WrittenCompounds } from "./written-config.js";
 import { buildSlotStyleRecipe } from "./compile-slot-style-recipe.js";
 
 /**
@@ -255,7 +255,7 @@ function createSlotStyleRecipe<
     NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>
   >,
   RecipeSlotStyles<
-    RecipeSlot<Slot, Composed>,
+    Slot | InheritedSlot<Composed>,
     Variants,
     Base,
     Compounds,
@@ -265,7 +265,7 @@ function createSlotStyleRecipe<
     ComposedVariants<Composed, Variants>,
     NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>,
     NativeStyle,
-    readonly RecipeSlot<Slot, Composed>[]
+    readonly (Slot | InheritedSlot<Composed>)[]
   >
 >;
 

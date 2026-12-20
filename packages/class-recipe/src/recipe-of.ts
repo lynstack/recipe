@@ -2,14 +2,14 @@ import type {
   ComposableKindRecipe,
   ComposableKindSlotRecipe,
   ComposedVariants,
-  InheritedDefaultedName,
+  DefaultedNameOf,
   InheritedSlot,
   RecipeComposition,
 } from "@lynstack/recipe";
 
-import type { DefaultedNameOf, SlotRecipeProps } from "./types.js";
 import type { Recipe, RecipeProps, RecipeVariants } from "./recipe.js";
 import type { SlotRecipe, SlotRecipeVariants } from "./slot-recipe.js";
+import type { SlotRecipeProps } from "./types.js";
 
 /**
  * The recipe of a config whose variants, with those of the recipes it
@@ -83,11 +83,7 @@ type RecipeOf<
   Composed extends readonly ComposableKindRecipe<string>[] = readonly [],
 > = ComposedRecipe<
   ComposedVariants<Composed, Config["variants"]>,
-  | Extract<
-      DefaultedNameOf<Config>,
-      keyof ComposedVariants<Composed, Config["variants"]>
-    >
-  | InheritedDefaultedName<Composed, Config["variants"]>
+  DefaultedNameOf<Config, Composed>
 >;
 
 /**
@@ -148,11 +144,7 @@ type SlotRecipeOf<
 > = ComposedSlotRecipe<
   Config["slots"][number] | InheritedSlot<Composed>,
   ComposedVariants<Composed, Config["variants"]>,
-  | Extract<
-      DefaultedNameOf<Config>,
-      keyof ComposedVariants<Composed, Config["variants"]>
-    >
-  | InheritedDefaultedName<Composed, Config["variants"]>
+  DefaultedNameOf<Config, Composed>
 >;
 
 export type { RecipeOf, SlotRecipeOf };

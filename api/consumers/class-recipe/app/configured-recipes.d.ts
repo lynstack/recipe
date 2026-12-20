@@ -73,8 +73,8 @@ declare const field: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"label"
         };
     };
 }, never, string, readonly ("label" | "root")[]>>>;
-declare const select: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"trigger" | ("label" | "root"), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"trigger" | ("label" | "root")> | undefined;
+declare const select: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"label" | "root" | "trigger", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"label" | "root" | "trigger"> | undefined;
     readonly invalid?: "false" | "true" | boolean | undefined;
     readonly open?: "false" | "true" | boolean | undefined;
     readonly size?: "md" | "sm" | undefined;
@@ -98,7 +98,7 @@ declare const select: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"trigg
             readonly root: "h-6";
         };
     };
-}, "size", string, readonly ("trigger" | ("label" | "root"))[]>>>;
+}, "size", string, readonly ("label" | "root" | "trigger")[]>>>;
 type ChipProps = PropsOf<typeof chip>;
 type TagVariants = VariantsOf<typeof tag>;
 declare const chipClassName: string;

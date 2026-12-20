@@ -65,6 +65,7 @@ export {
   heading,
   link,
   slotStyleRecipe,
+  styleKind,
   styleRecipe,
   text,
 };

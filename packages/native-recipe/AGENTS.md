@@ -21,22 +21,19 @@ dependency and a development dependency for those types.
   their themed forms, which type a recipe from the type of its config.
   `types.ts` checks styles against the `ViewStyle`, `TextStyle`, and
   `ImageStyle` types of React Native and re-exports the shared types of
-  `@lynstack/recipe`. `written-config.ts` types `defaultVariants` and
-  `compoundVariants` so that an editor completes them before TypeScript
-  has inferred them.
+  `@lynstack/recipe`. `written-config.ts` types `compoundVariants` so that
+  an editor completes them before TypeScript has inferred them.
 - The other modules are internal, and use only the public API of
   `@lynstack/recipe`:
   - `compile-style-recipe.ts` and `compile-slot-style-recipe.ts` build the
     recipe functions with `createRecipeKind` and `createSlotRecipeKind`,
-    on one kind that merges loose styles in place.
+    on one kind that merges loose styles in place, and checks that each
+    value of a config is a style object.
   - `compile-themed-recipe.ts` keeps the recipe of each theme object in a
     `WeakMap`, with the recipe of the last theme apart.
   - `theme-reference.ts` creates the `themeToken` of
     `createThemedRecipes`, a proxy that reads the theme whose recipe is
     being built.
-  - `check-config.ts` checks the styles of a config when a recipe is
-    created, so that a config from untyped code fails with a message
-    that names what is wrong.
 
 ## App
 

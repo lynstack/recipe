@@ -1,10 +1,8 @@
+import type { ImageStyle, TextStyle, ViewStyle } from "react-native";
 import type {
-  ComposableKindSlotRecipe,
-  InheritedSlot,
   VariantsOf as RecipeVariantsOf,
   UnknownSlot,
 } from "@lynstack/recipe";
-import type { ImageStyle, TextStyle, ViewStyle } from "react-native";
 
 /**
  * The style of a React Native element: a view, a text, or an image, as
@@ -13,16 +11,6 @@ import type { ImageStyle, TextStyle, ViewStyle } from "react-native";
 type NativeStyle = ViewStyle | TextStyle | ImageStyle;
 
 type StyleKey = keyof ViewStyle | keyof TextStyle | keyof ImageStyle;
-
-/**
- * The names of the variants with a default in a config of type `Config`:
- * the keys of its `defaultVariants`.
- */
-type DefaultedNameOf<Config> = Config extends {
-  readonly defaultVariants: infer Defaults;
-}
-  ? keyof Defaults
-  : never;
 
 /** The keys of every style in the union `Style`. */
 type KeyOfEach<Style> = Style extends unknown ? keyof Style : never;
@@ -239,15 +227,6 @@ type VariantsOf<Recipe extends (...args: never) => unknown> = Recipe extends {
     ? RecipeVariantsOf<Recipe>
     : never;
 
-/**
- * The slots of a slot recipe and of those it composes. Not ComposedSlot,
- * which declarations print with each composed type.
- */
-type RecipeSlot<
-  Slot extends string,
-  Composed extends readonly ComposableKindSlotRecipe<NativeStyle>[],
-> = Slot | InheritedSlot<Composed>;
-
 export type {
   ComposableKindRecipe,
   ComposableKindSlotRecipe,
@@ -265,7 +244,6 @@ export type {
   ComposedStyle,
   CompoundStyles,
   DeclaredStyle,
-  DefaultedNameOf,
   KeyOfEach,
   NativeStyle,
   NoUnknownCompoundStyles,
@@ -274,7 +252,6 @@ export type {
   NoUnknownVariantStyles,
   OptionValue,
   PropertyOfEach,
-  RecipeSlot,
   RecipeSlotStyles,
   SlotStyles,
   VariantsOf,

@@ -118,7 +118,7 @@ declare const labeledButton: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, never, NativeStyle, readonly ("icon" | ("label" | "root"))[]>>;
+}, never, NativeStyle, readonly ("icon" | "label" | "root")[]>>;
 declare const style: StyleProp<ViewStyle>;
 declare const iconBoxStyle: StyleProp<ViewStyle>;
 declare const iconStyle: StyleProp<ViewStyle>;
@@ -292,7 +292,7 @@ declare const footedButton: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, never, NativeStyle, readonly ("footer" | ("label" | "root"))[]>>;
+}, never, NativeStyle, readonly ("footer" | "label" | "root")[]>>;
 declare const footedButtonStyles: Readonly<Record<"root" | "label" | "footer", NativeStyle>>;
 export { compactBox, compactBoxStyle, footedButton, footedButtonStyles, anyChip, anyStyle, box, boxDefaults, boxKeys, boxOptions, button, chip, chipKeys, chipOptions, chipStyle, fade, fadeStyle, field, fieldStyles, iconBox, iconBoxStyle, iconChip, iconChipStyle, iconStyle, labelStyle, labeledButton, rootStyle, style, tag, tagLabelStyle, };
 export type { BoxVariants, ChipVariants, IconBoxVariants };

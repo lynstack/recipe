@@ -112,7 +112,7 @@ declare const iconButton: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, "size", import("@lynstack/native-recipe").NativeStyle, readonly ("icon" | ("label" | "root"))[]>>;
+}, "size", import("@lynstack/native-recipe").NativeStyle, readonly ("icon" | "label" | "root")[]>>;
 declare const chip: import("@lynstack/native-recipe").ThemedRecipe<Theme, {
     readonly tone?: "primary" | "surface" | undefined;
 }, {

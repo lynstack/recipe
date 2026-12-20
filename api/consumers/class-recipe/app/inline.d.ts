@@ -72,8 +72,8 @@ declare const iconButton: import("@lynstack/class-recipe").Recipe<{
         readonly neutral: "bg-gray-100";
     };
 }, "size", string, undefined>>;
-declare const select: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"trigger" | ("input" | "label"), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"trigger" | ("input" | "label")> | undefined;
+declare const select: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"input" | "label" | "trigger", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"input" | "label" | "trigger"> | undefined;
     readonly invalid?: "false" | "true" | boolean | undefined;
 }, import("@lynstack/class-recipe").RecipeComposition<{
     readonly invalid: {
@@ -83,7 +83,7 @@ declare const select: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"trigg
             readonly label: "text-red-700";
         };
     };
-}, never, string, readonly ("trigger" | ("input" | "label"))[]>>>;
+}, never, string, readonly ("input" | "label" | "trigger")[]>>>;
 declare const badge: import("@lynstack/class-recipe").Recipe<{
     readonly className?: string | undefined;
     readonly tone?: "danger" | "neutral" | undefined;
@@ -151,8 +151,8 @@ declare const cardOptions: {
 };
 declare const buttonProps: ButtonProps;
 declare const cardProps: PropsOf<typeof card>;
-declare const panel: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"footer" | ("root" | "title"), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"footer" | ("root" | "title")> | undefined;
+declare const panel: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"footer" | "root" | "title", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"footer" | "root" | "title"> | undefined;
     readonly size: "md" | "sm";
 }, import("@lynstack/class-recipe").RecipeComposition<{
     readonly size: {
@@ -164,10 +164,10 @@ declare const panel: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"footer
             readonly footer: "gap-2";
         };
     };
-}, never, string, readonly ("footer" | ("root" | "title"))[]>>>;
+}, never, string, readonly ("footer" | "root" | "title")[]>>>;
 declare const panelClassNames: Readonly<Record<"root" | "title" | "footer", string>>;
-declare const footedCard: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"footer" | ("root" | "title"), {
-    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"footer" | ("root" | "title")> | undefined;
+declare const footedCard: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"footer" | "root" | "title", {
+    readonly classNames?: import("@lynstack/class-recipe").SlotClasses<"footer" | "root" | "title"> | undefined;
     readonly dense?: "false" | "true" | boolean | undefined;
     readonly size: "md";
 }, import("@lynstack/class-recipe").RecipeComposition<{
@@ -182,7 +182,7 @@ declare const footedCard: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"f
             readonly title: "text-base";
         };
     };
-}, never, string, readonly ("footer" | ("root" | "title"))[]>>>;
+}, never, string, readonly ("footer" | "root" | "title")[]>>>;
 declare const footedCardClasses: Readonly<Record<"root" | "title" | "footer", string>>;
 export { alert, alertClassNames, badge, badgeClassName, button, buttonDefaults, buttonKeys, buttonOptions, buttonProps, card, cardKeys, cardOptions, cardProps, className, compactButton, compactButtonClassName, field, footedCard, footedCardClasses, iconButton, iconClassName, merged, panel, panelClassNames, pill, select, selectClassNames, toggle, toggleClassNames, toggleRoot, };
 export type { ButtonProps, ButtonVariants };

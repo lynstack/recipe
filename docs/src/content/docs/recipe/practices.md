@@ -29,7 +29,8 @@ Each item is one rule. Its link leads to the page that explains it.
 
 ## Libraries
 
-- Translate configs when a recipe is created, never on each call: [translate the config once](/recipe/recipe/building-a-library/#translate-the-config-once).
+- Name the value of a compound variant in your own words with `valueName`, and check it with `valueCheck`: [define the kinds once](/recipe/recipe/building-a-library/#define-the-kinds-once).
+- Do the work of a config when a recipe is created, never on each call: [wrap the recipe](/recipe/recipe/building-a-library/#wrap-the-recipe).
 - Apply an override through the kind, and only when it is passed: [Overrides](/recipe/recipe/building-a-library/#overrides).
 - Type the library with the engine's types: [type the library's config](/recipe/recipe/building-a-library/#type-the-librarys-config).
 - Keep `variantKeys`, `variantOptions`, and `defaultVariants` on each recipe: [Building a library](/recipe/recipe/building-a-library/#split-props-with-variantkeys).

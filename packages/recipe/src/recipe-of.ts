@@ -6,23 +6,30 @@ import type {
   InheritedDefaultedName,
   InheritedSlot,
 } from "./composition.js";
-import type { KindSlotVariants } from "./slot-recipe-kind.js";
-import type { KindVariants } from "./recipe-kind.js";
+import type { KindSlotVariants } from "./slot-recipe-config.js";
+import type { KindVariants } from "./recipe-config.js";
 
 /**
- * The names of the variants with a default in a config of type `Config`:
- * the keys of its `defaultVariants`, among its variants and those of the
- * recipes of `Composed`.
+ * The names of the variants with a default in the recipe of a config of type
+ * `Config` that composes the recipes of `Composed`: the keys of its
+ * `defaultVariants`, among its variants and theirs, and the variants that
+ * they give a default. A library built on the engine types the recipe of a
+ * config with it, as {@link KindRecipeOf} does.
+ *
+ * @typeParam Config - The type of the config, without `composes`.
+ * @typeParam Composed - The types of the recipes it composes.
  */
 type DefaultedNameOf<
-  Config,
+  Config extends { readonly variants: unknown },
   Composed extends readonly unknown[],
-> = Config extends {
-  readonly defaultVariants: infer Defaults;
-  readonly variants: infer Variants;
-}
-  ? Extract<keyof Defaults, keyof ComposedVariants<Composed, Variants>>
-  : never;
+> =
+  | Extract<
+      Config extends { readonly defaultVariants: infer Defaults }
+        ? keyof Defaults
+        : never,
+      keyof ComposedVariants<Composed, Config["variants"]>
+    >
+  | InheritedDefaultedName<Composed, Config["variants"]>;
 
 /**
  * The parts of a config that {@link KindRecipeOf} reads, without
@@ -86,8 +93,7 @@ type KindRecipeOf<
   Composed extends readonly ComposableKindRecipe<Value>[] = readonly [],
 > = ComposedKindRecipe<
   ComposedVariants<Composed, Config["variants"]>,
-  | DefaultedNameOf<Config, Composed>
-  | InheritedDefaultedName<Composed, Config["variants"]>,
+  DefaultedNameOf<Config, Composed>,
   Value,
   Result,
   undefined
@@ -158,11 +164,10 @@ type KindSlotRecipeOf<
   Composed extends readonly ComposableKindSlotRecipe<Value>[] = readonly [],
 > = ComposedKindRecipe<
   ComposedVariants<Composed, Config["variants"]>,
-  | DefaultedNameOf<Config, Composed>
-  | InheritedDefaultedName<Composed, Config["variants"]>,
+  DefaultedNameOf<Config, Composed>,
   Value,
   Readonly<Record<Config["slots"][number] | InheritedSlot<Composed>, Result>>,
   readonly (Config["slots"][number] | InheritedSlot<Composed>)[]
 >;
 
-export type { KindRecipeOf, KindSlotRecipeOf };
+export type { DefaultedNameOf, KindRecipeOf, KindSlotRecipeOf };

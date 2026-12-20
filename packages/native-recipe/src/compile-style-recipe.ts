@@ -5,8 +5,6 @@ import type {
 } from "@lynstack/recipe";
 import { createRecipeKind } from "@lynstack/recipe";
 
-import { checkStyleRecipeConfig } from "./check-config.js";
-
 /** A style in the loose shape the runtime works with. */
 type LooseStyle = Readonly<Record<string, unknown>>;
 
@@ -49,9 +47,14 @@ const styleKind = {
   initial: (base: LooseStyle | undefined): StyleAccumulator => ({ ...base }),
   reduce: (style: StyleAccumulator, value: LooseStyle): StyleAccumulator =>
     Object.assign(style, value),
+  valueCheck: {
+    accepts: (value: unknown): boolean =>
+      typeof value === "object" && value !== null && !Array.isArray(value),
+    expected: "a style object",
+  },
 };
 
-const styleRecipe = createRecipeKind(styleKind);
+const styleRecipe = createRecipeKind({ ...styleKind, valueName: "style" });
 
 /**
  * Returns the style recipe function for `config`.
@@ -59,18 +62,7 @@ const styleRecipe = createRecipeKind(styleKind);
  * @throws {TypeError} When a part of the config has the wrong shape.
  */
 function buildStyleRecipe(config: LooseStyleRecipeConfig): LooseStyleRecipe {
-  checkStyleRecipeConfig(config);
-  return styleRecipe({
-    base: config.base,
-    cache: config.cache,
-    composes: config.composes,
-    compoundVariants: (config.compoundVariants ?? []).map((compound) => ({
-      value: compound.style,
-      variants: compound.variants,
-    })),
-    defaultVariants: config.defaultVariants,
-    variants: config.variants,
-  });
+  return styleRecipe(config);
 }
 
 export { buildStyleRecipe, styleKind };

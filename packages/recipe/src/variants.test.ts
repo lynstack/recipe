@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type { KindVariants } from "./recipe-kind.js";
+import type { KindVariants } from "./recipe-config.js";
 import { createRecipeKind } from "./recipe-kind.js";
 
 const listRecipe = createRecipeKind({

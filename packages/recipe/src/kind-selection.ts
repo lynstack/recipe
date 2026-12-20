@@ -4,8 +4,6 @@ import type {
   VariantOption,
   VariantSelection,
 } from "./types.js";
-import type { NoUnknownComposedSlots } from "./unknown-slots.js";
-import type { SlotValues } from "./slot-recipe-kind.js";
 
 /**
  * Any selection, for variants whose names are not known at compile time,
@@ -44,12 +42,16 @@ type KindDefaultVariants<
   : DefaultVariants<Variants, DefaultedName>;
 
 /**
- * The type of `defaultVariants`: the defaults as written, checked. While an
- * editor completes them, TypeScript has not yet inferred their names and
- * takes `never`, which would allow no name, so the type then takes an
- * optional default for each variant.
+ * The type of `defaultVariants` in a config: the defaults as written,
+ * checked. While an editor completes them, TypeScript has not yet inferred
+ * their names and takes `never`, which would allow no name, so the type
+ * then takes an optional default for each variant. The config of a library
+ * built on the engine uses it, so that an editor completes its defaults.
+ *
+ * @typeParam Variants - The variant definitions, keyed by variant name.
+ * @typeParam DefaultedName - The names of the variants that have a default.
  */
-type WrittenKindDefaults<Variants, DefaultedName extends keyof Variants> = [
+type WrittenDefaults<Variants, DefaultedName extends keyof Variants> = [
   DefaultedName,
 ] extends [never]
   ? {
@@ -59,35 +61,9 @@ type WrittenKindDefaults<Variants, DefaultedName extends keyof Variants> = [
     }
   : KindDefaultVariants<Variants, DefaultedName>;
 
-/**
- * The check of the variants of a slot recipe: it rejects the slots that are
- * neither `Slot` nor `InheritedSlot`, and lists every slot in each option,
- * so that an editor completes their names and values. It leaves out a slot
- * named after a property that every object has, such as `toString`: an
- * option that does not give it would still have it, with another type.
- */
-type SlotVariantsCheck<
-  Variants,
-  Slot extends string,
-  InheritedSlot extends string,
-  Value,
-> = NoUnknownComposedSlots<Variants, Slot, InheritedSlot> & {
-  readonly [Name in keyof Variants]: {
-    readonly [
-      Option in keyof Variants[Name]
-    ]: string extends keyof Variants[Name][Option]
-      ? unknown
-      : SlotValues<
-          Exclude<Slot | InheritedSlot, keyof typeof Object.prototype>,
-          Value
-        >;
-  };
-};
-
 export type {
   KindCompoundCondition,
   KindDefaultVariants,
   KindSelection,
-  SlotVariantsCheck,
-  WrittenKindDefaults,
+  WrittenDefaults,
 };

@@ -1,32 +1,9 @@
-import type { CompiledVariants, SelectedVariants } from "./variants.js";
 import type { Layer, MergedLayers } from "./compose.js";
 import { reduceEach, reduceValueLists, reduceValues } from "./reduce-values.js";
-import type { KindVariants } from "./recipe-kind.js";
+import type { CompiledVariants } from "./variants.js";
+import type { LooseRecipeKind } from "./kind.js";
 import { combineValues } from "./compose.js";
 import { compileVariants } from "./variants.js";
-
-/** A recipe kind in the loose shape the runtime works with. */
-interface LooseRecipeKind {
-  readonly initial: (base: unknown) => unknown;
-  readonly reduce: (accumulator: unknown, value: unknown) => unknown;
-  readonly combine?: ((first: unknown, second: unknown) => unknown) | undefined;
-  readonly finish?: ((accumulator: unknown) => unknown) | undefined;
-  readonly cache?: boolean | undefined;
-}
-
-interface LooseKindRecipeConfig {
-  readonly composes?: readonly unknown[] | undefined;
-  readonly base?: unknown;
-  readonly variants: KindVariants<unknown>;
-  readonly compoundVariants?:
-    | readonly {
-        readonly variants: SelectedVariants;
-        readonly value: unknown;
-      }[]
-    | undefined;
-  readonly defaultVariants?: SelectedVariants | undefined;
-  readonly cache?: boolean | undefined;
-}
 
 /** The variants of a recipe, and how it builds the result of a selection. */
 interface CompiledRecipe {
@@ -164,4 +141,3 @@ function compileValueLists(
 }
 
 export { compileLayer, compileMergedLayers };
-export type { LooseKindRecipeConfig, LooseRecipeKind };

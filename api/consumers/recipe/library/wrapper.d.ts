@@ -1,4 +1,4 @@
-import type { Composable, ComposableKindRecipe, ComposedVariants, CompoundCondition, DefaultVariants, InheritedDefaultedName, KindRecipe, KindVariants, RecipeComposition, RecipeFunction, VariantSelection } from "@lynstack/recipe";
+import type { Composable, ComposableKindRecipe, ComposedVariants, CompoundCondition, InheritedDefaultedName, KindRecipe, KindVariants, RecipeComposition, RecipeFunction, VariantSelection, WrittenDefaults } from "@lynstack/recipe";
 import type { Style } from "./recipes.js";
 interface StyleVariantsConfig<Variants extends KindVariants<Style>, DefaultedName extends keyof ComposedVariants<Composed, Variants>, Composed extends readonly ComposableKindRecipe<Style>[]> {
     readonly composes?: Composed;
@@ -8,7 +8,7 @@ interface StyleVariantsConfig<Variants extends KindVariants<Style>, DefaultedNam
         readonly variants: CompoundCondition<NoInfer<ComposedVariants<Composed, Variants>>>;
         readonly style: Style;
     }[];
-    readonly defaultVariants?: DefaultVariants<ComposedVariants<Composed, Variants>, DefaultedName>;
+    readonly defaultVariants?: WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName>;
 }
 type StyleVariants<Variants, DefaultedName extends keyof Variants> = RecipeFunction<VariantSelection<Variants, DefaultedName> & {
     readonly style?: Style;

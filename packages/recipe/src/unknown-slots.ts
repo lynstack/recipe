@@ -1,12 +1,24 @@
+import type { SlotValues } from "./slot-recipe-config.js";
+
 /**
- * Rejects the slots of each option's values that `Slot` does not name,
- * unless the option's slot names are not known at compile time. A library
- * that wraps slot recipes intersects its variants with it, as
- * `KindSlotRecipeConfig` does, so that a value for an unknown slot is a
- * type error.
+ * Rejects the slots of each option's values that neither `Slot` nor
+ * `Inherited` names, unless the option's slot names are not known at
+ * compile time. A library that wraps slot recipes intersects its variants
+ * with it, as `KindSlotRecipeConfig` does, so that a value for an unknown
+ * slot is a type error.
+ *
+ * It also lists every slot in each option, so that an editor completes
+ * their names and values. It leaves out a slot named after a property that
+ * every object has, such as `toString`: an option that does not give it
+ * would still have it, with another type.
  *
  * @typeParam Variants - The variants of a slot recipe's config.
- * @typeParam Slot - The names of the slots.
+ * @typeParam Slot - The names of the slots that the config lists. They are
+ *   checked before the inherited ones, so that they are accepted even when
+ *   the inherited slots are generic.
+ * @typeParam Inherited - The slots of the slot recipes that the config
+ *   composes, an `InheritedSlot`. Defaults to none.
+ * @typeParam Value - The value of a slot.
  *
  * @example
  * ```ts
@@ -16,11 +28,30 @@
  * }
  * ```
  */
-type NoUnknownSlots<Variants, Slot extends string> = NoUnknownComposedSlots<
+type NoUnknownSlots<
   Variants,
-  Slot,
-  never
->;
+  Slot extends string,
+  Inherited extends string = never,
+  Value = unknown,
+> = {
+  readonly [Name in keyof Variants]: {
+    readonly [
+      Option in keyof Variants[Name]
+    ]: string extends keyof Variants[Name][Option]
+      ? unknown
+      : {
+          readonly [
+            Unknown in Exclude<
+              Exclude<keyof Variants[Name][Option], Slot>,
+              Inherited
+            >
+          ]?: UnknownSlot<Unknown, Slot | Inherited>;
+        } & SlotValues<
+          Exclude<Slot | Inherited, keyof typeof Object.prototype>,
+          Value
+        >;
+  };
+};
 
 /**
  * The type that {@link NoUnknownSlots} gives a key of an option that is not
@@ -35,31 +66,4 @@ interface UnknownSlot<Name, Slot extends string> {
   readonly "~slots": Slot;
 }
 
-/**
- * Rejects the slots of the variants' options that are neither `Slot` nor
- * `InheritedSlot`. The recipe's own slots are checked before the inherited
- * ones, so that they are accepted even when the inherited slots are
- * generic.
- */
-type NoUnknownComposedSlots<
-  Variants,
-  Slot extends string,
-  InheritedSlot extends string,
-> = {
-  readonly [Name in keyof Variants]: {
-    readonly [
-      Option in keyof Variants[Name]
-    ]: string extends keyof Variants[Name][Option]
-      ? unknown
-      : {
-          readonly [
-            Unknown in Exclude<
-              Exclude<keyof Variants[Name][Option], Slot>,
-              InheritedSlot
-            >
-          ]?: UnknownSlot<Unknown, Slot | InheritedSlot>;
-        };
-  };
-};
-
-export type { NoUnknownComposedSlots, NoUnknownSlots, UnknownSlot };
+export type { NoUnknownSlots, UnknownSlot };

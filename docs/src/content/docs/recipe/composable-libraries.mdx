@@ -98,7 +98,7 @@ A library of slot recipes does the same with the slot recipe types:
 - The same slots for the keys of the result and in its
   `RecipeComposition`, whose last type parameter is the list of its
   slots:
-  `Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number]`.
+  `Slot | InheritedSlot<Composed>`.
   A declaration file prints `ComposedSlot` with the types of the recipes
   it composes, which hold the types of those they compose, so its size
   would multiply with each level of composition.

@@ -72,7 +72,7 @@ declare const lightCard: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, never, NativeStyle, readonly ("footer" | ("root" | "title"))[]>>;
+}, never, NativeStyle, readonly ("footer" | "root" | "title")[]>>;
 declare const panel: import("@lynstack/native-recipe").SlotStyleRecipe<{
     readonly dense?: "false" | "true" | boolean | undefined;
     readonly raised?: "false" | "true" | boolean | undefined;
@@ -107,7 +107,7 @@ declare const panel: import("@lynstack/native-recipe").SlotStyleRecipe<{
             };
         };
     };
-}, never, NativeStyle, readonly ("body" | ("footer" | ("root" | "title")))[]>>;
+}, never, NativeStyle, readonly ("body" | "footer" | "root" | "title")[]>>;
 declare const pill: import("@lynstack/native-recipe").ThemedRecipe<Palette, {
     readonly size?: "sm" | undefined;
 }, NativeStyle>;
@@ -139,7 +139,7 @@ declare const sheet: import("@lynstack/native-recipe").ThemedRecipe<Palette, {
             };
         };
     };
-}, never, NativeStyle, readonly ("handle" | ("root" | "title"))[]>>;
+}, never, NativeStyle, readonly ("handle" | "root" | "title")[]>>;
 declare const denseChip: import("@lynstack/native-recipe").ThemedRecipe<Palette, {
     readonly dense?: "false" | "true" | boolean | undefined;
     readonly round?: "false" | "true" | boolean | undefined;

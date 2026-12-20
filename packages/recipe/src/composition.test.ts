@@ -12,8 +12,8 @@ import type {
 import type {
   KindSlotCompoundVariant,
   SlotValues,
-} from "./slot-recipe-kind.js";
-import type { KindCompoundVariant } from "./recipe-kind.js";
+} from "./slot-recipe-config.js";
+import type { KindCompoundVariant } from "./recipe-config.js";
 import { createRecipeKind } from "./recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";
 

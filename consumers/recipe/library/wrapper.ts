@@ -3,16 +3,29 @@ import type {
   ComposableKindRecipe,
   ComposedVariants,
   CompoundCondition,
-  DefaultVariants,
   InheritedDefaultedName,
   KindRecipe,
   KindVariants,
   RecipeComposition,
   RecipeFunction,
+  ValueCheck,
   VariantSelection,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 import type { Style } from "./recipes.js";
-import { styleRecipe } from "./recipes.js";
+import { createRecipeKind } from "@lynstack/recipe";
+import { styleKind } from "./recipes.js";
+
+const styleCheck: ValueCheck = {
+  accepts: (value) => typeof value === "object" && value !== null,
+  expected: "a style object",
+};
+
+const styleRecipe = createRecipeKind({
+  ...styleKind,
+  valueCheck: styleCheck,
+  valueName: "style",
+});
 
 interface StyleVariantsConfig<
   Variants extends KindVariants<Style>,
@@ -28,7 +41,7 @@ interface StyleVariantsConfig<
     >;
     readonly style: Style;
   }[];
-  readonly defaultVariants?: DefaultVariants<
+  readonly defaultVariants?: WrittenDefaults<
     ComposedVariants<Composed, Variants>,
     DefaultedName
   >;
@@ -87,10 +100,6 @@ function sv(config: LooseConfig): unknown {
     composes: (config.composes ?? []).map(
       (composed) => engineRecipes.get(composed) ?? composed,
     ),
-    compoundVariants: (config.compoundVariants ?? []).map((compound) => ({
-      value: compound.style,
-      variants: compound.variants,
-    })),
   });
   const styleVariants = (props: LooseProps = {}): Style =>
     props.style === undefined

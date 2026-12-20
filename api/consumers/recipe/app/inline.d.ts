@@ -73,7 +73,7 @@ declare const sizes: keyof ComposedVariants<readonly [typeof text], {
 }>["size"];
 declare const dialog: KindRecipe<{
     readonly tone?: "dark" | "light" | undefined;
-}, Readonly<Record<"footer" | ("root" | "title"), Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
+}, Readonly<Record<"footer" | "root" | "title", Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
     readonly tone: {
         readonly dark: {
             readonly root: {
@@ -93,7 +93,7 @@ declare const dialog: KindRecipe<{
             };
         };
     };
-}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | ("root" | "title"))[]>>;
+}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | "root" | "title")[]>>;
 declare const dialogStyles: Readonly<Record<"root" | "title" | "footer", Style>>;
 declare const composableSlots: ComposableKindSlotRecipe<Style>;
 declare const knownSlots: NoUnknownSlots<{
@@ -132,7 +132,7 @@ declare const bigText: KindRecipe<{
 declare const bigTextStyle: Style;
 declare const sheet: KindRecipe<{
     readonly tone?: "dark" | "light" | undefined;
-}, Readonly<Record<"footer" | ("root" | "title"), Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
+}, Readonly<Record<"footer" | "root" | "title", Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
     readonly tone: {
         readonly dark: {
             readonly root: {
@@ -152,12 +152,12 @@ declare const sheet: KindRecipe<{
             };
         };
     };
-}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | ("root" | "title"))[]>>;
+}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | "root" | "title")[]>>;
 declare const sheetStyles: Readonly<Record<"root" | "title" | "footer", Style>>;
 declare const footedCard: KindRecipe<{
     readonly dense?: "false" | "true" | boolean | undefined;
     readonly tone?: "dark" | "light" | undefined;
-}, Readonly<Record<"footer" | ("root" | "title"), Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
+}, Readonly<Record<"footer" | "root" | "title", Readonly<Record<string, string | number>>>>, import("@lynstack/recipe").RecipeComposition<{
     readonly dense: {
         readonly true: {
             readonly footer: {
@@ -180,6 +180,6 @@ declare const footedCard: KindRecipe<{
             };
         };
     };
-}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | ("root" | "title"))[]>>;
+}, "tone", Readonly<Record<string, string | number>>, readonly ("footer" | "root" | "title")[]>>;
 declare const footedCardStyles: Readonly<Record<"root" | "title" | "footer", Style>>;
 export { bigText, bigTextStyle, badge, badgeStyle, card, composable, composableSlots, dialog, dialogOptions, dialogStyles, emphasis, emphasisKeys, footedCard, footedCardStyles, emphasisStyle, field, fieldStyles, knownSlots, sizes, cardKeys, cardStyles, recipe, sheet, sheetStyles, slotStyleRecipe, style, styleRecipe, text, textDefaults, textKey, textKeys, textOptions, variants, };

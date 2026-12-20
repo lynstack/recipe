@@ -32,7 +32,7 @@ declare const level2: import("@lynstack/recipe").KindRecipe<{
     readonly size: "md" | "sm";
     readonly tone: "danger";
     readonly weight: "bold";
-}, Readonly<Record<"label" | ("icon" | "root"), string>>, import("@lynstack/recipe").RecipeComposition<{
+}, Readonly<Record<"icon" | "label" | "root", string>>, import("@lynstack/recipe").RecipeComposition<{
     readonly size: {
         readonly md: {
             readonly root: "h-8";
@@ -51,13 +51,13 @@ declare const level2: import("@lynstack/recipe").KindRecipe<{
             readonly label: "font-bold";
         };
     };
-}, never, string, readonly ("label" | ("icon" | "root"))[]>>;
+}, never, string, readonly ("icon" | "label" | "root")[]>>;
 declare const level3: import("@lynstack/recipe").KindRecipe<{
     readonly shape: "round";
     readonly size: "md" | "sm";
     readonly tone: "danger";
     readonly weight: "bold";
-}, Readonly<Record<"badge" | ("label" | ("icon" | "root")), string>>, import("@lynstack/recipe").RecipeComposition<{
+}, Readonly<Record<"badge" | "icon" | "label" | "root", string>>, import("@lynstack/recipe").RecipeComposition<{
     readonly shape: {
         readonly round: {
             readonly badge: "rounded-full";
@@ -81,14 +81,14 @@ declare const level3: import("@lynstack/recipe").KindRecipe<{
             readonly label: "font-bold";
         };
     };
-}, never, string, readonly ("badge" | ("label" | ("icon" | "root")))[]>>;
+}, never, string, readonly ("badge" | "icon" | "label" | "root")[]>>;
 declare const level4: import("@lynstack/recipe").KindRecipe<{
     readonly muted?: "false" | "true" | boolean | undefined;
     readonly shape: "round";
     readonly size: "md" | "sm";
     readonly tone: "danger";
     readonly weight: "bold";
-}, Readonly<Record<"hint" | ("badge" | ("label" | ("icon" | "root"))), string>>, import("@lynstack/recipe").RecipeComposition<{
+}, Readonly<Record<"badge" | "hint" | "icon" | "label" | "root", string>>, import("@lynstack/recipe").RecipeComposition<{
     readonly muted: {
         readonly true: {
             readonly hint: "opacity-50";
@@ -117,5 +117,5 @@ declare const level4: import("@lynstack/recipe").KindRecipe<{
             readonly label: "font-bold";
         };
     };
-}, never, string, readonly ("hint" | ("badge" | ("label" | ("icon" | "root"))))[]>>;
+}, never, string, readonly ("badge" | "hint" | "icon" | "label" | "root")[]>>;
 export { level0, level1, level2, level3, level4 };

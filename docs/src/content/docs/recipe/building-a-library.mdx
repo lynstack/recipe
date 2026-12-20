@@ -1,6 +1,6 @@
 ---
 title: Building a library on it
-description: "Build a styling library on @lynstack/recipe: define its kinds once, type its config with the engine's types, translate it once, apply override props through the kind, wrap slot recipes, split props, and list the variants."
+description: "Build a styling library on @lynstack/recipe: define its kinds once, name and check its values, type its config with the engine's types, apply override props through the kind, wrap slot recipes, split props, and list the variants."
 sidebar:
   label: Building a library
 ---
@@ -26,30 +26,41 @@ of the kind, and the one that creates slot recipes, there, once:
 
 Every recipe of the library shares these functions. Keep the kind's
 functions at the top level of the module, rather than creating them for
-each recipe. `overrideStyle` applies an override prop; see
+each recipe. Two properties make the config the library's own:
+
+- `valueName` is what a compound variant calls the value it adds: here
+  `style`, and `styles` in a slot recipe. The engine reads the value under
+  that name, so the library has no config to translate.
+- `valueCheck` tells a style from another value. Creating a recipe from a
+  config of untyped code with another value throws a `TypeError` that names
+  where it is, such as ``The `style` of compound variant 0 needs a style
+object.``
+
+`overrideStyle` applies an override prop; see
 [Overrides](#overrides).
 
 ## Type the library's config
 
-The library's config does not have to match the engine's. Here, a compound
-variant gives its style under `style` instead of `value`, and a recipe
-takes a `style` prop that overrides its result. The engine exports the
+A recipe of the library takes a `style` prop that overrides its result,
+which the engine's recipes do not have, so the library types its own
+configs and recipes. The engine exports the
 types that infer the variants from a config, so the library's users get
 the same checks as with the engine:
 
 <Code code={typesSource} lang="ts" title="types.ts" />
 
 - `KindVariants<Style>` constrains the `variants` of a config to styles.
-- `CompoundCondition` and `DefaultVariants` check the variants and options
-  that a compound variant and the defaults name.
+- `CompoundCondition` and `WrittenDefaults` check the variants and options
+  that a compound variant and the defaults name. With `WrittenDefaults`, an
+  editor also completes the defaults while they are written.
 - `RecipeFunction` makes the argument optional when every variant is.
 - `KindRecipe` gives the types of `variantKeys`, `variantOptions`, and
   `defaultVariants`.
 
-## Translate the config once
+## Wrap the recipe
 
-Translate the library's config into the engine's when a recipe is created,
-never when it is called. The overload infers the variants of each config
+Create the engine's recipe when the library's is created, never when it is
+called. The overload infers the variants of each config
 with `const` type parameters, as the engine's own functions do. The
 implementation works on configs whose variant names are not known:
 
@@ -142,7 +153,7 @@ created.
 ## Slot recipes
 
 A component with several elements uses a slot recipe of the same kind,
-`slotStyleRecipe`, typed and translated in the same way, with the slot
+`slotStyleRecipe`, typed and wrapped in the same way, with the slot
 names inferred from `slots` (see [Slot recipes](/recipe/recipe/slot-recipes/)).
 Its override prop, here `styles`, applies to each slot it names: a new
 object for those slots, and the cached result when it names none.
@@ -156,8 +167,10 @@ object for those slots, and the cached result when it names none.
 
 `KindSlotVariants<Style>` accepts a value for any slot name, so
 `SlotStyleVariantsConfig` intersects its variants with
-`NoUnknownSlots<Variants, NoInfer<Slot>>`, as the engine's own config
-does: a value for a slot that `slots` does not name is a type error.
+`NoUnknownSlots<Variants, NoInfer<Slot>, never, Style>`, as the engine's
+own config does: a value for a slot that `slots` does not name is a type
+error, and an editor completes the slots of each option and their styles.
+The third parameter is the slots of the recipes it composes, here none.
 
 ## Composing recipes
 

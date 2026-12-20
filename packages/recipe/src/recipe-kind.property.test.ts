@@ -9,7 +9,7 @@ import {
   own,
   wideConfig,
 } from "./recipe-kind.arbitraries.js";
-import type { RecipeKind } from "./types.js";
+import type { RecipeKind } from "./kind.js";
 import { createRecipeKind } from "./recipe-kind.js";
 
 /** The options of a variant, with both boolean options if it names one. */

@@ -1,11 +1,11 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import type { KindRecipe, VariantSelection, VariantsOf } from "./types.js";
-import type { KindRecipeConfig, KindVariants } from "./recipe-kind.js";
+import type { KindRecipeConfig, KindVariants } from "./recipe-config.js";
 import type {
   KindSlotRecipeConfig,
   KindSlotVariants,
-} from "./slot-recipe-kind.js";
+} from "./slot-recipe-config.js";
 import type { KindSelection } from "./kind-selection.js";
 import { createRecipeKind } from "./recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";

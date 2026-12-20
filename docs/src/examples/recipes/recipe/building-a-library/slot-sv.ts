@@ -1,12 +1,12 @@
 import type {
   CompoundCondition,
-  DefaultVariants,
   KindRecipe,
   KindSlotVariants,
   NoUnknownSlots,
   RecipeFunction,
   SlotValues,
   VariantSelection,
+  WrittenDefaults,
 } from "@lynstack/recipe";
 import { overrideStyle, slotStyleRecipe } from "./kinds.ts";
 import type { Style } from "./kinds.ts";
@@ -18,12 +18,13 @@ interface SlotStyleVariantsConfig<
 > {
   readonly slots: readonly Slot[];
   readonly base?: SlotValues<NoInfer<Slot>, Style>;
-  readonly variants: Variants & NoUnknownSlots<Variants, NoInfer<Slot>>;
+  readonly variants: Variants &
+    NoUnknownSlots<Variants, NoInfer<Slot>, never, Style>;
   readonly compoundVariants?: readonly {
     readonly variants: CompoundCondition<NoInfer<Variants>>;
     readonly styles: SlotValues<NoInfer<Slot>, Style>;
   }[];
-  readonly defaultVariants?: DefaultVariants<Variants, DefaultedName>;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName>;
 }
 
 type SlotStyles<Slot extends string> = Readonly<Record<Slot, Style>>;
@@ -85,13 +86,7 @@ export function slotSv<
 ): SlotStyleVariants<Slot, VariantSelection<Variants, DefaultedName>>;
 
 export function slotSv(config: LooseSlotConfig): LooseSlotStyleVariants {
-  const recipe = slotStyleRecipe({
-    ...config,
-    compoundVariants: (config.compoundVariants ?? []).map((compound) => ({
-      variants: compound.variants,
-      value: compound.styles,
-    })),
-  });
+  const recipe = slotStyleRecipe(config);
   const slotStyleVariants = (props: LooseSlotProps = {}): SlotStyles<string> =>
     props.styles === undefined
       ? recipe(props)

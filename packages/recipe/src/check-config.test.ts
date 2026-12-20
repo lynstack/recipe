@@ -124,9 +124,7 @@ describe("a slot recipe's config from untyped code", () => {
       // @ts-expect-error: base has a value for each slot.
       listSlotRecipe({ slots: ["root"], base: "a", variants: {} }),
     ).toThrow(
-      new TypeError(
-        "The `base` of a slot recipe needs an object of the value of each slot.",
-      ),
+      new TypeError("`base` needs an object of the value of each slot."),
     );
     expect(() =>
       listSlotRecipe({
@@ -160,5 +158,154 @@ describe("a slot recipe's config from untyped code", () => {
     });
 
     expect(card({ size: "sm" })).toStrictEqual({ root: ["a"], title: [] });
+  });
+});
+
+const classKind = {
+  ...listKind,
+  valueCheck: {
+    accepts: (value: unknown): boolean => typeof value === "string",
+    expected: "a string of classes",
+  },
+  valueName: "className",
+} as const;
+
+const classRecipe = createRecipeKind(classKind);
+const classSlotRecipe = createSlotRecipeKind({
+  ...classKind,
+  valueName: "classNames",
+});
+
+describe("a kind that names the value of a compound variant", () => {
+  it("reads it under that name", () => {
+    const button = classRecipe({
+      variants: { size: { sm: "h-8" } },
+      compoundVariants: [{ variants: { size: "sm" }, className: "px-2" }],
+    });
+    const card = classSlotRecipe({
+      slots: ["root"],
+      variants: { size: { sm: { root: "p-2" } } },
+      compoundVariants: [
+        { variants: { size: "sm" }, classNames: { root: "gap-1" } },
+      ],
+    });
+    const small = card({ size: "sm" });
+
+    expect(button({ size: "sm" })).toStrictEqual(["h-8", "px-2"]);
+    expect(small).toStrictEqual({ root: ["p-2", "gap-1"] });
+  });
+
+  it("is composed with a kind that gives it another name", () => {
+    const base = listRecipe({
+      variants: { size: { sm: "a" } },
+      compoundVariants: [{ variants: { size: "sm" }, value: "b" }],
+    });
+    const button = classRecipe({
+      composes: [base],
+      variants: {},
+      compoundVariants: [{ variants: { size: "sm" }, className: "c" }],
+    });
+
+    expect(button({ size: "sm" })).toStrictEqual(["a", "b", "c"]);
+  });
+
+  it("rejects the value under another name", () => {
+    expect(() =>
+      classRecipe({
+        variants: { size: { sm: "h-8" } },
+        // @ts-expect-error: the kind names the value className.
+        compoundVariants: [{ variants: { size: "sm" }, value: "px-2" }],
+      }),
+    ).toThrow(
+      new TypeError(
+        "Compound variant 0 needs `className`, a string of classes. Rename `value` to `className`.",
+      ),
+    );
+  });
+
+  it("names no property to rename when several could be the value", () => {
+    expect(() =>
+      classRecipe({
+        variants: { size: { sm: "h-8" } },
+        // @ts-expect-error: the condition goes in variants.
+        compoundVariants: [{ size: "sm", tone: "dark", class: "px-2" }],
+      }),
+    ).toThrow(
+      new TypeError(
+        "Compound variant 0 needs `className`, a string of classes.",
+      ),
+    );
+  });
+
+  it("leaves out a variant from the properties to rename", () => {
+    expect(() =>
+      classRecipe({
+        variants: { size: { sm: "h-8" } },
+        // @ts-expect-error: the condition goes in variants.
+        compoundVariants: [{ size: "sm", class: "px-2" }],
+      }),
+    ).toThrow(
+      new TypeError(
+        "Compound variant 0 needs `className`, a string of classes. Rename `class` to `className`.",
+      ),
+    );
+  });
+});
+
+describe("a kind that checks its values", () => {
+  it("rejects another value in base, options, and compound variants", () => {
+    expect(() =>
+      // @ts-expect-error: base is a string.
+      classRecipe({ base: 1, variants: {} }),
+    ).toThrow(new TypeError("`base` needs a string of classes."));
+    expect(() =>
+      // @ts-expect-error: the value of an option is a string.
+      classRecipe({ variants: { size: { sm: undefined } } }),
+    ).toThrow(
+      new TypeError(
+        'The option "sm" of the variant "size" needs a string of classes.',
+      ),
+    );
+    expect(() =>
+      classRecipe({
+        variants: {},
+        // @ts-expect-error: the value of a compound variant is a string.
+        compoundVariants: [{ variants: {}, className: ["a"] }],
+      }),
+    ).toThrow(
+      new TypeError(
+        "The `className` of compound variant 0 needs a string of classes.",
+      ),
+    );
+  });
+
+  it("checks the value of each slot, which may be left out", () => {
+    const variants = { size: { sm: { root: "p-2", title: undefined } } };
+    const card = classSlotRecipe({ slots: ["root", "title"], variants });
+
+    expect(card({ size: "sm" })).toStrictEqual({ root: ["p-2"], title: [] });
+    expect(() =>
+      classSlotRecipe({
+        slots: ["root"],
+        // @ts-expect-error: the value of a slot is a string.
+        variants: { size: { sm: { root: 1 } } },
+      }),
+    ).toThrow(
+      new TypeError(
+        'The option "sm" of the variant "size" needs an object of slots, each with a string of classes.',
+      ),
+    );
+    expect(() =>
+      classSlotRecipe({
+        slots: ["root"],
+        variants: {},
+        // @ts-expect-error: a compound variant gives its values in classNames.
+        compoundVariants: [{ variants: {} }],
+      }),
+    ).toThrow(
+      new TypeError(
+        "Compound variant 0 needs `classNames`, an object of slots, each with a string of classes.",
+      ),
+    );
   });
 });

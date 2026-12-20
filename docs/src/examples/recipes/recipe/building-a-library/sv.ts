@@ -27,13 +27,7 @@ export function sv<
 ): StyleVariants<VariantSelection<Variants, DefaultedName>>;
 
 export function sv(config: LooseConfig): LooseStyleVariants {
-  const recipe = styleRecipe({
-    ...config,
-    compoundVariants: (config.compoundVariants ?? []).map((compound) => ({
-      variants: compound.variants,
-      value: compound.style,
-    })),
-  });
+  const recipe = styleRecipe(config);
   const styleVariants = (props: LooseProps = {}): Style =>
     props.style === undefined
       ? recipe(props)

@@ -14,9 +14,14 @@ you type. The signatures below are those of the package's declarations.
 ### `createRecipeKind`
 
 ```ts
-function createRecipeKind<Value, Accumulator, Result = Accumulator>(
-  kind: RecipeKind<Value, Accumulator, Result>,
-): CreateKindRecipe<Value, Result>;
+function createRecipeKind<
+  Value,
+  Accumulator,
+  Result = Accumulator,
+  const ValueName extends string = "value",
+>(
+  kind: RecipeKind<Value, Accumulator, Result, ValueName>,
+): CreateKindRecipe<Value, Result, ValueName>;
 ```
 
 Creates a kind of recipe and returns the function that creates recipes of
@@ -24,13 +29,15 @@ that kind. It infers `Value` from the `value` parameter of `reduce` or the
 `base` parameter of `initial`, `Accumulator` from `initial`, and `Result`
 from `finish`.
 
-| Parameter      | Description                                                                                                                  |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `kind.initial` | `(base: Value \| undefined) => Accumulator`. Returns the accumulator a result starts from.                                   |
-| `kind.reduce`  | `(accumulator: Accumulator, value: Value) => Accumulator`. Adds a value to the accumulator.                                  |
-| `kind.combine` | Optional. `(first: Value, second: Value) => Value`. Combines two values into one, for recipes that compose others.           |
-| `kind.finish`  | Optional. `(accumulator: Accumulator) => Result`. Turns the accumulator into the result.                                     |
-| `kind.cache`   | Optional. Whether recipes cache the result of each declared selection, unless their config sets `cache`. Defaults to `true`. |
+| Parameter         | Description                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `kind.initial`    | `(base: Value \| undefined) => Accumulator`. Returns the accumulator a result starts from.                                   |
+| `kind.reduce`     | `(accumulator: Accumulator, value: Value) => Accumulator`. Adds a value to the accumulator.                                  |
+| `kind.combine`    | Optional. `(first: Value, second: Value) => Value`. Combines two values into one, for recipes that compose others.           |
+| `kind.finish`     | Optional. `(accumulator: Accumulator) => Result`. Turns the accumulator into the result.                                     |
+| `kind.valueName`  | Optional. The property that holds the value of a compound variant. Defaults to `"value"`.                                    |
+| `kind.valueCheck` | Optional. Which values the kind accepts, checked when a recipe is created.                                                   |
+| `kind.cache`      | Optional. Whether recipes cache the result of each declared selection, unless their config sets `cache`. Defaults to `true`. |
 
 See [Recipe kinds](/recipe/recipe/recipe-kinds/) for when each function is
 called and what it may change.
@@ -38,13 +45,13 @@ called and what it may change.
 ### The function it returns: `CreateKindRecipe`
 
 ```ts
-type CreateKindRecipe<Value, Result> = <
+type CreateKindRecipe<Value, Result, ValueName extends string = "value"> = <
   const Variants extends KindVariants<Value>,
   const DefaultedName extends keyof ComposedVariants<Composed, Variants> =
     never,
   const Composed extends readonly ComposableKindRecipe<Value>[] = readonly [],
 >(
-  config: KindRecipeConfig<Value, Variants, DefaultedName, Composed>,
+  config: KindRecipeConfig<Value, Variants, DefaultedName, Composed, ValueName>,
 ) => KindRecipe<
   KindSelection<
     ComposedVariants<Composed, Variants>,
@@ -85,6 +92,7 @@ interface KindRecipeConfig<
   Variants extends KindVariants<Value>,
   DefaultedName extends keyof ComposedVariants<Composed, Variants>,
   Composed extends readonly ComposableKindRecipe<Value>[] = readonly [],
+  ValueName extends string = "value",
 > {
   readonly composes?: Composed | undefined;
   readonly base?: Value | undefined;
@@ -92,30 +100,31 @@ interface KindRecipeConfig<
   readonly compoundVariants?:
     | readonly KindCompoundVariant<
         NoInfer<ComposedVariants<Composed, Variants>>,
-        Value
+        Value,
+        ValueName
       >[]
     | undefined;
   readonly defaultVariants?:
-    | KindDefaultVariants<ComposedVariants<Composed, Variants>, DefaultedName>
+    | WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName>
     | undefined;
   readonly cache?: boolean | undefined;
 }
 ```
 
-`KindDefaultVariants`, which is not exported, is
+[`WrittenDefaults`](#types-for-library-authors) is
 [`DefaultVariants`](#types-for-library-authors), or any default variants
 when the variant names are not literal types. The `variants` of a
 [`KindCompoundVariant`](#types-for-library-authors) are a
 [`CompoundCondition`](#types-for-library-authors) in the same way.
 
-| Property           | Description                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| `composes`         | Optional. Recipes whose configs the recipe adds to its own, in order.                              |
-| `base`             | Optional. The value passed to `initial`.                                                           |
-| `variants`         | For each variant name, the value of each of its options.                                           |
-| `compoundVariants` | Optional. A list of `{ variants, value }`: `value` applies when every variant has a listed option. |
-| `defaultVariants`  | Optional. The option each variant uses when a selection leaves it out.                             |
-| `cache`            | Optional. Whether the recipe caches its results. Defaults to the kind's `cache`.                   |
+| Property           | Description                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `composes`         | Optional. Recipes whose configs the recipe adds to its own, in order.                                                                                  |
+| `base`             | Optional. The value passed to `initial`.                                                                                                               |
+| `variants`         | For each variant name, the value of each of its options.                                                                                               |
+| `compoundVariants` | Optional. A list of `{ variants, value }`: `value`, or the property that the kind's `valueName` names, applies when every variant has a listed option. |
+| `defaultVariants`  | Optional. The option each variant uses when a selection leaves it out.                                                                                 |
+| `cache`            | Optional. Whether the recipe caches its results. Defaults to the kind's `cache`.                                                                       |
 
 See
 [Variants](/recipe/recipe/variants/), and
@@ -166,9 +175,14 @@ When the variant names are not literal types, `variantOptions` is
 ### `createSlotRecipeKind`
 
 ```ts
-function createSlotRecipeKind<Value, Accumulator, Result = Accumulator>(
-  kind: RecipeKind<Value, Accumulator, Result>,
-): CreateKindSlotRecipe<Value, Result>;
+function createSlotRecipeKind<
+  Value,
+  Accumulator,
+  Result = Accumulator,
+  const ValueName extends string = "value",
+>(
+  kind: RecipeKind<Value, Accumulator, Result, ValueName>,
+): CreateKindSlotRecipe<Value, Result, ValueName>;
 ```
 
 Creates a kind of slot recipe from the same kind as `createRecipeKind`,
@@ -177,7 +191,7 @@ and returns the function that creates slot recipes of that kind.
 ### The function it returns: `CreateKindSlotRecipe`
 
 ```ts
-type CreateKindSlotRecipe<Value, Result> = <
+type CreateKindSlotRecipe<Value, Result, ValueName extends string = "value"> = <
   const Slot extends string,
   const Variants extends KindSlotVariants<Value>,
   const DefaultedName extends keyof ComposedVariants<Composed, Variants> =
@@ -185,25 +199,31 @@ type CreateKindSlotRecipe<Value, Result> = <
   const Composed extends readonly ComposableKindSlotRecipe<Value>[] =
     readonly [],
 >(
-  config: KindSlotRecipeConfig<Slot, Value, Variants, DefaultedName, Composed>,
+  config: KindSlotRecipeConfig<
+    Slot,
+    Value,
+    Variants,
+    DefaultedName,
+    Composed,
+    ValueName
+  >,
 ) => KindRecipe<
   KindSelection<
     ComposedVariants<Composed, Variants>,
     DefaultedName | InheritedDefaultedName<Composed, Variants>
   >,
-  Readonly<Record<RecipeSlot<Slot, Composed>, Result>>,
+  Readonly<Record<Slot | InheritedSlot<Composed>, Result>>,
   RecipeComposition<
     ComposedVariants<Composed, Variants>,
     DefaultedName | InheritedDefaultedName<Composed, Variants>,
     Value,
-    readonly RecipeSlot<Slot, Composed>[]
+    readonly (Slot | InheritedSlot<Composed>)[]
   >
 >;
 ```
 
-`RecipeSlot<Slot, Composed>`, which is not exported, is `Slot` and the
-slots of the slot recipes it composes:
-`Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number]`.
+[`InheritedSlot<Composed>`](#composition) is the slots of the slot recipes
+it composes.
 
 Takes a config and returns a slot recipe: a [`KindRecipe`](#kindrecipe)
 whose result is a frozen object of each slot's result, keyed by slot name.
@@ -248,6 +268,8 @@ function throws a `TypeError` that names the part that is wrong:
 - In a slot recipe, a config without `slots`, or a `base`, an option, or a
   compound variant's `value` that is not an object of the value of each
   slot.
+- With the kind's [`valueCheck`](/recipe/recipe/recipe-kinds/#valuecheck),
+  a value that the kind does not accept, or a compound variant without one.
 
 The check runs once, when the recipe is created, so it costs nothing on
 a call.
@@ -317,6 +339,9 @@ shows:
 | `KindRecipeOf`        | The type of the recipe of a config declared `as const`, to annotate an exported recipe.                             |
 | `KindSlotRecipeOf`    | The type of the slot recipe of a config declared `as const`, to annotate an exported slot recipe.                   |
 | `VariantOption`       | The values accepted for one variant.                                                                                |
+| `ValueCheck`          | Which values a kind accepts, for configs from untyped code: the kind's `valueCheck`.                                |
+| `WrittenDefaults`     | The `defaultVariants` of a config: its `DefaultVariants`, which an editor completes as they are written.            |
+| `DefaultedNameOf`     | The names of the variants with a default in the recipe of a config, to type a library's own `RecipeOf`.             |
 | `DefaultVariants`     | The option each defaulted variant uses when a selection leaves it out.                                              |
 | `CompoundCondition`   | The condition of a compound variant: the options it matches for each variant it names.                              |
 | `RecipeFunction`      | A function that takes a selection, whose argument is optional when every variant is.                                |
@@ -446,7 +471,7 @@ The config of a slot recipe has its own types:
 | `KindSlotVariants`        | The variants of a slot recipe's config: for each variant name, the values of each slot for each of its options. |
 | `KindSlotCompoundVariant` | Values added to some slots when several variants have particular options at the same time.                      |
 | `SlotValues`              | Values for some of a slot recipe's slots, keyed by slot name.                                                   |
-| `NoUnknownSlots`          | Rejects a value for a slot that a list of slot names does not name.                                             |
+| `NoUnknownSlots`          | Rejects a value for a slot that a list of slot names does not name, and completes the names it does.            |
 | `UnknownSlot`             | The type `NoUnknownSlots` gives a slot that the list does not name, so the error names it and the slots.        |
 
 `KindSlotRecipeConfig` rejects a value for a slot that `slots` does not

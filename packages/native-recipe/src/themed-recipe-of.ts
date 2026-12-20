@@ -1,6 +1,6 @@
 import type {
   ComposedVariants,
-  InheritedDefaultedName,
+  DefaultedNameOf,
   RecipeComposition,
 } from "@lynstack/recipe";
 
@@ -11,7 +11,6 @@ import type {
   StyleRecipeConfigParts,
 } from "./recipe-of.js";
 import type {
-  DefaultedNameOf,
   NativeStyle,
   RecipeSlotStyles,
   VariantSelection,
@@ -109,17 +108,7 @@ type ThemedStyleRecipeOf<
 > = ComposedThemedRecipe<
   Parameters<Config>[0],
   ComposedVariants<RecipesOfTheme<Composed>, ReturnType<Config>["variants"]>,
-  | Extract<
-      DefaultedNameOf<ReturnType<Config>>,
-      keyof ComposedVariants<
-        RecipesOfTheme<Composed>,
-        ReturnType<Config>["variants"]
-      >
-    >
-  | InheritedDefaultedName<
-      RecipesOfTheme<Composed>,
-      ReturnType<Config>["variants"]
-    >,
+  DefaultedNameOf<ReturnType<Config>, RecipesOfTheme<Composed>>,
   RecipeStyle<
     ReturnType<Config>["variants"],
     BaseOf<ReturnType<Config>>,
@@ -174,17 +163,7 @@ type ThemedSlotStyleRecipeOf<
 > = ComposedThemedRecipe<
   Parameters<Config>[0],
   ComposedVariants<RecipesOfTheme<Composed>, ReturnType<Config>["variants"]>,
-  | Extract<
-      DefaultedNameOf<ReturnType<Config>>,
-      keyof ComposedVariants<
-        RecipesOfTheme<Composed>,
-        ReturnType<Config>["variants"]
-      >
-    >
-  | InheritedDefaultedName<
-      RecipesOfTheme<Composed>,
-      ReturnType<Config>["variants"]
-    >,
+  DefaultedNameOf<ReturnType<Config>, RecipesOfTheme<Composed>>,
   // SlotOfEach, not ComposedSlot, which prints each composed type.
   RecipeSlotStyles<
     | ReturnType<Config>["slots"][number]
