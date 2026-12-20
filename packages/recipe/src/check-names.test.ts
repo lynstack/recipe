@@ -35,6 +35,24 @@ function warningsOf(create: () => unknown): readonly string[] {
   return messages;
 }
 
+/** Returns what a recipe warns about when `size` is a default. */
+function warningsOfDefault(size: unknown): readonly string[] {
+  return warningsOf(() =>
+    listRecipe({
+      // @ts-expect-error: a default is the name of an option.
+      defaultVariants: { size },
+      variants: { size: { sm: "s" } },
+    }),
+  );
+}
+
+/** The warning about a default of `size` that it shows as `shown`. */
+function defaultWarning(shown: string): readonly string[] {
+  return [
+    `${heading}\n- \`defaultVariants\` gives "size" the option ${shown}.`,
+  ];
+}
+
 describe("a recipe whose config names what it does not declare", () => {
   it("warns about a compound variant's undeclared variant, which never matches", () => {
     const config = {
@@ -85,6 +103,16 @@ describe("a recipe whose config names what it does not declare", () => {
       // @ts-expect-error: the defaults name undeclared names.
       listRecipe(config)({ tone: "danger" }),
     ).toBe("d");
+  });
+
+  it("shows a default of untyped code that is no option name", () => {
+    const circular: Record<string, unknown> = {};
+    circular["self"] = circular;
+
+    expect(warningsOfDefault(1n)).toStrictEqual(defaultWarning("1"));
+    expect(warningsOfDefault(circular)).toStrictEqual(defaultWarning("{…}"));
+    expect(warningsOfDefault(["sm"])).toStrictEqual(defaultWarning("[…]"));
+    expect(warningsOfDefault(null)).toStrictEqual(defaultWarning("null"));
   });
 
   it("warns once for the same config", () => {

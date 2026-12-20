@@ -262,6 +262,7 @@ function throws a `TypeError` that names the part that is wrong:
 - A config without `variants`, or whose `variants` is not an object. Use
   `variants: {}` for a recipe without variants.
 - A variant whose options are not an object.
+- A `composes` that is not an array.
 - A `compoundVariants` that is not an array, or a compound variant without
   `variants`.
 - In a slot recipe, a config without `slots`, or a `base`, an option, or a

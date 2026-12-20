@@ -154,7 +154,10 @@ function checkRecipeConfig(
   if (!isRecord(config)) {
     throw new TypeError("A recipe needs a config object.");
   }
-  const { base, variants, compoundVariants } = config;
+  const { base, composes, variants, compoundVariants } = config;
+  if (composes !== undefined && composes !== null && !Array.isArray(composes)) {
+    throw new TypeError("`composes` needs an array of recipes.");
+  }
   if (base !== undefined) {
     checkValue(base, rules.valueCheck, () => "`base`");
   }

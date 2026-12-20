@@ -86,6 +86,19 @@ describe("a recipe's config from untyped code", () => {
     );
   });
 
+  it("needs an array of the recipes it composes", () => {
+    const message = new TypeError("`composes` needs an array of recipes.");
+
+    expect(() =>
+      // @ts-expect-error: composes is an array.
+      listRecipe({ composes: listRecipe({ variants: {} }), variants: {} }),
+    ).toThrow(message);
+    expect(() =>
+      // @ts-expect-error: composes is an array.
+      listSlotRecipe({ composes: {}, slots: [], variants: {} }),
+    ).toThrow(message);
+  });
+
   it("accepts any value, which has the type of the kind", () => {
     const recipe = listRecipe({
       variants: { size: { sm: "a" } },

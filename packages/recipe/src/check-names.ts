@@ -31,6 +31,17 @@ function declaredOptionsOf<Value>(
   return optionsByName;
 }
 
+/** How a warning shows an option, which untyped code can give any value. */
+function shownOption(value: unknown): string {
+  if (typeof value === "string") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return "[…]";
+  }
+  return typeof value === "object" && value !== null ? "{…}" : String(value);
+}
+
 function unknownDefaults(
   defaultVariants: Readonly<Record<string, unknown>>,
   declared: ReadonlyMap<string, readonly string[]>,
@@ -48,7 +59,7 @@ function unknownDefaults(
       return option !== undefined && options.includes(option)
         ? []
         : [
-            `\`defaultVariants\` gives "${name}" the option ${JSON.stringify(value)}.`,
+            `\`defaultVariants\` gives "${name}" the option ${shownOption(value)}.`,
           ];
     },
   );
