@@ -6,6 +6,14 @@ tagged `v<version>`, with the same version of
 the other `@lynstack` recipe packages. Up to 1.7.3, each package had its own
 versions, tagged `class-recipe@<version>`.
 
+## 2.0.0-next.1
+
+### Patch Changes
+
+- In untyped code, a `composes` that is not an array throws a `TypeError` that says so, and a default that is a `BigInt` or a circular object no longer makes creating the recipe throw.
+- Changing a config after its recipe is created, such as the classes or the style of a slot, or the options that a compound variant lists, no longer changes the recipes that compose it.
+- Requires `@lynstack/recipe` `^2.0.0-next.1`.
+
 ## 2.0.0-next.0
 
 ### Major Changes
