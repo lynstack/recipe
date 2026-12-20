@@ -85,10 +85,10 @@ const stats: readonly Stat[] = [
     ),
   },
   {
-    label: "as fast as either, with tailwind-merge",
+    label: "as fast as class-variance-authority, with tailwind-merge",
     value: formatTimes(
       speedNamed(measurements.recipe.merged, SUBJECT),
-      fastestOther(measurements.recipe.merged),
+      speedNamed(measurements.recipe.merged, "class-variance-authority"),
     ),
   },
   {
