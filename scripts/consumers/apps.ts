@@ -103,7 +103,7 @@ function tarballsIn(folder: string): ReadonlyMap<string, string> {
       .filter((file: string) => file.endsWith(".tgz"))
       .map((file: string): readonly [string, string] => [
         file.replace(
-          /^lynstack-(?<name>.*)-\d+\.\d+\.\d+\.tgz$/u,
+          /^lynstack-(?<name>[a-z-]+)-\d.*\.tgz$/u,
           "@lynstack/$<name>",
         ),
         path.join(folder, file),
