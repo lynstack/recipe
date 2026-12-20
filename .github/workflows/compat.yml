@@ -2,7 +2,7 @@ name: Compatibility
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
     paths:
       - packages/*/src/**
       - packages/*/bench/**

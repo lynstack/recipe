@@ -18,11 +18,15 @@
     "api": "node scripts/api/main.ts",
     "consumers": "node scripts/consumers/main.ts",
     "sources": "node scripts/sources/main.ts",
+    "changeset": "changeset",
+    "release:version": "changeset version",
+    "release:pack": "node scripts/release/main.ts",
     "docs:dev": "pnpm --filter docs dev",
     "docs:build": "pnpm --filter docs build"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
+    "@changesets/cli": "3.2.0",
     "@types/node": "24.19.1",
     "@vitest/coverage-v8": "5.0.3",
     "oxlint": "1.86.0",

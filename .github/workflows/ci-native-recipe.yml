@@ -2,7 +2,7 @@ name: CI @lynstack/native-recipe
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
     paths:
       - packages/native-recipe/**
       - consumers/native-recipe/**

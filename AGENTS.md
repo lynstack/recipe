@@ -30,7 +30,7 @@ commands, conventions, tests, commits, releases) is in
    | A public type, or any test              | [Tests](CONTRIBUTING.md#tests), with the ways users reach a type     |
    | The `src` of a package, for speed       | [Benchmarks](CONTRIBUTING.md#benchmarks)                             |
    | A bug                                   | [Fixing a bug](CONTRIBUTING.md#fixing-a-bug)                         |
-   | A version of a package                  | [Releasing](CONTRIBUTING.md#releasing)                               |
+   | A change that users notice, a release   | [Releasing](CONTRIBUTING.md#releasing)                               |
 
 3. Follow the workflow skill of the step you are at, with this project's
    facts in the [Workflow profile](#workflow-profile).
@@ -70,7 +70,7 @@ untrue updates it.
 - **Risky changes**: the exported types and the declarations they emit,
   where most past bugs were; the engine's public API, which both other
   packages build on; the cache and its keys (`variants.ts`, `selector.ts`);
-  composing recipes; the release workflows.
+  composing recipes; the release workflow.
 - **Cases**: a recipe, a slot recipe, and in native-recipe the themed form
   of each; `base`, options, compound variants, and defaults, each on its
   own; composing nothing, one recipe, and a long chain; a boolean variant;
@@ -96,8 +96,9 @@ untrue updates it.
   width.
 - **Commits**: [Commit messages](CONTRIBUTING.md#commit-messages). A fix
   names its cause and where else you looked. The owner's work is committed
-  to `main`, with no pull request; CI must pass. What users notice goes in
-  the package's `CHANGELOG.md` when its version is released.
+  to `main`, or to `next` for the next major version, with no pull
+  request; CI must pass. A change that users of a package notice carries a
+  [changeset](CONTRIBUTING.md#note-a-change).
 
 ## Working method
 

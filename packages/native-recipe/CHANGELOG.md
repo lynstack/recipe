@@ -3,7 +3,9 @@
 All notable changes to `@lynstack/native-recipe`. Each version is
 published on npm and as a
 [GitHub release](https://github.com/lynstack/recipe/releases) tagged
-`native-recipe@<version>`.
+`v<version>`, with the same version of
+the other `@lynstack` recipe packages. Up to 1.8.1, each package had its own
+versions, tagged `native-recipe@<version>`.
 
 ## 1.8.1 — 2026-10-10
 

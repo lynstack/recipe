@@ -2,7 +2,9 @@
 
 All notable changes to `@lynstack/recipe`. Each version is published on
 npm and as a [GitHub release](https://github.com/lynstack/recipe/releases)
-tagged `recipe@<version>`.
+tagged `v<version>`, with the same version of
+the other `@lynstack` recipe packages. Up to 1.9.1, each package had its own
+versions, tagged `recipe@<version>`.
 
 ## 1.9.1 — 2026-10-10
 

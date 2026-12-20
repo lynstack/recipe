@@ -2,7 +2,9 @@
 
 All notable changes to `@lynstack/class-recipe`. Each version is published
 on npm and as a [GitHub release](https://github.com/lynstack/recipe/releases)
-tagged `class-recipe@<version>`.
+tagged `v<version>`, with the same version of
+the other `@lynstack` recipe packages. Up to 1.7.3, each package had its own
+versions, tagged `class-recipe@<version>`.
 
 ## 1.7.3 — 2026-10-10
 

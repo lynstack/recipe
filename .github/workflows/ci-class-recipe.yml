@@ -2,7 +2,7 @@ name: CI @lynstack/class-recipe
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
     paths:
       - packages/class-recipe/**
       - consumers/class-recipe/**

@@ -85,7 +85,8 @@ pnpm check
 - A package's README is short: what the package does, how to install it,
   one example, and links to the docs. The docs hold everything else.
 - A package's `CHANGELOG.md` lists its versions, the newest first, each
-  with its date and what changed for its users. It ships in the package.
+  with what changed for its users. `pnpm release:version` writes it from
+  the changesets in `.changeset`, and it ships in the package.
   When it grows long, move the entries of earlier major versions to a
   file of their own, such as `CHANGELOG-1.x.md`, and link to it.
 - `scripts` holds Node.js programs for maintainers, written in TypeScript
@@ -96,7 +97,8 @@ pnpm check
   compiles the apps of `consumers` with the packed packages,
   `scripts/sources` compiles the sources of each package, tests and
   benchmarks included, with a given TypeScript, and `scripts/api`
-  compares the public API of each package with `api`. `scripts/shared`
+  compares the public API of each package with `api`. `scripts/release`
+  packs what the release workflow publishes. `scripts/shared`
   holds what several of them use: the paths of the workspace, reading
   JSON and manifests, running commands, temporary folders, and the
   compiler options of each TypeScript.
@@ -116,8 +118,9 @@ pnpm check
   TypeScript.
   To support an older or newer minimum, change `versions.json`; never
   write those versions by hand in the docs.
-- `.github/workflows` holds a CI and a release workflow for each package,
-  named after it, `ci.yml`, which checks what the packages share and the
+- `.github/workflows` holds a CI workflow for each package, named after
+  it, `release.yml`, which publishes every package
+  ([Releasing](#releasing)), `ci.yml`, which checks what the packages share and the
   docs, `compat.yml`, which runs `compat` on the oldest and the newest of
   each runtime and TypeScript, `consumers.yml`, which runs
   `pnpm consumers` with the oldest and the newest TypeScript, and with
@@ -196,8 +199,8 @@ run the benchmarks with nothing else running.
   those, and `--update` to write the declarations of the apps to `api`.
   Run it after a change to a public type, or to the dependencies between
   the packages, and commit `api` with the change; `consumers.yml` runs
-  it on the oldest and newest TypeScript and React Native, and the release
-  workflow of each package runs it before publishing.
+  it on the oldest and newest TypeScript and React Native, and `release.yml`
+  runs it before publishing.
 - `pnpm sources --typescript <version>` builds the packages and compiles
   the sources of each, tests and benchmarks included, with that
   TypeScript, without the options of `tsconfig.base.json` that it does not
@@ -206,12 +209,16 @@ run the benchmarks with nothing else running.
 - `pnpm docs:dev` serves the docs locally, and `pnpm docs:build` builds
   them into `docs/dist`.
 - `pnpm format` formats every file.
+- `pnpm changeset` writes a changeset, `pnpm release:version` applies them,
+  and `pnpm release:pack <tag> <folder>` writes what the release workflow
+  publishes ([Releasing](#releasing)).
 
 ## Conventions
 
 **Treat the public API as a contract.** Everything exported from each
 package's `src/index.ts`, including types, follows semantic versioning,
-and each package has its own version. Do not rename, remove, or change the
+and the packages share one version, so a breaking
+change to one is a major version of all three. Do not rename, remove, or change the
 behavior of an export without a major version. Keep internals out of
 `src/index.ts`; export a type only when users need to name it.
 `@lynstack/class-recipe` and `@lynstack/native-recipe` use only the public
@@ -377,28 +384,88 @@ logical change per commit: `type(scope): subject`, such as
   what users change.
 - The body says why, when it is not obvious, and how the change was
   proven.
+- A change that users of a package notice carries a
+  [changeset](#note-a-change) in the same commit.
 
 ## Releasing
 
-Each package is released on its own, by publishing a GitHub release whose
-tag names the package and its version: `recipe@1.0.0` for
-`@lynstack/recipe`, `class-recipe@1.2.0` for `@lynstack/class-recipe`,
-`native-recipe@1.0.0` for `@lynstack/native-recipe`. Before a release,
-add the version to the package's `CHANGELOG.md`, with its date, and use
-that entry as the notes of the GitHub release. After the version is on npm, set
-it in the package's example in `examples`, and update its
-`package-lock.json` with `npm install`. The
-package's release workflow checks that the tag matches the version in its
-`package.json`, runs its `check` and `pnpm consumers`, packs it with
-`pnpm pack`, which turns each `workspace:^` dependency into a range, such
-as `^1.1.2`, and
-publishes it to npm, unless that version is already there, so that a
-release of a version published by hand, or a rerun, publishes nothing.
-Release a package first when a package built on it needs a new version of
-it, since the range starts at the version in the workspace.
+A release is one version of the three packages, published together even
+when some did not change. The owner decides when one is made.
+
+### Note a change
+
+A change that users of a package notice comes with a changeset, in the
+same commit: a Markdown file in `.changeset`, under any name, which
+`pnpm changeset` writes by asking, or you write yourself.
+
+```md
+---
+"@lynstack/class-recipe": minor
+---
+
+`cva` and `sva` warn once about a default that names no declared variant.
+```
+
+- Name the packages whose users notice the change. A change to the engine
+  that users of another package notice names that package too.
+- Write it for the person who updates, not from the commit: what they
+  notice, and for a breaking change, what they must change.
+- A fix is a `patch`, a feature a `minor`, and a breaking change a
+  `major`. The highest one moves the version of all three packages.
+- A refactor, a test, or a change to the docs alone needs none.
+
+### Make a release
+
+1. On `main`, with CI green, run `pnpm measure` and `pnpm release:version`.
+   The second deletes the changesets, moves the three packages to the next
+   version, and writes each `CHANGELOG.md`.
+2. Read the changelogs as a person updating would, and edit them, but keep
+   their `## <version>` headings. Run `pnpm check`, and commit as
+   `chore: release 1.10.0`.
+3. Push the commit, then its tag:
+
+   ```sh
+   git tag v1.10.0
+   git push origin main v1.10.0
+   ```
+
+4. After the version is on npm, set it in each app of `examples`, and
+   update their `package-lock.json` with `npm install`.
+
+The tag runs `release.yml`, which refuses a stable version that `main`
+does not hold, and a prerelease that `next` does not hold, runs `pnpm check` and `pnpm consumers`, and packs the packages
+with `pnpm release:pack`, which fails when a package or its changelog is
+not at the version of the tag. It then publishes them to npm, the engine
+first, and creates the GitHub release with the entries of the changelogs.
+Run a run that failed partway again from GitHub: it leaves out what is
+published already. A published version never changes, and its tag never
+moves: fix a broken release with the next patch.
+
+npm trusts only `release.yml` to publish, through the trusted publisher in
+the settings of each package on npmjs.com: GitHub Actions, the repository
+`lynstack/recipe`, the workflow `release.yml`, and the environment `npm`.
+
+### Prereleases of the next major version
+
+The next major version, whatever its number, is developed on the `next`
+branch, which CI checks as it checks `main`:
+
+1. Create `next` from `main`, and run `pnpm changeset pre enter next`
+   there, which makes `pnpm release:version` write versions such as
+   `2.0.0-next.0`.
+2. Release a prerelease from `next` as a version is released from `main`,
+   with a tag such as `v2.0.0-next.0`. It goes to the npm tag `next`, so
+   that `npm install` keeps installing the latest stable version.
+3. Merge `main` into `next` after each release from `main`, so that `next`
+   has its fixes.
+4. When the version is ready, run `pnpm changeset pre exit` on `next`,
+   merge it into `main`, and release from there.
+
+### A new package
 
 npm sets up trusted publishing only for a package that exists, so the
-first version of a new package is published by hand, before its GitHub
-release. Publish the tarball that `pnpm pack` writes, never the package
-folder with `npm publish`, which keeps `workspace:^` and publishes a
-version that no package manager can install.
+first version of a new package is published by hand, from the `release`
+artifact of the workflow's run. Never run `npm publish` in the package
+folder: it keeps `workspace:^` and publishes a version that no package
+manager can install. Add the package to `fixed` in
+`.changeset/config.json`.
