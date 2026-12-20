@@ -77,13 +77,9 @@ pnpm check
   library that name packages it does not depend on, so `library-app` has
   no `check` there: only `pnpm consumers` compiles it.
 
-- `api` keeps the declarations that show every change to a public type
-  in a diff: `api/<package>.d.ts`, the public API of each package, which
-  is its `dist/index.d.ts` without comments, and
-  `api/consumers/<package>/<app>`, the declarations that each app of
-  `consumers` emits when it installs the packed packages, which show how
-  the types of the apps' recipes print. Only `pnpm api --update` and `pnpm consumers --update` write
-  them.
+- `api` keeps the public API of each package in `api/<package>.d.ts`,
+  which is its `dist/index.d.ts` without comments, so that every change to
+  a public type shows in a diff. Only `pnpm api --update` writes it.
 - A package's README is short: what the package does, how to install it,
   one example, and links to the docs. The docs hold everything else.
 - A package's `CHANGELOG.md` lists its versions, the newest first, each
@@ -121,7 +117,7 @@ pnpm check
   write those versions by hand in the docs.
 - `.github/workflows` holds three workflows:
   - `ci.yml` runs every check on each push to `main` and `next` and on
-    each pull request: the scripts, `api`, and the docs; each package with
+    each pull request: the scripts, `api`, knip, and the docs; each package with
     its apps of `consumers`; the sources with the oldest TypeScript; and,
     with the packages packed once, `compat` on the oldest and the newest
     of each runtime, and `pnpm consumers` with the oldest and the newest
@@ -135,8 +131,8 @@ pnpm check
 
 Run `pnpm check` at the root before every commit. It runs the `check`
 script of each package and of the docs, dependencies first, then
-checks the public API of each package with `pnpm api`, typechecks and
-lints the scripts, and checks formatting. The docs' `check`
+checks the public API of each package with `pnpm api` and the exports
+that nothing uses with `pnpm knip`, typechecks and lints the scripts, and checks formatting. The docs' `check`
 typechecks them, lints them, checks their formatting, and builds them. A
 package's `check` builds it
 (which runs publint and Are the Types Wrong), typechecks it, lints it,
@@ -154,13 +150,13 @@ package with its apps, run
 
 `pnpm check` before every commit, and, by what you changed:
 
-| You changed                                            | Also run                                                         |
-| ------------------------------------------------------ | ---------------------------------------------------------------- |
-| The `src` of a package                                 | `pnpm bench`                                                     |
-| A public type, or a dependency between the packages    | `pnpm build`, `pnpm api --update`, and `pnpm consumers --update` |
-| A type that a test exercises in a new way              | `pnpm sources --typescript <oldest>`                             |
-| Something that affects speed, or you prepare a release | `pnpm measure`                                                   |
-| What the packages need from React Native or TypeScript | `pnpm consumers` with `--react-native`/`--typescript`            |
+| You changed                                            | Also run                                                |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| The `src` of a package                                 | `pnpm bench`                                            |
+| A public type, or a dependency between the packages    | `pnpm build`, `pnpm api --update`, and `pnpm consumers` |
+| A type that a test exercises in a new way              | `pnpm sources --typescript <oldest>`                    |
+| Something that affects speed, or you prepare a release | `pnpm measure`                                          |
+| What the packages need from React Native or TypeScript | `pnpm consumers` with `--react-native`/`--typescript`   |
 
 The oldest TypeScript is the one in `compat/versions.json`. Run these one
 after another, since each builds the packages into the same `dist`, and
@@ -172,10 +168,11 @@ run the benchmarks with nothing else running.
 - `pnpm api` checks that the public API of each built package is the one
   that `api/<package>.d.ts` keeps, and writes how they differ. After a
   change to a public type, run `pnpm api --update` and commit `api` with
-  the change. It also checks that something names each export of a
-  package: an app of `consumers/<package>`, the declarations it emits,
-  which `api/consumers/<package>` keeps, or the API of a package built on
-  it. Name a new export where its users would, in an app of its package.
+  the change.
+- `pnpm knip` finds the files, dependencies, and exports that nothing
+  uses, as `knip.json` sets it up. It also checks the public exports of the
+  packages: name a new one where its users would, in an app of
+  `consumers/<package>`.
 - `test:coverage`, in a package, runs its tests and reports coverage. Use
   it to find behavior without a test; it sets no threshold, and a test
   written only to cover a line adds nothing.
@@ -191,13 +188,11 @@ run the benchmarks with nothing else running.
   libraries first, each packed for the apps that install it. It also
   checks that the declarations of the recipes of each chain of an app,
   `chain.ts` or a module ending in `-chain.ts`, each of which composes
-  the one before, grow linearly with the level of composition, and,
-  with the TypeScript and React Native of the repository, that each app
-  emits the declarations that `api/consumers/<package>/<app>` keeps. Pass
+  the one before, grow linearly with the level of composition. Pass
   `--typescript <version>` or `--react-native <version>` to compile with
-  those, and `--update` to write the declarations of the apps to `api`.
+  those.
   Run it after a change to a public type, or to the dependencies between
-  the packages, and commit `api` with the change; `ci.yml` runs
+  the packages, and before a release; `ci.yml` runs
   it on the oldest and newest TypeScript and React Native.
 - `pnpm sources --typescript <version>` builds the packages and compiles
   the sources of each, tests and benchmarks included, with that

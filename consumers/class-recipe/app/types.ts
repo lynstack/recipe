@@ -8,6 +8,8 @@ import type {
   CompoundVariant,
   DefaultVariants,
   PropsOf,
+  Recipe,
+  RecipeComposition,
   RecipeFunction,
   RecipesOptions,
   SlotClassNames,
@@ -66,6 +68,10 @@ const selection: VariantSelection<typeof buttonVariants, "size"> = {
   tone: "danger",
 };
 const render: RecipeFunction<PropsOf<typeof button>, string> = button;
+const composable: Recipe<
+  PropsOf<typeof button>,
+  RecipeComposition<typeof buttonVariants, "size", string, undefined>
+> = button;
 const dialogSlots: readonly ComposedSlot<readonly [typeof card], "footer">[] = [
   "footer",
   "root",
@@ -88,6 +94,7 @@ export {
   chip,
   chipClassName,
   classes,
+  composable,
   dialogSlots,
   raisedCard,
   stateClassName,

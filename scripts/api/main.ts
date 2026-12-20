@@ -1,9 +1,8 @@
 /**
  * Checks that the public API of each package, the declarations that its
  * build writes without their comments, is the one that `api/<package>.d.ts`
- * keeps, so that every change to a public type shows in a diff, and that
- * an app of `consumers` uses each of its exports. The packages must be
- * built first.
+ * keeps, so that every change to a public type shows in a diff. The
+ * packages must be built first.
  *
  * Options:
  * - `--update`: replaces each `api/<package>.d.ts` with the API of the
@@ -15,7 +14,6 @@ import path from "node:path";
 
 import { packageNames, packagesFolder, root } from "../shared/workspace.ts";
 import { showDifference } from "../shared/commands.ts";
-import { uncoveredExportsOf } from "./coverage.ts";
 import { withTemporaryFolder } from "../shared/files.ts";
 
 const { values: options } = parseArgs({
@@ -65,15 +63,5 @@ const changed = withTemporaryFolder("api", (temporary: string) =>
 if (changed.length > 0) {
   throw new Error(
     `The API of ${changed.join(", ")} differs from api/<package>.d.ts: review the difference above, then run pnpm api --update.`,
-  );
-}
-const uncovered = packageNames().flatMap((name: string) =>
-  uncoveredExportsOf(root, name).map(
-    (exported: string) => `${exported} of @lynstack/${name}`,
-  ),
-);
-if (uncovered.length > 0) {
-  throw new Error(
-    `No app of consumers names ${uncovered.join(", ")}: use each where users of the package would, in consumers/<package>.`,
   );
 }

@@ -36,6 +36,8 @@ jobs:
       - run: pnpm build
       - name: Check the public API of the packages
         run: pnpm api
+      - name: Check that everything is used
+        run: pnpm knip
       - run: pnpm --filter docs check
 
   package:
@@ -197,9 +199,7 @@ jobs:
         with:
           install: false
       # Installs the packed packages in each app of consumers, outside the
-      # repository, as an app installs them from npm, compiles it, and,
-      # with the TypeScript and React Native of the repository, compares
-      # its declarations with those that api/consumers keeps.
+      # repository, as an app installs them from npm, and compiles it.
       - name: Compile the apps that install the packages
         env:
           TYPESCRIPT: ${{ matrix.typescript }}

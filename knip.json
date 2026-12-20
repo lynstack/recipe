@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "ignore": ["api/**", "examples/**"],
+  "ignoreBinaries": ["jq"],
+  "ignoreExportsUsedInFile": { "interface": true, "type": true },
+  "workspaces": {
+    ".": { "entry": ["scripts/*/main.ts"] },
+    "packages/*": { "includeEntryExports": true },
+    "consumers/*/*": { "entry": ["*.{ts,tsx}"] },
+    "docs": { "entry": ["src/**/*.{ts,astro,mdx}"] }
+  }
+}

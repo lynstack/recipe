@@ -4,6 +4,7 @@ import type {
   DefaultVariants,
   KindRecipe,
   NativeStyle,
+  RecipeComposition,
   RecipeFunction,
   SlotStyleRecipe,
   SlotStyles,
@@ -47,6 +48,11 @@ const buttonRecipe: SlotStyleRecipe<
 > = button;
 const render: RecipeFunction<VariantsOf<typeof box>, NativeStyle> = box;
 const anyRecipe: KindRecipe<VariantsOf<typeof box>, NativeStyle> = box;
+const composable: StyleRecipe<
+  VariantsOf<typeof box>,
+  NativeStyle,
+  RecipeComposition<typeof boxVariants, "size", NativeStyle, undefined>
+> = box;
 const iconButtonSlots: readonly ComposedSlot<
   readonly [typeof button],
   "icon"
@@ -58,4 +64,12 @@ const buttonStyles: SlotStyles<"label" | "root"> = buttonRecipe({
   size: "md",
 });
 
-export { anyStyle, box, boxRecipe, boxStyle, buttonStyles, iconButtonSlots };
+export {
+  anyStyle,
+  box,
+  boxRecipe,
+  boxStyle,
+  buttonStyles,
+  composable,
+  iconButtonSlots,
+};

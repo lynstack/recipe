@@ -208,4 +208,4 @@ function warnUnknownNames<Value>(
   }
 }
 
-export { unknownNames, warnUnknownNames, warnUnknownProperties };
+export { warnUnknownNames, warnUnknownProperties };
