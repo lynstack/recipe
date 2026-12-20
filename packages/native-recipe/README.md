@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@lynstack/native-recipe)](https://www.npmjs.com/package/@lynstack/native-recipe)
 [![Bundle size](https://img.shields.io/bundlephobia/minzip/@lynstack/native-recipe)](https://bundlephobia.com/package/@lynstack/native-recipe)
-[![CI](https://github.com/lynstack/recipe/actions/workflows/ci-native-recipe.yml/badge.svg)](https://github.com/lynstack/recipe/actions/workflows/ci-native-recipe.yml)
+[![CI](https://github.com/lynstack/recipe/actions/workflows/ci.yml/badge.svg)](https://github.com/lynstack/recipe/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Fast, type-safe style recipes for React Native, with variants, compound

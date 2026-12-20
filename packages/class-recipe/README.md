@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@lynstack/class-recipe)](https://www.npmjs.com/package/@lynstack/class-recipe)
 [![Bundle size](https://img.shields.io/bundlephobia/minzip/@lynstack/class-recipe)](https://bundlephobia.com/package/@lynstack/class-recipe)
-[![CI](https://github.com/lynstack/recipe/actions/workflows/ci-class-recipe.yml/badge.svg)](https://github.com/lynstack/recipe/actions/workflows/ci-class-recipe.yml)
+[![CI](https://github.com/lynstack/recipe/actions/workflows/ci.yml/badge.svg)](https://github.com/lynstack/recipe/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Fast, type-safe class name recipes for any CSS approach, with variants,

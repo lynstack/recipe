@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@lynstack/recipe)](https://www.npmjs.com/package/@lynstack/recipe)
 [![Bundle size](https://img.shields.io/bundlephobia/minzip/@lynstack/recipe)](https://bundlephobia.com/package/@lynstack/recipe)
-[![CI](https://github.com/lynstack/recipe/actions/workflows/ci-recipe.yml/badge.svg)](https://github.com/lynstack/recipe/actions/workflows/ci-recipe.yml)
+[![CI](https://github.com/lynstack/recipe/actions/workflows/ci.yml/badge.svg)](https://github.com/lynstack/recipe/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Fast, type-safe recipes for values of any type. Define a kind of recipe by

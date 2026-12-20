@@ -1,9 +1,13 @@
 name: CI
 
+# Every check of the repository. It runs whole on each change, since most
+# checks read more than one folder, and release.yml runs it before it
+# publishes.
 on:
   push:
     branches: [main, next]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -13,22 +17,195 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Check the repository
+  repository:
+    name: Scripts, API, and docs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+      - &setup
+        uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
         with:
           cache: true
           require-lockfile: true
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
-      - name: Build the packages that the docs import
-        run: pnpm --filter "docs^..." build
+      - run: pnpm build
       - name: Check the public API of the packages
         run: pnpm api
       - run: pnpm --filter docs check
+
+  package:
+    name: "@lynstack/${{ matrix.package }}"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [recipe, class-recipe, native-recipe]
+    env:
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - *checkout
+      - *setup
+      - name: Build the packages that it depends on
+        run: pnpm --filter "@lynstack/$PACKAGE^..." build
+      - name: Check the package and its consumers
+        run: pnpm --filter "@lynstack/$PACKAGE" --filter "./consumers/$PACKAGE/**" check
+
+  sources:
+    name: Sources on the oldest TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup
+      - name: Compile the sources, tests, and benchmarks of the packages
+        run: pnpm sources --typescript "$(jq -r .typescript compat/versions.json)"
+
+  # Packs the packages once for the jobs that use them as their users do,
+  # and reads the versions that those jobs run.
+  pack:
+    name: Pack the packages
+    runs-on: ubuntu-latest
+    outputs:
+      bun: ${{ steps.versions.outputs.bun }}
+      deno: ${{ steps.versions.outputs.deno }}
+      node: ${{ steps.versions.outputs.node }}
+      oldest-node: ${{ steps.versions.outputs.oldest-node }}
+      react-native: ${{ steps.versions.outputs.react-native }}
+      typescript: ${{ steps.versions.outputs.typescript }}
+    steps:
+      - *checkout
+      - *setup
+      - run: pnpm build
+      # pnpm pack turns workspace:^ dependencies into version ranges.
+      - run: pnpm --filter "./packages/*" pack --pack-destination "$RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages
+          if-no-files-found: error
+      - name: Read the oldest and the newest versions to check
+        id: versions
+        run: |
+          {
+            jq -r '
+              "bun=\([.bun, "latest"] | tojson)",
+              "deno=\([.deno, "latest"] | tojson)",
+              "node=\([.node] + .nodeRequire + ["lts/*"] | tojson)",
+              "oldest-node=\(.node)"
+            ' compat/versions.json
+            jq -r --slurpfile compat compat/versions.json \
+              '"typescript=\([$compat[0].typescript, .devDependencies.typescript] | tojson)"' \
+              package.json
+            jq -r --slurpfile app consumers/native-recipe/app/package.json \
+              '"react-native=\([(.peerDependencies["react-native"] | ltrimstr(">=")), $app[0].dependencies["react-native"]] | tojson)"' \
+              packages/native-recipe/package.json
+          } >> "$GITHUB_OUTPUT"
+
+  node:
+    name: Node.js ${{ matrix.node }}
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ fromJSON(needs.pack.outputs.node) }}
+    steps:
+      - *checkout
+      - &download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages
+      - &install
+        name: Install the packed packages
+        run: |
+          for tarball in "$RUNNER_TEMP"/packages/*.tgz; do
+            name="$(basename "$tarball" | sed -E 's/^lynstack-([a-z-]+)-[0-9].*$/\1/')"
+            mkdir -p "compat/node_modules/@lynstack/$name"
+            tar -xzf "$tarball" -C "compat/node_modules/@lynstack/$name" --strip-components=1
+          done
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Import the packages
+        working-directory: compat
+        run: node smoke.mjs
+      - name: Require the packages
+        if: matrix.node != needs.pack.outputs.oldest-node
+        working-directory: compat
+        run: node smoke.cjs
+
+  bun:
+    name: Bun ${{ matrix.bun }}
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bun: ${{ fromJSON(needs.pack.outputs.bun) }}
+    steps:
+      - *checkout
+      - *download
+      - *install
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ matrix.bun }}
+      - name: Import the packages
+        working-directory: compat
+        run: bun smoke.mjs
+      - name: Require the packages
+        working-directory: compat
+        run: bun smoke.cjs
+
+  deno:
+    name: Deno ${{ matrix.deno }}
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deno: ${{ fromJSON(needs.pack.outputs.deno) }}
+    steps:
+      - *checkout
+      - *download
+      - *install
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: ${{ matrix.deno }}
+      - name: Import the packages
+        working-directory: compat
+        run: deno run smoke.mjs
+
+  consumers:
+    name: Consumers on TypeScript ${{ matrix.typescript }}, React Native ${{ matrix.react-native }}
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        typescript: ${{ fromJSON(needs.pack.outputs.typescript) }}
+        react-native: ${{ fromJSON(needs.pack.outputs.react-native) }}
+    steps:
+      - *checkout
+      - *download
+      - uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+        with:
+          install: false
+      # Installs the packed packages in each app of consumers, outside the
+      # repository, as an app installs them from npm, compiles it, and,
+      # with the TypeScript and React Native of the repository, compares
+      # its declarations with those that api/consumers keeps.
+      - name: Compile the apps that install the packages
+        env:
+          TYPESCRIPT: ${{ matrix.typescript }}
+          REACT_NATIVE: ${{ matrix.react-native }}
+        run: >-
+          node scripts/consumers/main.ts
+          --packages "$RUNNER_TEMP/packages"
+          --typescript "$TYPESCRIPT"
+          --react-native "$REACT_NATIVE"

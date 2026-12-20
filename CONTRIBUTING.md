@@ -120,17 +120,17 @@ pnpm check
   TypeScript.
   To support an older or newer minimum, change `versions.json`; never
   write those versions by hand in the docs.
-- `.github/workflows` holds a CI workflow for each package, named after
-  it, `release.yml`, which publishes every package
-  ([Releasing](#releasing)), `ci.yml`, which checks what the packages share and the
-  docs, `compat.yml`, which runs `compat` on the oldest and the newest of
-  each runtime and TypeScript, `consumers.yml`, which runs
-  `pnpm consumers` with the oldest and the newest TypeScript, and with
-  the React Native that the apps of `@lynstack/native-recipe` list and
-  the oldest that its peer dependency allows, whenever the packages, the
-  consumers, or the declarations they keep change, and `docs.yml`, which builds
-  the docs and deploys them to GitHub Pages on every push to `main` that
-  changes them.
+- `.github/workflows` holds three workflows:
+  - `ci.yml` runs every check on each push to `main` and `next` and on
+    each pull request: the scripts, `api`, and the docs; each package with
+    its apps of `consumers`; the sources with the oldest TypeScript; and,
+    with the packages packed once, `compat` on the oldest and the newest
+    of each runtime, and `pnpm consumers` with the oldest and the newest
+    TypeScript and React Native.
+  - `release.yml` runs `ci.yml`, then publishes every package
+    ([Releasing](#releasing)).
+  - `docs.yml` builds the docs and deploys them to GitHub Pages on every
+    push to `main` that changes them.
 
 ## Commands
 
@@ -200,9 +200,8 @@ run the benchmarks with nothing else running.
   `--typescript <version>` or `--react-native <version>` to compile with
   those, and `--update` to write the declarations of the apps to `api`.
   Run it after a change to a public type, or to the dependencies between
-  the packages, and commit `api` with the change; `consumers.yml` runs
-  it on the oldest and newest TypeScript and React Native, and `release.yml`
-  runs it before publishing.
+  the packages, and commit `api` with the change; `ci.yml` runs
+  it on the oldest and newest TypeScript and React Native.
 - `pnpm sources --typescript <version>` builds the packages and compiles
   the sources of each, tests and benchmarks included, with that
   TypeScript, without the options of `tsconfig.base.json` that it does not
@@ -444,8 +443,9 @@ same commit: a Markdown file in `.changeset`, under any name, which
    update their `package-lock.json` with `npm install`.
 
 The tag runs `release.yml`, which refuses a stable version that `main`
-does not hold, and a prerelease that `next` does not hold, runs `pnpm check` and `pnpm consumers`, and packs the packages
-with `pnpm release:pack`, which fails when a package or its changelog is
+does not hold, and a prerelease that `next` does not hold, runs every
+check of `ci.yml`, and packs the packages with
+`pnpm release:pack`, which fails when a package or its changelog is
 not at the version of the tag. It then publishes them to npm, the engine
 first, and creates the GitHub release with the entries of the changelogs.
 Run a run that failed partway again from GitHub: it leaves out what is
