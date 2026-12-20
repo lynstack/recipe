@@ -79,7 +79,7 @@ interface RecipeKind<Value, Accumulator, Result, ValueName extends string = "val
 }
 type CreateKindRecipe<Value, Result, ValueName extends string = "value"> = <const Variants extends KindVariants<Value>, const DefaultedName extends keyof ComposedVariants<Composed, Variants> = never, const Composed extends readonly ComposableKindRecipe<Value>[] = readonly []>(config: KindRecipeConfig<Value, Variants, DefaultedName, Composed, ValueName>) => KindRecipe<KindSelection<ComposedVariants<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>>, Result, RecipeComposition<ComposedVariants<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>, Value, undefined>>;
 declare function createRecipeKind<Value, Accumulator, Result = Accumulator, const ValueName extends string = "value">(kind: RecipeKind<Value, Accumulator, Result, ValueName>): CreateKindRecipe<Value, Result, ValueName>;
-type NoUnknownSlots<Variants, Slot extends string, Inherited extends string = never, Value = unknown> = { readonly [Name in keyof Variants]: { readonly [Option in keyof Variants[Name]]: string extends keyof Variants[Name][Option] ? unknown : { readonly [Unknown in Exclude<Exclude<keyof Variants[Name][Option], Slot>, Inherited>]?: UnknownSlot<Unknown, Slot | Inherited>; } & SlotValues<Exclude<Slot | Inherited, keyof typeof Object.prototype>, Value>; }; };
+type NoUnknownSlots<Variants, Slot extends string, Inherited extends string = never> = { readonly [Name in keyof Variants]: { readonly [Option in keyof Variants[Name]]: string extends keyof Variants[Name][Option] ? unknown : { readonly [Unknown in Exclude<Exclude<keyof Variants[Name][Option], Slot>, Inherited>]?: UnknownSlot<Unknown, Slot | Inherited>; } & SlotValues<Exclude<Slot | Inherited, keyof typeof Object.prototype>, unknown>; }; };
 interface UnknownSlot<Name, Slot extends string> {
   readonly "~unknownSlot": Name;
   readonly "~slots": Slot;
@@ -91,7 +91,7 @@ interface KindSlotRecipeConfig<Slot extends string, Value, Variants extends Kind
   readonly composes?: Composed | undefined;
   readonly slots: readonly Slot[];
   readonly base?: SlotValues<NoInfer<Slot> | InheritedSlot<Composed>, Value> | undefined;
-  readonly variants: Variants & NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>, Value>;
+  readonly variants: Variants & NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>>;
   readonly compoundVariants?: readonly KindSlotCompoundVariant<NoInfer<ComposedVariants<Composed, Variants>>, NoInfer<Slot> | InheritedSlot<Composed>, Value, ValueName>[] | undefined;
   readonly defaultVariants?: WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName> | undefined;
   readonly cache?: boolean | undefined;

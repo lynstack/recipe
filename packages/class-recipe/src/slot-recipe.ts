@@ -81,7 +81,7 @@ interface SlotRecipeConfig<
    * The names `className` and `classNames` are reserved for overrides.
    */
   readonly variants: Variants &
-    NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>, string> & {
+    NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>> & {
       readonly className?: never;
       readonly classNames?: never;
     };

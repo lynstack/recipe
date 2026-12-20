@@ -79,7 +79,7 @@ interface KindSlotRecipeConfig<
     SlotValues<NoInfer<Slot> | InheritedSlot<Composed>, Value> | undefined;
   /** For each variant name, the values of each slot for each of its options. */
   readonly variants: Variants &
-    NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>, Value>;
+    NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>>;
   /**
    * Values added to some slots when several variants have particular
    * options at the same time, applied in order after the values of the

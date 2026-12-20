@@ -72,15 +72,16 @@ type SlotStyles<Slot extends string> = Readonly<
  * those of the slot recipes it composes, `Inherited`, so that they are
  * accepted even when the inherited slots are generic.
  *
- * It also lists every slot, so that an editor completes their names and
- * styles. It leaves out a slot named after a property that every object
- * has, such as `toString`: styles that do not give it would still have it,
- * with another type.
+ * It also lists every slot, with `Listed` as its style, so that an editor
+ * completes their names and styles. It leaves out a slot named after a
+ * property that every object has, such as `toString`: styles that do not
+ * give it would still have it, with another type.
  */
 type NoUnknownSlotStyles<
   Styles,
   Slot extends string,
   Inherited extends string = never,
+  Listed = NativeStyle,
 > = string extends keyof Styles
   ? unknown
   : {
@@ -92,9 +93,20 @@ type NoUnknownSlotStyles<
     } & {
       readonly [
         Name in Exclude<Slot | Inherited, keyof typeof Object.prototype>
-      ]?: NativeStyle | undefined;
+      ]?: Listed | undefined;
     };
 
+/**
+ * Every property of a React Native style, as one type. An editor that
+ * completes a config compares each style with the type of its slot, for
+ * every option, which takes several times as long with the union
+ * {@link NativeStyle}.
+ */
+type AnyStyle = {
+  readonly [Key in StyleKey]?: PropertyOfEach<NativeStyle, Key>;
+};
+
+/** Applies {@link NoUnknownSlotStyles} to each option of each variant. */
 type NoUnknownVariantStyles<
   Variants,
   Slot extends string,
@@ -108,7 +120,8 @@ type NoUnknownVariantStyles<
           readonly [Option in keyof Variants[Name]]: NoUnknownSlotStyles<
             Variants[Name][Option],
             Slot,
-            Inherited
+            Inherited,
+            AnyStyle
           >;
         };
       };

@@ -55,7 +55,7 @@ interface SlotRecipeConfig<Slot extends string, Variants extends SlotRecipeVaria
   readonly composes?: Composed | undefined;
   readonly slots: readonly Slot[];
   readonly base?: SlotClasses<NoInfer<Slot> | InheritedSlot<Composed>> | undefined;
-  readonly variants: Variants & NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>, string> & {
+  readonly variants: Variants & NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>> & {
     readonly className?: never;
     readonly classNames?: never;
   };

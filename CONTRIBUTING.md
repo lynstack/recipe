@@ -358,6 +358,13 @@ difference of a few percent is within the noise of one run; to compare
 two versions, run the benchmarks of each several times, alternating
 between them, and compare the medians.
 
+**Keep the editor fast.** `completions.bench.ts` of `@lynstack/recipe`
+and of `@lynstack/native-recipe` compare completing a value in a large
+slot recipe with completing it in a plain function that takes as many, and
+fail when a check on the config makes it many times as slow. A type that
+every option of a config goes through never repeats a union of values, such
+as React Native's styles. `sva` uses the engine's check, with strings.
+
 **Benchmark soundly.** Check that the code returns the expected values
 before timing it, rotate between several inputs in each iteration, and
 measure only the library's work.

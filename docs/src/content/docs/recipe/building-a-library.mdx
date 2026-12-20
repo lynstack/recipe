@@ -167,10 +167,10 @@ object for those slots, and the cached result when it names none.
 
 `KindSlotVariants<Style>` accepts a value for any slot name, so
 `SlotStyleVariantsConfig` intersects its variants with
-`NoUnknownSlots<Variants, NoInfer<Slot>, never, Style>`, as the engine's
+`NoUnknownSlots<Variants, NoInfer<Slot>>`, as the engine's
 own config does: a value for a slot that `slots` does not name is a type
 error, and an editor completes the slots of each option and their styles.
-The third parameter is the slots of the recipes it composes, here none.
+A third parameter takes the slots of the recipes it composes.
 
 ## Composing recipes
 

@@ -8,7 +8,10 @@ import type { SlotValues } from "./slot-recipe-config.js";
  * slot is a type error.
  *
  * It also lists every slot in each option, so that an editor completes
- * their names and values. It leaves out a slot named after a property that
+ * their names. It gives them no type: the constraint of the variants
+ * completes their values, and comparing each value of a large config with a
+ * union, such as that of React Native's styles, makes an editor several
+ * times as slow. It leaves out a slot named after a property that
  * every object has, such as `toString`: an option that does not give it
  * would still have it, with another type.
  *
@@ -18,7 +21,6 @@ import type { SlotValues } from "./slot-recipe-config.js";
  *   the inherited slots are generic.
  * @typeParam Inherited - The slots of the slot recipes that the config
  *   composes, an `InheritedSlot`. Defaults to none.
- * @typeParam Value - The value of a slot.
  *
  * @example
  * ```ts
@@ -32,7 +34,6 @@ type NoUnknownSlots<
   Variants,
   Slot extends string,
   Inherited extends string = never,
-  Value = unknown,
 > = {
   readonly [Name in keyof Variants]: {
     readonly [
@@ -48,7 +49,7 @@ type NoUnknownSlots<
           ]?: UnknownSlot<Unknown, Slot | Inherited>;
         } & SlotValues<
           Exclude<Slot | Inherited, keyof typeof Object.prototype>,
-          Value
+          unknown
         >;
   };
 };
