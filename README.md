@@ -122,10 +122,9 @@ commit.
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before contributing. It describes the layout of the repository, its rules (the public API is a
-contract, every change keeps the benchmarks passing, and the docs, READMEs,
-TSDoc, and skills agree), and how each package is released. Commits follow
-[Conventional Commits](https://www.conventionalcommits.org/).
+[CONTRIBUTING.md](CONTRIBUTING.md) describes the layout of the repository,
+its commands and conventions, and how each package is released. A coding
+agent starts from [AGENTS.md](AGENTS.md).
 
 ## License
 
