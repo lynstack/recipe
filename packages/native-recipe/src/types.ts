@@ -144,12 +144,12 @@ type NoUnknownCompoundStyles<
         ]?: UnknownSlot<Unknown, Slot | Inherited>;
       } & {
         readonly [Name in Slot | Inherited]?: NoUnknownProperties<
-          DeclaredStyle<Styles, Name>
+          StyleOfSlot<Styles, Name>
         >;
       };
 
 /** Every style that a slot recipe's config declares for `Slot`, as a union. */
-type DeclaredStyle<Styles, Slot> = Styles extends unknown
+type StyleOfSlot<Styles, Slot> = Styles extends unknown
   ? Slot extends keyof Styles
     ? Exclude<Styles[Slot], undefined>
     : never
@@ -186,13 +186,13 @@ type RecipeSlotStyles<
   readonly [Name in Slot]: {
     readonly [
       Key in KeyOfEach<
-        DeclaredStyle<
+        StyleOfSlot<
           DeclaredSlotStyles<Variants, Base, Compounds, Composed>,
           Name
         >
       >
     ]?: PropertyOfEach<
-      DeclaredStyle<
+      StyleOfSlot<
         DeclaredSlotStyles<Variants, Base, Compounds, Composed>,
         Name
       >,
@@ -256,7 +256,7 @@ export type {
 export type {
   ComposedStyle,
   CompoundStyles,
-  DeclaredStyle,
+  StyleOfSlot,
   KeyOfEach,
   NativeStyle,
   NoUnknownCompoundStyles,

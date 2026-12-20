@@ -16,11 +16,11 @@ interface LooseCompoundVariant<Value> {
 }
 
 /** The variant's index and the option indexes that a condition matches. */
-type CompoundCondition = readonly [number, readonly number[]];
+type IndexedCondition = readonly [number, readonly number[]];
 
 /** A compound variant prepared for matching. */
 interface Compound<Value> {
-  readonly conditions: readonly CompoundCondition[];
+  readonly conditions: readonly IndexedCondition[];
   readonly value: Value;
 }
 
@@ -186,7 +186,7 @@ function compileCondition(
   indexByOption: readonly ReadonlyMap<string, number>[],
   variant: number,
   value: unknown,
-): CompoundCondition {
+): IndexedCondition {
   const indexes = indexByOption[variant];
   return [
     variant,

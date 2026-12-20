@@ -12,13 +12,13 @@ type SlotStyles<Slot extends string> = Readonly<Partial<Record<Slot, NativeStyle
 type NoUnknownSlotStyles<Styles, Slot extends string, Inherited extends string = never, Listed = NativeStyle> = string extends keyof Styles ? unknown : { readonly [Name in keyof Styles]: Name extends Slot ? NoUnknownProperties<NonNullable<Styles[Name]>> : Name extends Inherited ? NoUnknownProperties<NonNullable<Styles[Name]>> : UnknownSlot<Name, Slot | Inherited>; } & { readonly [Name in Exclude<Slot | Inherited, keyof typeof Object.prototype>]?: Listed | undefined; };
 type AnyStyle = { readonly [Key in StyleKey]?: PropertyOfEach<NativeStyle, Key>; };
 type NoUnknownVariantStyles<Variants, Slot extends string, Inherited extends string = never> = string extends keyof Variants ? unknown : { readonly [Name in keyof Variants]: { readonly [Option in keyof Variants[Name]]: NoUnknownSlotStyles<Variants[Name][Option], Slot, Inherited, AnyStyle>; }; };
-type NoUnknownCompoundStyles<Styles, Slot extends string, Inherited extends string = never> = string extends KeyOfEach<Styles> ? SlotStyles<string> : { readonly [Unknown in Exclude<Exclude<KeyOfEach<Styles>, Slot>, Inherited>]?: UnknownSlot<Unknown, Slot | Inherited>; } & { readonly [Name in Slot | Inherited]?: NoUnknownProperties<DeclaredStyle$1<Styles, Name>>; };
-type DeclaredStyle$1<Styles, Slot> = Styles extends unknown ? Slot extends keyof Styles ? Exclude<Styles[Slot], undefined> : never : never;
+type NoUnknownCompoundStyles<Styles, Slot extends string, Inherited extends string = never> = string extends KeyOfEach<Styles> ? SlotStyles<string> : { readonly [Unknown in Exclude<Exclude<KeyOfEach<Styles>, Slot>, Inherited>]?: UnknownSlot<Unknown, Slot | Inherited>; } & { readonly [Name in Slot | Inherited]?: NoUnknownProperties<StyleOfSlot<Styles, Name>>; };
+type StyleOfSlot<Styles, Slot> = Styles extends unknown ? Slot extends keyof Styles ? Exclude<Styles[Slot], undefined> : never : never;
 type DeclaredSlotStyles<Variants, Base, Compounds, Composed> = Base | OptionValue<Variants> | CompoundStyles<Compounds> | ComposedStyle<Composed>;
 type CompoundStyles<Compounds> = Compounds extends readonly (infer Compound)[] ? Compound extends {
   readonly styles: infer Styles;
 } ? Styles : never : never;
-type RecipeSlotStyles<Slot extends string, Variants, Base, Compounds, Composed = readonly []> = { readonly [Name in Slot]: { readonly [Key in KeyOfEach<DeclaredStyle$1<DeclaredSlotStyles<Variants, Base, Compounds, Composed>, Name>>]?: PropertyOfEach<DeclaredStyle$1<DeclaredSlotStyles<Variants, Base, Compounds, Composed>, Name>, Key>; }; };
+type RecipeSlotStyles<Slot extends string, Variants, Base, Compounds, Composed = readonly []> = { readonly [Name in Slot]: { readonly [Key in KeyOfEach<StyleOfSlot<DeclaredSlotStyles<Variants, Base, Compounds, Composed>, Name>>]?: PropertyOfEach<StyleOfSlot<DeclaredSlotStyles<Variants, Base, Compounds, Composed>, Name>, Key>; }; };
 type ComposedStyle<Composed> = Composed extends readonly (infer Recipe)[] ? Recipe extends ((...args: never) => infer Style) ? Style : never : never;
 type VariantsOf<Recipe extends (...args: never) => unknown> = Recipe extends {
   readonly withTheme: (theme: never) => infer ThemeRecipe extends (props: never) => unknown;
