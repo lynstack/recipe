@@ -268,6 +268,7 @@ function behavesAsOneConfig<Styles>(
         const result = recipe(each);
         return [entriesIn(result), recipe(each) === result];
       });
+
     expect(callsOf(recipeOf(of, false))).toStrictEqual(
       callsOf(recipeOf(of, true)),
     );

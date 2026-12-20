@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { API } from "typescript/unstable/sync";
+import { API } from "typescript/sync";
+import { createFileSystemLayer } from "typescript/fs";
 
 const header = `import {
   createSlotStyleRecipe,
@@ -21,7 +22,7 @@ const folder = `${testPath.slice(0, testPath.lastIndexOf("/"))}/messages`;
  */
 function errorsIn(source: string): readonly string[] {
   const module = `${folder}/module.ts`;
-  const files = new Map([
+  const fileSystem = createFileSystemLayer([
     [
       `${folder}/tsconfig.json`,
       JSON.stringify({
@@ -32,22 +33,22 @@ function errorsIn(source: string): readonly string[] {
     ],
     [module, `${header}\n${source}\n`],
   ]);
-  const api = new API({
-    fs: {
-      readFile: (file: string): string | undefined => files.get(file),
-      fileExists: (file: string): true | undefined =>
-        files.has(file) ? true : undefined,
-      directoryExists: (directory: string): true | undefined =>
-        directory === folder ? true : undefined,
-    },
-  });
+  const api = new API();
   try {
-    const project = api
-      .updateSnapshot({ openFiles: [module] })
-      .getDefaultProjectForFile(module);
-    return (project?.program.getSemanticDiagnostics(module) ?? [])
-      .filter(({ code }) => code !== unusedDeclaration)
-      .map(({ text }) => text);
+    const { operation } = api.createSnapshot({
+      fileSystem,
+      openFiles: [module],
+    });
+    const [{ project }] = operation.openedFiles;
+    const messages: string[] = [];
+    for (const { code, text } of project.program.getSemanticDiagnostics(
+      module,
+    )) {
+      if (code !== unusedDeclaration) {
+        messages.push(text);
+      }
+    }
+    return messages;
   } finally {
     api.close();
   }

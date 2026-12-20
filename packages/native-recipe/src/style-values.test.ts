@@ -372,7 +372,9 @@ describe("the styles of a config declared before the call", () => {
     const recipe = createStyleRecipe(style);
 
     expect(recipe({ align: "center" })).toStrictEqual({ textAlign: "center" });
+
     expectTypeOf(recipe).toBeCallableWith({ align: "center" });
+
     // @ts-expect-error the variant declares no option "end"
     expect(recipe({ align: "end" })).toStrictEqual({});
   });

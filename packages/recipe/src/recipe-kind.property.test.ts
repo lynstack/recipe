@@ -113,6 +113,7 @@ function reducesAsDocumented(cache: boolean): (of: Config) => void {
   return (of) => {
     const recipe = recipeOf(of, cache);
     const selections = [...of.selections, ...of.selections];
+
     expect(selections.map((selection) => recipe(selection))).toStrictEqual(
       selections.map((selection) => expectedValues(of, selection)),
     );
@@ -130,6 +131,7 @@ function cachesAsDocumented(cache: boolean): (of: Config) => void {
     const isSame = of.selections.map((selection, index) =>
       Object.is(recipe(selection), results[index]),
     );
+
     expect(isSame).toStrictEqual(isCached);
     expect(results.every((result) => Object.isFrozen(result))).toBe(true);
   };

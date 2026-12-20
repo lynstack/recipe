@@ -171,6 +171,7 @@ describe(createSlotRecipeKind, () => {
 
   it("lists its variant names in variantKeys", () => {
     expect(button.variantKeys).toStrictEqual(["tone", "size", "loading"]);
+
     expectTypeOf(button.variantKeys).toEqualTypeOf<
       readonly ("tone" | "size" | "loading")[]
     >();
@@ -187,6 +188,7 @@ describe(createSlotRecipeKind, () => {
       size: "md",
       loading: "false",
     });
+
     expectTypeOf(button.variantOptions).toEqualTypeOf<{
       readonly tone: readonly ("primary" | "ghost")[];
       readonly size: readonly ("sm" | "md")[];
@@ -205,6 +207,7 @@ describe(createSlotRecipeKind, () => {
       icon: { width: 20 },
       label: { fontWeight: 600, color: "white" },
     });
+
     expectTypeOf(button).parameter(0).toEqualTypeOf<
       | {
           readonly tone?: "primary" | "ghost" | undefined;
@@ -234,6 +237,7 @@ describe(createSlotRecipeKind, () => {
       root: ["h-8", "px-2"],
       icon: ["shrink-0"],
     });
+
     expectTypeOf(recipe).returns.toEqualTypeOf<
       Readonly<Record<"root" | "icon", readonly string[]>>
     >();
@@ -269,6 +273,7 @@ describe(createSlotRecipeKind, () => {
     const recipe = listRecipe({ slots: ["root"], variants });
 
     expect(recipe({ size: "sm", other: 1 })).toStrictEqual({ root: ["h-8"] });
+
     expectTypeOf(recipe)
       .parameter(0)
       .toEqualTypeOf<Readonly<Record<string, unknown>> | undefined>();
@@ -353,6 +358,7 @@ describe("the type of a slot that a slot recipe does not declare", () => {
         };
       };
     }>();
+
     // @ts-expect-error lable is not a slot
     const recipe = listRecipe({ slots: ["root", "label"], variants });
 
@@ -392,6 +398,7 @@ describe("the slots a slot recipe's variants name", () => {
 
     expect(config.variants.size.sm.root).toStrictEqual({ padding: 4 });
     expect(unknownSlot.slots).toStrictEqual(["root"]);
+
     expectTypeOf<
       NoUnknownSlots<{ size: { sm: { title: Style } } }, "root">
     >().toEqualTypeOf<{
@@ -416,6 +423,7 @@ describe("a slot recipe whose slots are declared without as const", () => {
     expectTypeOf(result).toEqualTypeOf<
       Readonly<Record<string, readonly string[]>>
     >();
+
     expect(result).toStrictEqual({ root: ["p-2"], title: [] });
   });
 });
@@ -432,6 +440,7 @@ describe("the function that creates the slot recipes of a kind", () => {
     });
 
     expect(card()).toStrictEqual({ root: "card", title: "text-sm" });
+
     expectTypeOf(listRecipe).toEqualTypeOf<
       CreateKindSlotRecipe<string, readonly string[]>
     >();

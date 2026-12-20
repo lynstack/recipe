@@ -19,8 +19,8 @@ function buildThemedRecipe<Recipe extends LooseRecipe>(
   build: (theme: object) => Recipe,
 ): LooseThemedRecipe<Recipe> {
   const recipes = new WeakMap<object, Recipe>();
-  let lastTheme: object | undefined = undefined;
-  let lastRecipe: Recipe | undefined = undefined;
+  let lastTheme: object | undefined;
+  let lastRecipe: Recipe | undefined;
 
   function recipeFor(theme: object): Recipe {
     if (theme === lastTheme && lastRecipe !== undefined) {

@@ -111,7 +111,9 @@ async function compare(
         }),
     ),
   );
+
   expect(length).toBeGreaterThan(0);
+
   return result;
 }
 

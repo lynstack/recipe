@@ -96,14 +96,18 @@ function returnsTheStyleOfEachTheme(
       button(theme, selected),
       field.withTheme(theme)(selected),
     ] as const;
+
     expect(results).toStrictEqual([
       expectedButton(theme, selected),
       expectedField(theme, selected),
     ]);
+
     const key = JSON.stringify([index, selected]);
     const [firstButton, firstField] = firstResults.get(key) ?? results;
+
     expect(results[0]).toBe(firstButton);
     expect(results[1]).toBe(firstField);
+
     firstResults.set(key, results);
   }
 }

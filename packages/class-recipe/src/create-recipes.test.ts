@@ -225,6 +225,7 @@ describe("the types of configured recipes", () => {
       readonly size: "sm";
       readonly classNames?: SlotClasses<"root" | "title"> | undefined;
     }>();
+
     // @ts-expect-error: lg is not an option of size.
     expect(button({ size: "lg" })).toBe("px-4");
     expect(button({})).toBe("px-3");
@@ -255,6 +256,7 @@ describe("the types of configured recipes", () => {
       readonly size: "sm";
       readonly tone?: "danger" | undefined;
     }>();
+
     // @ts-expect-error: tone is a required variant.
     expect(configuredBadge({ size: "sm" })).toBe("rounded-full px-2");
     expect(configuredBadge({ size: "sm", tone: "danger" })).toBe(
@@ -274,6 +276,7 @@ describe("the types of configured recipes", () => {
     expectTypeOf<VariantsOf<typeof button>>().toEqualTypeOf<{
       readonly size: "sm";
     }>();
+
     expect(button({ size: "sm" })).toBe("px-2");
   });
 });

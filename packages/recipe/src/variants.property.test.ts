@@ -65,6 +65,7 @@ function expectedDefaults(of: Config): ByName<string> {
 
 function listsVariantsAsDocumented(of: Config): void {
   const recipe = listRecipe(of);
+
   expect(recipe.variantKeys).toStrictEqual(Object.keys(of.variants));
   expect(recipe.variantOptions).toStrictEqual(expectedOptions(of));
   expect(recipe.defaultVariants).toStrictEqual(expectedDefaults(of));

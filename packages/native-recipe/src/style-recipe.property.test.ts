@@ -205,6 +205,7 @@ function mergesAsStyleSheetFlatten(of: Model): void {
   const [slot = ""] = of.slots;
   const recipe = styleRecipeOf(of, slot);
   const results = of.selections.map((selection) => recipe(selection));
+
   expect(results).toStrictEqual(
     of.selections.map((selection) => expectedStyle(of, selection, slot)),
   );
@@ -228,6 +229,7 @@ function mergesTheStyleOfEachSlot(of: Model): void {
   );
   for (const selection of of.selections) {
     const result = recipe(selection);
+
     expect(recipe(selection)).toBe(result);
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.values(result).every((each) => Object.isFrozen(each))).toBe(

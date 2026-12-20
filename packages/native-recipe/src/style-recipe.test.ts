@@ -162,6 +162,7 @@ describe(createStyleRecipe, () => {
     const props = { disabled: true };
 
     expect(toggle(props)).toStrictEqual({ opacity: 0.5 });
+
     expectTypeOf(toggle).toBeCallableWith(props);
   });
 
@@ -189,6 +190,7 @@ describe(createStyleRecipe, () => {
     });
 
     expect(recipe()).toStrictEqual({ height: 32 });
+
     expectTypeOf(recipe)
       .parameter(0)
       .toEqualTypeOf<{ readonly size?: "sm" | "md" | undefined } | undefined>();
@@ -196,6 +198,7 @@ describe(createStyleRecipe, () => {
 
   it("lists the names of its variants", () => {
     expect(badge.variantKeys).toStrictEqual(["tone", "size"]);
+
     expectTypeOf(badge.variantKeys).toEqualTypeOf<
       readonly ("tone" | "size")[]
     >();
@@ -207,6 +210,7 @@ describe(createStyleRecipe, () => {
       size: ["md", "sm"],
     });
     expect(badge.defaultVariants).toStrictEqual({ size: "md" });
+
     expectTypeOf(badge.variantOptions).toEqualTypeOf<{
       readonly tone: readonly ("neutral" | "danger")[];
       readonly size: readonly ("md" | "sm")[];
@@ -222,6 +226,7 @@ describe(createStyleRecipe, () => {
       padding: 8,
       backgroundColor: "#f3f4f6",
     });
+
     expectTypeOf<VariantsOf<typeof badge>>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "md" | "sm" | undefined;

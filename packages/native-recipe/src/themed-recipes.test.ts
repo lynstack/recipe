@@ -137,6 +137,7 @@ describe(createThemedRecipes, () => {
       size: ["sm", "md"],
     });
     expect(recipe.defaultVariants).toStrictEqual({ size: "md" });
+
     expectTypeOf(recipe.defaultVariants).toEqualTypeOf<{
       readonly size: "sm" | "md";
     }>();
@@ -152,6 +153,7 @@ describe(createThemedRecipes, () => {
 
   it("infers the variants and the styles from the config", () => {
     expect(button(light, { tone: "primary" }).height).toBe(40);
+
     expectTypeOf<VariantsOf<typeof button>>().toEqualTypeOf<{
       readonly tone: "primary" | "surface";
       readonly size?: "sm" | "md" | undefined;
@@ -171,6 +173,7 @@ describe(createThemedRecipes, () => {
 
   it("infers the slots and their styles from the config", () => {
     expect(card(light).title.fontSize).toBe(16);
+
     expectTypeOf<VariantsOf<typeof card>>().toEqualTypeOf<{
       readonly raised?: boolean | "true" | "false" | undefined;
     }>();
@@ -223,8 +226,10 @@ describe(createThemedRecipes, () => {
     }));
     const token = createStyleRecipe((theme) => {
       expectTypeOf(theme).toEqualTypeOf<Theme>();
+
       // @ts-expect-error spacing is not a token of the theme
       expect(theme.spacing).toBeUndefined();
+
       return { variants: { size: { sm: { padding: theme.radius } } } };
     });
 

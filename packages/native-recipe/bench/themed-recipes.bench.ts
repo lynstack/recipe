@@ -152,11 +152,11 @@ const uncachedDark = uncachedFor(dark);
 const selectors: Readonly<
   Record<string, readonly [Selector, readonly Theme[]]>
 > = {
-  plain: [(_theme, selection) => plain(selection), [light, light]],
+  plain: [(_theme, selection): Style => plain(selection), [light, light]],
   "themed, one theme": [themed, [light, light]],
   "themed, two themes": [themed, [light, dark]],
   uncached: [
-    (theme, selection) =>
+    (theme, selection): Style =>
       theme === light ? uncachedLight(selection) : uncachedDark(selection),
     [light, dark],
   ],

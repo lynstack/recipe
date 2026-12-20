@@ -49,6 +49,7 @@ describe("the type of the recipe of a config", () => {
       styleRecipe(textConfig);
 
     expect(text({})).toStrictEqual({ color: "black", fontSize: 16 });
+
     expectTypeOf<KindRecipeOf<Style, Style, typeof textConfig>>().toEqualTypeOf(
       styleRecipe(textConfig),
     );
@@ -68,6 +69,7 @@ describe("the type of the recipe of a config", () => {
       color: "red",
       fontSize: 32,
     });
+
     expectTypeOf<
       KindRecipeOf<Style, Style, typeof headingConfig, readonly [typeof text]>
     >().toEqualTypeOf(styleRecipe({ ...headingConfig, composes: [text] }));
@@ -81,6 +83,7 @@ describe("the type of the recipe of a config", () => {
       root: { padding: 16, backgroundColor: "black" },
       title: {},
     });
+
     expectTypeOf<
       KindSlotRecipeOf<Style, Style, typeof cardConfig>
     >().toEqualTypeOf(slotStyleRecipe(cardConfig));
@@ -101,6 +104,7 @@ describe("the type of the recipe of a config", () => {
       title: {},
       footer: { gap: 8 },
     });
+
     expectTypeOf<
       KindSlotRecipeOf<
         Style,
@@ -120,6 +124,7 @@ describe("the type of the recipe of a config", () => {
       color: "red",
       fontSize: 32,
     });
+
     expectTypeOf<
       // @ts-expect-error: the recipes it composes are its last parameter.
       KindRecipeOf<Style, Style, typeof composingConfig>

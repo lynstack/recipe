@@ -88,6 +88,7 @@ describe("the types of the values of cx", () => {
       | null
       | undefined
     >();
+
     expect(cx(...values)).toBe("flex 1 grid hidden");
   });
 
@@ -106,9 +107,12 @@ describe("the types of the values of cx", () => {
     expectTypeOf<ClassDictionary>().toEqualTypeOf<
       Readonly<Record<string, unknown>>
     >();
+
     expect(cx(conditions)).toBe("opacity-50");
+
     // @ts-expect-error: a string is not a dictionary of classes.
     const notConditions: ClassDictionary = "opacity-50";
+
     expect(cx(notConditions)).toBe("opacity-50");
   });
 
@@ -116,9 +120,12 @@ describe("the types of the values of cx", () => {
     const list: ClassArray = ["flex", ["grid", { hidden: true }]] as const;
 
     expectTypeOf<ClassArray>().toEqualTypeOf<readonly ClassValue[]>();
+
     expect(cx(list)).toBe("flex grid hidden");
+
     // @ts-expect-error: a symbol is not a class value.
     const withSymbol: ClassArray = ["flex", Symbol("grid")];
+
     expect(cx(withSymbol)).toBe("flex");
   });
 
@@ -126,6 +133,7 @@ describe("the types of the values of cx", () => {
     expectTypeOf(classNamesOf).parameters.toEqualTypeOf<
       Parameters<typeof cx>
     >();
+
     expect(classNamesOf("flex", ["grid"], { hidden: true })).toBe(
       "flex grid hidden",
     );

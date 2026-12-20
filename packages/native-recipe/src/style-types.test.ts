@@ -25,6 +25,7 @@ describe("the styles of createStyleRecipe", () => {
       padding: 8,
       backgroundColor: "#f3f4f6",
     });
+
     expectTypeOf(badge).returns.toEqualTypeOf<{
       readonly borderRadius?: 6;
       readonly padding?: 4 | 8;
@@ -40,6 +41,7 @@ describe("the styles of createStyleRecipe", () => {
     });
 
     expect(recipe({ tone: "plain" })).toStrictEqual({});
+
     expectTypeOf(recipe).returns.toEqualTypeOf<{ readonly borderWidth?: 1 }>();
     expectTypeOf(recipe({ tone: "plain" })).toExtend<StyleProp<ViewStyle>>();
   });
@@ -58,6 +60,7 @@ describe("the styles of createStyleRecipe", () => {
       borderWidth: 1,
       opacity: 0.5,
     });
+
     expectTypeOf(recipe).returns.toEqualTypeOf<{
       readonly height?: 24;
       readonly borderWidth?: 1;
@@ -76,6 +79,7 @@ describe("the styles of createStyleRecipe", () => {
 
     expect(text({ size: "sm" })).toStrictEqual({ fontSize: 12 });
     expect(scroll()).toStrictEqual({ overflow: "scroll" });
+
     expectTypeOf(badge({ tone: "neutral" })).toExtend<StyleProp<ViewStyle>>();
     expectTypeOf(badge({ tone: "neutral" })).toExtend<StyleProp<TextStyle>>();
     expectTypeOf(badge({ tone: "neutral" })).toExtend<StyleProp<ImageStyle>>();

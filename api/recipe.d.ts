@@ -1,4 +1,3 @@
-//#region src/types.d.ts
 type Simplify<Type> = { [Key in keyof Type]: Type[Key]; };
 type OptionName<Options> = `${Extract<keyof Options, string | number>}`;
 type BooleanName = "true" | "false";
@@ -28,16 +27,12 @@ type KindRecipe<Selection, Result, Composition = unknown> = RecipeFunction<Selec
   readonly variantOptions: VariantOptions<Selection>;
   readonly defaultVariants: SelectionDefaults<Selection>;
 } & Composable<Composition>;
-//#endregion
-//#region src/unknown-slots.d.ts
 type NoUnknownSlots<Variants, Slot extends string> = NoUnknownComposedSlots<Variants, Slot, never>;
 interface UnknownSlot<Name, Slot extends string> {
   readonly "~unknownSlot": Name;
   readonly "~slots": Slot;
 }
 type NoUnknownComposedSlots<Variants, Slot extends string, InheritedSlot extends string> = { readonly [Name in keyof Variants]: { readonly [Option in keyof Variants[Name]]: string extends keyof Variants[Name][Option] ? unknown : { readonly [Unknown in Exclude<Exclude<keyof Variants[Name][Option], Slot>, InheritedSlot>]?: UnknownSlot<Unknown, Slot | InheritedSlot>; }; }; };
-//#endregion
-//#region src/slot-recipe-kind.d.ts
 type SlotValues<Slot extends string, Value> = { readonly [Name in Slot]?: Value | undefined; };
 type KindSlotVariants<Value> = KindVariants<SlotValues<string, Value>>;
 interface KindSlotCompoundVariant<Variants, Slot extends string, Value> {
@@ -55,16 +50,12 @@ interface KindSlotRecipeConfig<Slot extends string, Value, Variants extends Kind
 }
 type CreateKindSlotRecipe<Value, Result> = <const Slot extends string, const Variants extends KindSlotVariants<Value>, const DefaultedName extends keyof ComposedVariants<Composed, Variants> = never, const Composed extends readonly ComposableKindSlotRecipe<Value>[] = readonly []>(config: KindSlotRecipeConfig<Slot, Value, Variants, DefaultedName, Composed>) => KindRecipe<KindSelection<ComposedVariants<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>>, Readonly<Record<RecipeSlot<Slot, Composed>, Result>>, RecipeComposition<ComposedVariants<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>, Value, readonly RecipeSlot<Slot, Composed>[]>>;
 declare function createSlotRecipeKind<Value, Accumulator, Result = Accumulator>(kind: RecipeKind<Value, Accumulator, Result>): CreateKindSlotRecipe<Value, Result>;
-//#endregion
-//#region src/kind-selection.d.ts
 type AnySelection = Readonly<Record<string, unknown>>;
 type KindSelection<Variants, DefaultedName extends keyof Variants> = string extends keyof Variants ? AnySelection : VariantSelection<Variants, DefaultedName>;
 type KindCompoundCondition<Variants> = string extends keyof Variants ? AnySelection : CompoundCondition<Variants>;
 type KindDefaultVariants<Variants, DefaultedName extends keyof Variants> = string extends keyof Variants ? AnySelection : DefaultVariants<Variants, DefaultedName>;
 type WrittenKindDefaults<Variants, DefaultedName extends keyof Variants> = [DefaultedName] extends [never] ? { readonly [Name in keyof Variants]?: VariantOption<NoInfer<Variants>[Name]>; } : KindDefaultVariants<Variants, DefaultedName>;
 type SlotVariantsCheck<Variants, Slot extends string, InheritedSlot extends string, Value> = NoUnknownComposedSlots<Variants, Slot, InheritedSlot> & { readonly [Name in keyof Variants]: { readonly [Option in keyof Variants[Name]]: string extends keyof Variants[Name][Option] ? unknown : SlotValues<Exclude<Slot | InheritedSlot, keyof typeof Object.prototype>, Value>; }; };
-//#endregion
-//#region src/composition.d.ts
 interface RecipeComposition<Variants, DefaultedName, Value, Slots> {
   readonly variants: Variants;
   readonly defaultedName: DefaultedName;
@@ -92,11 +83,7 @@ type ComposableKindRecipe<Value> = Composable<RecipeComposition<object, Property
 type ComposableKindSlotRecipe<Value> = Composable<RecipeComposition<object, PropertyKey, Value, readonly string[]>>;
 type ComposedKindRecipe<Variants, DefaultedName extends keyof Variants, Value, Result, Slots> = KindRecipe<KindSelection<Variants, DefaultedName>, Result, RecipeComposition<Variants, DefaultedName, Value, Slots>>;
 type RecipeSlot<Slot extends string, Composed extends readonly ComposableKindSlotRecipe<unknown>[]> = Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number];
-//#endregion
-//#region src/variants.d.ts
 type LooseVariants<Value> = Readonly<Record<string, Readonly<Record<string, Value>>>>;
-//#endregion
-//#region src/recipe-kind.d.ts
 type KindVariants<Value> = LooseVariants<Value>;
 interface KindCompoundVariant<Variants, Value> {
   readonly variants: KindCompoundCondition<Variants>;
@@ -112,8 +99,6 @@ interface KindRecipeConfig<Value, Variants extends KindVariants<Value>, Defaulte
 }
 type CreateKindRecipe<Value, Result> = <const Variants extends KindVariants<Value>, const DefaultedName extends keyof ComposedVariants<Composed, Variants> = never, const Composed extends readonly ComposableKindRecipe<Value>[] = readonly []>(config: KindRecipeConfig<Value, Variants, DefaultedName, Composed>) => KindRecipe<KindSelection<ComposedVariants<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>>, Result, RecipeComposition<ComposedVariants<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>, Value, undefined>>;
 declare function createRecipeKind<Value, Accumulator, Result = Accumulator>(kind: RecipeKind<Value, Accumulator, Result>): CreateKindRecipe<Value, Result>;
-//#endregion
-//#region src/recipe-of.d.ts
 type DefaultedNameOf<Config, Composed extends readonly unknown[]> = Config extends {
   readonly defaultVariants: infer Defaults;
   readonly variants: infer Variants;
@@ -131,5 +116,4 @@ interface KindSlotRecipeConfigParts<Value> {
   readonly defaultVariants?: object | undefined;
 }
 type KindSlotRecipeOf<Value, Result, Config extends KindSlotRecipeConfigParts<Value>, Composed extends readonly ComposableKindSlotRecipe<Value>[] = readonly []> = ComposedKindRecipe<ComposedVariants<Composed, Config["variants"]>, DefaultedNameOf<Config, Composed> | InheritedDefaultedName<Composed, Config["variants"]>, Value, Readonly<Record<Config["slots"][number] | Exclude<Composed[number]["~composition"], undefined>["slots"][number], Result>>, readonly (Config["slots"][number] | Exclude<Composed[number]["~composition"], undefined>["slots"][number])[]>;
-//#endregion
 export { type Composable, type ComposableKindRecipe, type ComposableKindSlotRecipe, type ComposedDefaultedName, type ComposedSlot, type ComposedVariants, type CompoundCondition, type CreateKindRecipe, type CreateKindSlotRecipe, type DefaultVariants, type InheritedDefaultedName, type InheritedSlot, type KindCompoundVariant, type KindRecipe, type KindRecipeConfig, type KindRecipeOf, type KindSelection, type KindSlotCompoundVariant, type KindSlotRecipeConfig, type KindSlotRecipeOf, type KindSlotVariants, type KindVariants, type NoUnknownSlots, type RecipeComposition, type RecipeFunction, type RecipeKind, type SlotValues, type UnknownSlot, type VariantKey, type VariantOption, type VariantSelection, type VariantsOf, createRecipeKind, createSlotRecipeKind };

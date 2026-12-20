@@ -147,6 +147,7 @@ describe(createSlotStyleRecipe, () => {
     const props = { disabled: true };
 
     expect(toggle(props)).toStrictEqual({ root: { opacity: 0.5 } });
+
     expectTypeOf(toggle).toBeCallableWith(props);
   });
 
@@ -160,6 +161,7 @@ describe(createSlotStyleRecipe, () => {
 
   it("lists the names of its variants", () => {
     expect(button.variantKeys).toStrictEqual(["tone", "size"]);
+
     expectTypeOf(button.variantKeys).toEqualTypeOf<
       readonly ("tone" | "size")[]
     >();
@@ -174,6 +176,7 @@ describe(createSlotStyleRecipe, () => {
       tone: "primary",
       size: "md",
     });
+
     expectTypeOf(button.variantOptions).toEqualTypeOf<{
       readonly tone: readonly ("primary" | "ghost")[];
       readonly size: readonly ("sm" | "md")[];
@@ -185,6 +188,7 @@ describe(createSlotStyleRecipe, () => {
       root: { borderRadius: 8, height: 40 },
       label: { fontWeight: "600", color: "#2563eb" },
     });
+
     expectTypeOf<VariantsOf<typeof button>>().toEqualTypeOf<{
       readonly tone?: "primary" | "ghost" | undefined;
       readonly size?: "sm" | "md" | undefined;
@@ -205,6 +209,7 @@ describe(createSlotStyleRecipe, () => {
       root: { flex: 1, height: 32, opacity: 0.5 },
       icon: {},
     });
+
     expectTypeOf(button).returns.toEqualTypeOf<{
       readonly root: {
         readonly borderRadius?: 8;
@@ -230,6 +235,7 @@ describe(createSlotStyleRecipe, () => {
       root: { borderRadius: 8, backgroundColor: "#2563eb", height: 32 },
       label: { fontWeight: "600", color: "#ffffff", fontSize: 14 },
     });
+
     expectTypeOf(button().root).toExtend<StyleProp<ViewStyle>>();
     expectTypeOf(button().label).toExtend<StyleProp<TextStyle>>();
     expectTypeOf(button().label).not.toExtend<StyleProp<ViewStyle>>();

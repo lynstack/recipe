@@ -47,6 +47,7 @@ const select = slotListRecipe({
 describe("a slot recipe that composes slot recipes", () => {
   it("has the slots of every slot recipe, in order", () => {
     expect(Object.keys(select())).toStrictEqual(["root", "label", "trigger"]);
+
     expectTypeOf(select).returns.toEqualTypeOf<
       Readonly<Record<"root" | "label" | "trigger", readonly string[]>>
     >();
@@ -71,6 +72,7 @@ describe("a slot recipe that composes slot recipes", () => {
       size: ["sm", "md", "lg"],
       invalid: ["false", "true"],
     });
+
     expectTypeOf<VariantsOf<typeof select>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | "lg" | undefined;
       readonly invalid?: boolean | "true" | "false" | undefined;
@@ -118,6 +120,7 @@ describe("a slot recipe that composes slot recipes", () => {
       label: ["field-label"],
       footer: ["footer", "footer-dense"],
     });
+
     expectTypeOf<VariantsOf<typeof footed>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | undefined;
       readonly invalid?: boolean | "true" | "false" | undefined;

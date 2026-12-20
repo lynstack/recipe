@@ -94,7 +94,7 @@ function buildSlotRecipe(
   const slots: Slots = {
     addClasses: concatenates
       ? appendClasses
-      : (className, classes) => joinClasses([className, classes]),
+      : (className, classes): string => joinClasses([className, classes]),
     // The result of a slot recipe that composes others lists their slots.
     names:
       composes.length === 0 ? [...config.slots] : Object.keys(classNamesOf()),
@@ -221,7 +221,7 @@ function withOverrides(
   classNames: LooseSlotClassNames,
   overrides: LooseSlotClasses,
 ): LooseSlotClassNames {
-  let result: Record<string, string> | undefined = undefined;
+  let result: Record<string, string> | undefined;
   for (const slot of slots.names) {
     const classes = classOfSlot(overrides, slot);
     if (classes !== "") {

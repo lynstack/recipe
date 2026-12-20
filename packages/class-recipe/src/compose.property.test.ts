@@ -257,6 +257,7 @@ function behavesAsOneConfig<Classes>(
         const result = recipe(each);
         return [result, recipe(each) === result];
       });
+
     expect(callsOf(composedOf(of))).toStrictEqual(callsOf(flatOf(of)));
   };
 }

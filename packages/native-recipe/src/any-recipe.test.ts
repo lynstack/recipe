@@ -61,6 +61,7 @@ describe("a slot recipe whose slots are declared without as const", () => {
     const styles = wide({ size: "sm" });
 
     expectTypeOf(slots).toEqualTypeOf<string[]>();
+
     expect(styles).toStrictEqual({ root: { padding: 8 }, title: {} });
   });
 });

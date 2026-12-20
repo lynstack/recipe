@@ -72,6 +72,8 @@
     "import/no-named-export": "off",
     // unicorn/no-null: TypeScript models absent values as undefined.
     "eslint/no-undefined": "off",
+    // unicorn/no-useless-undefined: an absent value is left out.
+    "eslint/init-declarations": "off",
     // unicorn/prefer-ternary: a conditional value stays an expression.
     "eslint/no-ternary": "off",
     // vitest/prefer-importing-vitest-globals: tests import what they use.

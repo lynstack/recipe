@@ -194,7 +194,7 @@ async function compare(
   expected: unknown,
 ): ReturnType<TestContext["bench"]["compare"]> {
   const { bench } = context;
-  let last: unknown = undefined;
+  let last: unknown;
   const result = await bench.compare(
     ...Object.entries(compared).map(
       ([name, recipe]: readonly [string, Recipe]) =>
@@ -205,7 +205,9 @@ async function compare(
         }),
     ),
   );
+
   expect(last).toStrictEqual(expected);
+
   return result;
 }
 

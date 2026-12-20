@@ -117,6 +117,7 @@ function defineSlotStyles<
 describe("the selection of a recipe", () => {
   it("is the selection of its variants when their names are known", () => {
     expect(box({ size: "md" })).toStrictEqual({ padding: 8 });
+
     expectTypeOf<
       KindSelection<{ size: { sm: Style }; muted: { true: Style } }, never>
     >().toEqualTypeOf<
@@ -133,6 +134,7 @@ describe("the selection of a recipe", () => {
     });
 
     expect(loose({ size: "sm" })).toStrictEqual({ padding: 4 });
+
     expectTypeOf<
       KindSelection<Readonly<Record<string, Record<string, Style>>>, never>
     >().toEqualTypeOf<Readonly<Record<string, unknown>>>();
@@ -149,6 +151,7 @@ describe("a function generic over a config", () => {
     });
 
     expect(badge({})).toStrictEqual({ color: "gray" });
+
     expectTypeOf<VariantsOf<typeof badge>>().toEqualTypeOf<{
       readonly tone?: "neutral" | "danger" | undefined;
     }>();
@@ -164,6 +167,7 @@ describe("a function generic over a config", () => {
       label: {},
       input: { borderColor: "red" },
     });
+
     expectTypeOf<VariantsOf<typeof field>>().toEqualTypeOf<{
       readonly invalid?: boolean | "true" | "false" | undefined;
     }>();

@@ -22,6 +22,7 @@ describe("a config declared before the call", () => {
       borderWidth: 1,
       opacity: 0.5,
     });
+
     expectTypeOf(recipe).returns.toEqualTypeOf<{
       readonly height?: 24;
       readonly borderWidth?: 1;
@@ -44,6 +45,7 @@ describe("a config declared before the call", () => {
       root: { height: 32, opacity: 0.5 },
       icon: { width: 16 },
     });
+
     expectTypeOf(recipe).returns.toEqualTypeOf<{
       readonly root: { readonly height?: 32; readonly opacity?: 0.5 };
       readonly icon: { readonly width?: 16 };
@@ -69,11 +71,13 @@ describe("a compound variant declared before its config", () => {
       borderWidth: 2,
       height: 32,
     });
+
     const unknownOption: StyleCompoundVariant<typeof variants> = {
       style: {},
       // @ts-expect-error: lg is not an option of size.
       variants: { size: "lg" },
     };
+
     expect(unknownOption.variants).toStrictEqual({ size: "lg" });
   });
 
@@ -97,6 +101,7 @@ describe("a compound variant declared before its config", () => {
       label: { color: "#ffffff" },
       root: { borderWidth: 1 },
     });
+
     const unknownSlot: SlotStyleCompoundVariant<
       { readonly tone: typeof variants.tone },
       SlotStyles<"root">
@@ -105,6 +110,7 @@ describe("a compound variant declared before its config", () => {
       styles: { label: { color: "#ffffff" } },
       variants: { tone: "danger" },
     };
+
     expect(unknownSlot.styles).toStrictEqual({ label: { color: "#ffffff" } });
   });
 });

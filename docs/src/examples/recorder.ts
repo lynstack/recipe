@@ -81,7 +81,7 @@ function originsOf(entries: readonly (readonly [Style, string])[]): Origins {
     return origin;
   };
   return {
-    combine: (combined, first, second) => {
+    combine: (combined, first, second): string => {
       const origin = `${of(first)} + ${of(second)}`;
       origins.set(combined, origin);
       return origin;
@@ -100,7 +100,7 @@ function recorderOf(origins: Origins): Recorder {
   const previous = new WeakMap<object, Style>();
   return {
     combinations,
-    combine: (first, second) => {
+    combine: (first, second): Style => {
       const value = { ...first, ...second };
       combinations.push({
         origin: origins.combine(value, first, second),
@@ -108,7 +108,7 @@ function recorderOf(origins: Origins): Recorder {
       });
       return value;
     },
-    record: (operation, value, accumulator) => {
+    record: (operation, value, accumulator): void => {
       const snapshot = { ...accumulator };
       steps.push({
         accumulator: snapshot,

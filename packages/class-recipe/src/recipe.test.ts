@@ -51,6 +51,7 @@ describe(createRecipe, () => {
     });
 
     expect(recipe()).toBe("p-2");
+
     expectTypeOf(recipe).parameter(0).toEqualTypeOf<
       | {
           readonly size?: "md" | "sm" | undefined;
@@ -89,6 +90,7 @@ describe(createRecipe, () => {
     expect(badge.variantKeys).toStrictEqual(["tone", "size"]);
     expect(recipe.variantKeys).toStrictEqual(["2"]);
     expect(Object.isFrozen(badge.variantKeys)).toBe(true);
+
     expectTypeOf(badge.variantKeys).toEqualTypeOf<
       readonly ("tone" | "size")[]
     >();
@@ -99,6 +101,7 @@ describe(createRecipe, () => {
     const recipe = createRecipe({ base: "p-2", variants: {} });
 
     expect(recipe.variantKeys).toStrictEqual([]);
+
     expectTypeOf(recipe.variantKeys).toEqualTypeOf<readonly never[]>();
   });
 
@@ -130,6 +133,7 @@ describe(createRecipe, () => {
     const props = { tone: "danger", size: "sm" };
 
     expectTypeOf(props).toEqualTypeOf<{ tone: string; size: string }>();
+
     // @ts-expect-error tone is a string, which may name no option
     expect(badge(props)).toBe("rounded-md bg-danger text-on-danger p-2");
   });
@@ -145,6 +149,7 @@ describe(createRecipe, () => {
     const props = { pressed: true };
 
     expectTypeOf(props).toEqualTypeOf<{ pressed: boolean }>();
+
     expect(toggle(props)).toBe("ring");
   });
 
@@ -218,6 +223,7 @@ describe("the variants of a recipe", () => {
 
     expect(recipe({ tone: "danger", size: "sm" })).toBe("bg-danger p-2 ring");
     expect(recipe({ tone: "neutral", size: "sm" })).toBe("bg-surface p-2");
+
     const wrong: readonly CompoundVariant<typeof variants>[] = [
       // @ts-expect-error "warning" is not a tone option
       { variants: { tone: "warning" }, className: "ring" },
@@ -314,6 +320,7 @@ describe("the variants of a recipe", () => {
         }
       | undefined
     >();
+
     expect(recipe()).toBe("cursor-pointer");
     expect(recipe({ loading: "false" })).toBe("cursor-pointer");
     expect(recipe({ disabled: true, loading: true })).toBe(
@@ -348,6 +355,7 @@ describe("the variants of a recipe", () => {
       readonly level: "1" | "2" | 1 | 2;
       readonly className?: string | undefined;
     }>();
+
     expect(recipe({ level: "2" })).toBe("text-2xl");
     expect(recipe({ level: 1 })).toBe("text-3xl");
   });
@@ -387,6 +395,7 @@ describe("the variants of a recipe", () => {
     });
     expect(Object.isFrozen(button.variantOptions)).toBe(true);
     expect(Object.isFrozen(button.defaultVariants)).toBe(true);
+
     expectTypeOf(button.variantOptions).toEqualTypeOf<{
       readonly tone: readonly ("neutral" | "danger")[];
       readonly size: readonly ("sm" | "md")[];
@@ -413,6 +422,7 @@ describe(cva, () => {
     expectTypeOf<VariantsOf<typeof pill>>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
     }>();
+
     expect(pill({ tone: "danger" })).toBe(
       "rounded-full px-2 text-xs bg-red-100",
     );

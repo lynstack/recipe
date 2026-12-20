@@ -50,6 +50,7 @@ describe("the type of the recipe of a config", () => {
       opacity: 1,
       borderWidth: 1,
     });
+
     expectTypeOf<StyleRecipeOf<typeof boxConfig>>().toEqualTypeOf(
       createStyleRecipe(boxConfig),
     );
@@ -66,6 +67,7 @@ describe("the type of the recipe of a config", () => {
       opacity: 0.8,
       elevation: 2,
     });
+
     expectTypeOf<
       StyleRecipeOf<typeof cardConfig, readonly [typeof box]>
     >().toEqualTypeOf(createStyleRecipe({ ...cardConfig, composes: [box] }));
@@ -79,6 +81,7 @@ describe("the type of the recipe of a config", () => {
       root: { gap: 4, padding: 2 },
       label: { fontSize: 12 },
     });
+
     expectTypeOf<SlotStyleRecipeOf<typeof fieldConfig>>().toEqualTypeOf(
       createSlotStyleRecipe(fieldConfig),
     );
@@ -97,6 +100,7 @@ describe("the type of the recipe of a config", () => {
       label: {},
       icon: { width: 12 },
     });
+
     expectTypeOf<
       SlotStyleRecipeOf<typeof searchConfig, readonly [typeof field]>
     >().toEqualTypeOf(
@@ -114,6 +118,7 @@ describe("the type of the recipe of a config", () => {
       padding: 8,
       opacity: 1,
     });
+
     // @ts-expect-error: the recipes it composes are its last parameter.
     expectTypeOf<StyleRecipeOf<typeof composingConfig>>().toBeFunction();
   });
@@ -166,6 +171,7 @@ describe("the type of the themed recipe of a config", () => {
       borderRadius: 8,
       opacity: 0.6,
     });
+
     expectTypeOf<ThemedStyleRecipeOf<typeof chipConfig>>().toEqualTypeOf(
       themed.createStyleRecipe(chipConfig),
     );
@@ -187,6 +193,7 @@ describe("the type of the themed recipe of a config", () => {
       opacity: 1,
       padding: 4,
     });
+
     expectTypeOf<
       ThemedStyleRecipeOf<typeof badgeConfig, readonly [typeof chip]>
     >().toEqualTypeOf(
@@ -205,6 +212,7 @@ describe("the type of the themed recipe of a config", () => {
       root: { gap: 4 },
       label: { fontSize: 12 },
     });
+
     expectTypeOf<ThemedSlotStyleRecipeOf<typeof tagConfig>>().toEqualTypeOf(
       themed.createSlotStyleRecipe(tagConfig),
     );
@@ -255,6 +263,7 @@ describe("the type of the themed recipe of a config", () => {
       label: { fontSize: 12 },
       icon: { width: 4 },
     });
+
     expectTypeOf<
       ThemedSlotStyleRecipeOf<typeof pillConfig, readonly [typeof tag]>
     >().toEqualTypeOf(

@@ -23,15 +23,15 @@ function recordingKind(): {
     calls,
     kind: {
       cache: false,
-      combine: (first, second) => {
+      combine: (first, second): Classes => {
         calls.push(["combine", first, second]);
         return [...first, ...second];
       },
-      initial: (base) => {
+      initial: (base): Classes => {
         calls.push(["initial", base ?? []]);
         return [...(base ?? [])];
       },
-      reduce: (classes, value) => {
+      reduce: (classes, value): Classes => {
         calls.push(["reduce", value]);
         return [...classes, ...value];
       },
@@ -137,6 +137,7 @@ describe("a recipe whose kind combines values", () => {
     });
 
     expectTypeOf(button({ size: "sm" })).toEqualTypeOf<Classes>();
+
     expect(button({ size: "sm" })).toStrictEqual(["control-sm", "button-sm"]);
 
     // @ts-expect-error: the kind's values are lists of classes.

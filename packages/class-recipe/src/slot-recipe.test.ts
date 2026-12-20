@@ -142,6 +142,7 @@ describe(createSlotRecipe, () => {
       root: "bg-danger",
       icon: "size-4 text-danger",
     });
+
     const wrong: readonly SlotCompoundVariant<
       "root" | "icon",
       typeof variants
@@ -174,6 +175,7 @@ describe(createSlotRecipe, () => {
   it("lists the names of its variants", () => {
     expect(card.variantKeys).toStrictEqual(["tone", "size"]);
     expect(Object.isFrozen(card.variantKeys)).toBe(true);
+
     expectTypeOf(card.variantKeys).toEqualTypeOf<
       readonly ("tone" | "size")[]
     >();
@@ -215,6 +217,7 @@ describe(createSlotRecipe, () => {
     const props = { tone: "danger", size: "sm" };
 
     expectTypeOf(props).toEqualTypeOf<{ tone: string; size: string }>();
+
     // @ts-expect-error tone is a string, which may name no option
     expect(card(props)).toStrictEqual({
       root: "rounded-md bg-danger p-2",
@@ -239,6 +242,7 @@ describe(createSlotRecipe, () => {
     const props = { pressed: true };
 
     expectTypeOf(props).toEqualTypeOf<{ pressed: boolean }>();
+
     expect(toggle(props)).toStrictEqual({ root: "ring" });
   });
 
@@ -256,6 +260,7 @@ describe(createSlotRecipe, () => {
     });
 
     expect(recipe({ size: "md" })).toStrictEqual({ root: "p-4" });
+
     const overridden = recipe({
       size: "md",
       // @ts-expect-error "title" is not a slot
@@ -395,6 +400,7 @@ describe("the classNames of a slot recipe", () => {
     const classNames = withClassNames(field, { label: "font-bold" });
 
     expectTypeOf(classNames).toEqualTypeOf<SlotClassNames<"input" | "label">>();
+
     expect(classNames).toStrictEqual({
       input: "border",
       label: "text-sm font-bold",
@@ -421,6 +427,7 @@ describe("the classNames of a slot recipe", () => {
     >().toEqualTypeOf<
       SlotClasses<"badge" | "hint" | "icon" | "label" | "root">
     >();
+
     expect(
       level4({ classNames: { hint: "italic", root: "w-full" } }),
     ).toStrictEqual({
@@ -454,6 +461,7 @@ describe("a slot recipe whose slots are declared without as const", () => {
       readonly classNames?: SlotClasses<string> | undefined;
     }>();
     expectTypeOf(classNames["titel"]).toEqualTypeOf<string | undefined>();
+
     expect(classNames).toStrictEqual({ root: "p-2", title: "" });
   });
 });
@@ -468,6 +476,7 @@ describe("a slot recipe with variant names not known at compile time", () => {
     expect(
       recipe({ size: "sm", classNames: { title: "font-bold" } }),
     ).toStrictEqual({ root: "p-2", title: "font-bold" });
+
     expectTypeOf<VariantsOf<typeof recipe>>().toEqualTypeOf<
       Readonly<Record<string, string | undefined>>
     >();
@@ -510,6 +519,7 @@ describe("the options and defaults of a slot recipe's variants", () => {
       tone: ["neutral"],
     });
     expect(recipe.defaultVariants).toStrictEqual({ size: "2" });
+
     expectTypeOf(recipe.variantOptions).toEqualTypeOf<{
       readonly size: readonly ("1" | "2")[];
       readonly tone: readonly "neutral"[];
@@ -527,6 +537,7 @@ describe("the options and defaults of a slot recipe's variants", () => {
 
     expect(recipe.variantOptions).toStrictEqual({ size: ["sm"] });
     expect(recipe.defaultVariants).toStrictEqual({});
+
     expectTypeOf(recipe.variantOptions).toEqualTypeOf<
       Readonly<Record<string, readonly string[]>>
     >();
@@ -556,6 +567,7 @@ describe(sva, () => {
     expectTypeOf(field({ invalid: true })).toEqualTypeOf<
       Readonly<Record<"label" | "input", string>>
     >();
+
     expect(field({ invalid: true })).toStrictEqual({
       label: "text-sm text-red-700",
       input: "rounded-md border border-red-600",

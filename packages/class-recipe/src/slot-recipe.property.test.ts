@@ -211,6 +211,7 @@ function returnsWhatEachSlotReturns(
     );
     for (const call of [...of.calls, ...of.calls]) {
       const result = recipe({ ...call.props, classNames: call.classNames });
+
       expect(Object.isFrozen(result)).toBe(true);
       expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
       expect(Object.entries(result)).toStrictEqual(

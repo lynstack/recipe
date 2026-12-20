@@ -25,6 +25,7 @@ describe("the themeToken of createThemedRecipes", () => {
   it("has the type of the theme and reads the theme being built", () => {
     expectTypeOf(themeToken).toEqualTypeOf<Theme>();
     expectTypeOf(button).parameter(0).toEqualTypeOf<Theme>();
+
     expect(button(light)).toStrictEqual({
       backgroundColor: "#2563eb",
       gap: 8,

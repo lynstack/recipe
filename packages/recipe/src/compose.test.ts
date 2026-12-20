@@ -98,6 +98,7 @@ describe("a recipe that composes recipes", () => {
       disabled: "false",
       tone: "neutral",
     });
+
     expectTypeOf<VariantsOf<typeof button>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | "lg" | undefined;
       readonly disabled?: boolean | "true" | "false" | undefined;
@@ -252,6 +253,7 @@ describe("a recipe that composes recipes", () => {
       "control-md",
       "tone-danger",
     ]);
+
     expectTypeOf<VariantsOf<typeof toned>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | undefined;
       readonly disabled?: boolean | "true" | "false" | undefined;

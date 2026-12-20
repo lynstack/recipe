@@ -184,7 +184,7 @@ function defineExample<
     controls,
     kind,
     name,
-    valuesOf: (call) => {
+    valuesOf: (call): readonly SlotValue[] => {
       if (!isCallOf(call, options, overrides[kind])) {
         throw new RangeError(
           `${name} declares no such options: ${JSON.stringify(call)}`,

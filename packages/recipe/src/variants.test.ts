@@ -49,6 +49,7 @@ describe("variants", () => {
         }
       | undefined
     >();
+
     expect(recipe()).toStrictEqual(["b"]);
     expect(recipe({ loading: "false" })).toStrictEqual(["b"]);
     expect(recipe({ disabled: true, loading: true })).toStrictEqual(["a", "c"]);
@@ -75,6 +76,7 @@ describe("variants", () => {
     expectTypeOf(recipe).parameter(0).toEqualTypeOf<{
       readonly level: "1" | "2" | 1 | 2;
     }>();
+
     expect(recipe({ level: "2" })).toStrictEqual(["b"]);
     expect(recipe({ level: 1 })).toStrictEqual(["a"]);
   });
@@ -169,6 +171,7 @@ describe("the options and defaults of a recipe's variants", () => {
     });
     expect(Object.isFrozen(text.variantOptions)).toBe(true);
     expect(Object.isFrozen(text.variantOptions.size)).toBe(true);
+
     expectTypeOf(text.variantOptions).toEqualTypeOf<{
       readonly size: readonly ("sm" | "lg")[];
       readonly tone: readonly ("neutral" | "danger")[];
@@ -191,10 +194,12 @@ describe("the options and defaults of a recipe's variants", () => {
   it("lists the option each variant uses by default in defaultVariants", () => {
     expect(text.defaultVariants).toStrictEqual({ size: "sm", muted: "false" });
     expect(Object.isFrozen(text.defaultVariants)).toBe(true);
+
     expectTypeOf(text.defaultVariants).toEqualTypeOf<{
       readonly size: "sm" | "lg";
       readonly muted: "true" | "false";
     }>();
+
     expect(text({ tone: "neutral", ...text.defaultVariants })).toStrictEqual(
       text({ tone: "neutral" }),
     );
@@ -207,6 +212,7 @@ describe("the options and defaults of a recipe's variants", () => {
     });
 
     expect(recipe.defaultVariants).toStrictEqual({ level: "2", open: "true" });
+
     expectTypeOf(recipe.defaultVariants).toEqualTypeOf<{
       readonly level: "1" | "2";
       readonly open: "true" | "false";
@@ -227,6 +233,7 @@ describe("the options and defaults of a recipe's variants", () => {
 
     expect(recipe.variantOptions).toStrictEqual({ size: ["sm"] });
     expect(recipe.defaultVariants).toStrictEqual({ size: "sm" });
+
     expectTypeOf(recipe.variantOptions).toEqualTypeOf<
       Readonly<Record<string, readonly string[]>>
     >();

@@ -55,6 +55,7 @@ describe("the props of a recipe", () => {
     expect(buttonClassName({ tone: "danger", className: "w-full" })).toBe(
       "rounded bg-red-600 h-10 w-full",
     );
+
     expectTypeOf<PropsOf<typeof button>>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "sm" | "md" | undefined;
@@ -73,6 +74,7 @@ describe("the props of a recipe", () => {
     expect(
       cardClassNames({ size: "sm", classNames: { title: "text-sm" } }),
     ).toStrictEqual({ root: "p-4 p-2", title: "font-medium text-sm" });
+
     expectTypeOf<PropsOf<typeof card>>().toEqualTypeOf<{
       readonly size: "sm" | "md";
       readonly classNames?: SlotClasses<"root" | "title"> | undefined;
@@ -109,6 +111,7 @@ describe("a function generic over a config", () => {
     });
 
     expect(badge({})).toBe("bg-gray-100");
+
     expectTypeOf<PropsOf<typeof badge>>().toEqualTypeOf<{
       readonly tone?: "neutral" | "danger" | undefined;
       readonly className?: string | undefined;
@@ -125,6 +128,7 @@ describe("a function generic over a config", () => {
       label: "",
       input: "border-red-600",
     });
+
     expectTypeOf<PropsOf<typeof field>>().toEqualTypeOf<{
       readonly invalid?: boolean | "true" | "false" | undefined;
       readonly classNames?: SlotClasses<"label" | "input"> | undefined;
@@ -168,6 +172,7 @@ describe("a function generic over a config that composes recipes", () => {
     });
 
     expect(iconButton({ tone: "danger" })).toBe("rounded bg-red-600 h-10");
+
     expectTypeOf<PropsOf<typeof iconButton>>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "sm" | "md" | "icon" | undefined;
@@ -187,6 +192,7 @@ describe("a function generic over a config that composes recipes", () => {
       title: "font-medium",
       footer: "gap-2",
     });
+
     expectTypeOf(dialog).toExtend<ComposableKindSlotRecipe<string>>();
     expectTypeOf(button).not.toExtend<ComposableKindSlotRecipe<string>>();
     expectTypeOf<PropsOf<typeof dialog>>().toEqualTypeOf<{
@@ -224,6 +230,7 @@ describe("the type of the recipe of a config", () => {
     const pill: RecipeOf<typeof pillConfig> = createRecipe(pillConfig);
 
     expect(pill({})).toBe("rounded-full h-8");
+
     expectTypeOf<RecipeOf<typeof pillConfig>>().toEqualTypeOf(
       createRecipe(pillConfig),
     );
@@ -237,6 +244,7 @@ describe("the type of the recipe of a config", () => {
     expect(badge({ tone: "danger", size: "sm" })).toBe(
       "rounded-full h-6 bg-red-100",
     );
+
     expectTypeOf<
       RecipeOf<typeof badgeConfig, readonly [typeof pill]>
     >().toEqualTypeOf(createRecipe({ ...badgeConfig, composes: [pill] }));
@@ -246,6 +254,7 @@ describe("the type of the recipe of a config", () => {
     const look: SlotRecipeOf<typeof lookConfig> = createSlotRecipe(lookConfig);
 
     expect(look({})).toStrictEqual({ root: "border h-8" });
+
     expectTypeOf<SlotRecipeOf<typeof lookConfig>>().toEqualTypeOf(
       createSlotRecipe(lookConfig),
     );
@@ -260,6 +269,7 @@ describe("the type of the recipe of a config", () => {
       root: "border h-6 ring",
       icon: "opacity-100",
     });
+
     expectTypeOf<
       SlotRecipeOf<typeof toggleConfig, readonly [typeof look]>
     >().toEqualTypeOf(createSlotRecipe({ ...toggleConfig, composes: [look] }));
@@ -271,6 +281,7 @@ describe("the type of the recipe of a config", () => {
     const badge = createRecipe(composingConfig);
 
     expect(badge({ tone: "neutral" })).toBe("rounded-full h-8 bg-gray-100");
+
     // @ts-expect-error: the recipes it composes are its last parameter.
     expectTypeOf<RecipeOf<typeof composingConfig>>().toBeFunction();
   });
@@ -351,12 +362,14 @@ describe("the types shared with the engine", () => {
     }
 
     expect(tagClassName({ tone: "danger" })).toBe("bg-red-600 h-10");
+
     expectTypeOf<
       VariantSelection<typeof toneVariants, "size">
     >().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "sm" | "md" | undefined;
     }>();
+
     // @ts-expect-error: tone has no default, so it is required.
     expect(tagClassName({ size: "sm" })).toBe("h-8");
   });
@@ -372,9 +385,11 @@ describe("the types shared with the engine", () => {
     }
 
     expect(sizeClassName("sm")).toBe("bg-gray-100 h-8");
+
     expectTypeOf<VariantOption<(typeof toneVariants)["size"]>>().toEqualTypeOf<
       "sm" | "md"
     >();
+
     // @ts-expect-error: "lg" is not a size option.
     expect(sizeClassName("lg")).toBe("bg-gray-100");
   });
@@ -386,15 +401,18 @@ describe("the types shared with the engine", () => {
     const tag = cva({ variants: toneVariants, defaultVariants });
 
     expect(tag({ tone: "danger" })).toBe("bg-red-600 h-8");
+
     expectTypeOf<PropsOf<typeof tag>>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "sm" | "md" | undefined;
       readonly className?: string | undefined;
     }>();
+
     const wrong: DefaultVariants<typeof toneVariants, "size"> = {
       // @ts-expect-error: "lg" is not a size option.
       size: "lg",
     };
+
     expect(wrong).toStrictEqual({ size: "lg" });
   });
 
@@ -412,8 +430,10 @@ describe("the types shared with the engine", () => {
       "bg-red-600 h-8 font-bold",
     );
     expect(tag({ tone: "neutral", size: "sm" })).toBe("bg-gray-100 h-8");
+
     // @ts-expect-error: "warning" is not a tone option.
     const wrong: CompoundCondition<typeof toneVariants> = { tone: "warning" };
+
     expect(wrong).toStrictEqual({ tone: "warning" });
   });
 
@@ -434,6 +454,7 @@ describe("the types shared with the engine", () => {
     expect(badge({ tone: "danger", size: "sm" })).toBe(
       "rounded-full h-6 bg-red-100",
     );
+
     expectTypeOf(pill).toEqualTypeOf(createRecipe(pillConfig));
     expectTypeOf<PropsOf<typeof badge>>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
@@ -458,9 +479,11 @@ describe("the types shared with the engine", () => {
 
     expect(slotClassName("root")).toBe("p-4 p-2");
     expect(slotClassName("footer")).toBe("gap-2");
+
     expectTypeOf<
       ComposedSlot<readonly [typeof card], "footer">
     >().toEqualTypeOf<"root" | "title" | "footer">();
+
     // @ts-expect-error: body is not a slot of the dialog.
     expect(slotClassName("body")).toBeUndefined();
   });

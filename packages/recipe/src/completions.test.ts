@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { API } from "typescript/unstable/sync";
+import { API } from "typescript/sync";
+import { createFileSystemLayer } from "typescript/fs";
 
 const cursor = "/*|*/";
 
@@ -23,7 +24,7 @@ const folder = `${testPath.slice(0, testPath.lastIndexOf("/"))}/completions`;
 function completionsAt(source: string): readonly string[] {
   const module = `${folder}/module.ts`;
   const text = `${header}\n${source}\n`;
-  const files = new Map([
+  const fileSystem = createFileSystemLayer([
     [
       `${folder}/tsconfig.json`,
       JSON.stringify({
@@ -34,20 +35,14 @@ function completionsAt(source: string): readonly string[] {
     ],
     [module, text],
   ]);
-  const api = new API({
-    fs: {
-      readFile: (file: string): string | undefined => files.get(file),
-      fileExists: (file: string): true | undefined =>
-        files.has(file) ? true : undefined,
-      directoryExists: (directory: string): true | undefined =>
-        directory === folder ? true : undefined,
-    },
-  });
+  const api = new API();
   try {
-    const project = api
-      .updateSnapshot({ openFiles: [module] })
-      .getDefaultProjectForFile(module);
-    const info = project?.checker.getCompletionsAtPosition(
+    const { operation } = api.createSnapshot({
+      fileSystem,
+      openFiles: [module],
+    });
+    const [{ project }] = operation.openedFiles;
+    const info = project.languageService.getCompletionsAtPosition(
       module,
       text.indexOf(cursor),
     );

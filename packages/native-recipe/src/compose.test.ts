@@ -95,6 +95,7 @@ describe("a style recipe that composes recipes", () => {
   it("accepts the variants of every config", () => {
     expect(button.variantKeys).toStrictEqual(["size", "disabled", "tone"]);
     expect(button.variantOptions.size).toStrictEqual(["sm", "md", "lg"]);
+
     expectTypeOf<VariantsOf<typeof button>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | "lg" | undefined;
       readonly disabled?: boolean | "true" | "false" | undefined;
@@ -176,6 +177,7 @@ describe("a slot style recipe that composes slot style recipes", () => {
       ["label", { fontSize: 14, color: "#b91c1c" }],
       ["trigger", { height: 40, borderColor: "#b91c1c" }],
     ]);
+
     expectTypeOf(select).returns.toEqualTypeOf<{
       readonly root: { readonly gap?: 4; readonly borderColor?: "#b91c1c" };
       readonly label: { readonly fontSize?: 14; readonly color?: "#b91c1c" };
@@ -196,6 +198,7 @@ describe("a slot style recipe that composes slot style recipes", () => {
 
   it("accepts the variants of every config", () => {
     expect(select.variantKeys).toStrictEqual(["invalid", "dense"]);
+
     expectTypeOf<VariantsOf<typeof select>>().toEqualTypeOf<{
       readonly invalid?: boolean | "true" | "false" | undefined;
       readonly dense?: boolean | "true" | "false" | undefined;
@@ -283,6 +286,7 @@ describe("a themed recipe that composes the recipe of its theme", () => {
 
   it("accepts the variants of every config", () => {
     expect(chip.withTheme(light).variantKeys).toStrictEqual(["tone", "size"]);
+
     expectTypeOf<VariantsOf<typeof chip>>().toEqualTypeOf<{
       readonly tone?: "primary" | undefined;
       readonly size?: "sm" | "md" | undefined;
@@ -333,6 +337,7 @@ describe("a recipe that composes the recipe of a theme", () => {
       readonly square?: boolean | "false" | "true" | undefined;
       readonly tone: "primary";
     }>();
+
     expect(iconButton({ square: true, tone: "primary" })).toStrictEqual({
       aspectRatio: 1,
       backgroundColor: "#60a5fa",
@@ -361,6 +366,7 @@ describe("a recipe that composes the recipe of a theme", () => {
     });
 
     expectTypeOf(panel()).toExtend<SlotStyles<"footer" | "root">>();
+
     expect(panel()).toStrictEqual({
       footer: { paddingTop: 8 },
       root: { borderRadius: 8 },

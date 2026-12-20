@@ -43,6 +43,7 @@ describe("the variants of a recipe", () => {
       padding: 8,
       color: "red",
     });
+
     expectTypeOf<VariantsOf<typeof panel>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | undefined;
       readonly tone: "neutral" | "danger";
@@ -57,6 +58,7 @@ describe("the variants of a recipe", () => {
     });
 
     expect(stack()).toStrictEqual({ gap: 16 });
+
     expectTypeOf<VariantsOf<typeof stack>>().toEqualTypeOf<{
       readonly gap?: "sm" | "md" | undefined;
     }>();
@@ -68,6 +70,7 @@ describe("the variant names of a recipe", () => {
     const sized = styleRecipe({ variants: { 2: { sm: { padding: 4 } } } });
 
     expect(sized.variantKeys).toStrictEqual(["2"]);
+
     expectTypeOf<VariantKey<VariantsOf<typeof panel>>>().toEqualTypeOf<
       "size" | "tone" | "muted"
     >();
@@ -84,6 +87,7 @@ describe("the option of a variant", () => {
     expectTypeOf<VariantOption<Variants["size"]>>().toEqualTypeOf<
       "md" | "sm"
     >();
+
     expect(
       box({ muted: false, size: "sm", tone: "danger", weight: 700 }),
     ).toStrictEqual({ color: "red", fontWeight: 700, opacity: 1, padding: 4 });
@@ -95,6 +99,7 @@ describe("the option of a variant", () => {
     expectTypeOf<VariantOption<Variants["weight"]>>().toEqualTypeOf<
       400 | 700 | "400" | "700"
     >();
+
     expect(box({ size: "md", tone: "neutral", weight: "400" })).toStrictEqual({
       color: "gray",
       fontWeight: 400,
@@ -109,6 +114,7 @@ describe("the option of a variant", () => {
     expectTypeOf<VariantOption<Variants["muted"]>>().toEqualTypeOf<
       boolean | "false" | "true"
     >();
+
     expect(
       box({ muted: "true", size: "md", tone: "neutral", weight: 400 }),
     ).toStrictEqual({
@@ -133,6 +139,7 @@ describe("the selection of a recipe's variants", () => {
     expectTypeOf<Parameters<typeof box>[0]>().toEqualTypeOf<
       VariantSelection<Variants, "size">
     >();
+
     // @ts-expect-error: tone and weight have no default.
     expect(box({ size: "sm" })).toStrictEqual({ opacity: 1, padding: 4 });
   });
@@ -168,6 +175,7 @@ describe("the default variants of a config", () => {
     expectTypeOf<VariantsOf<typeof box>>().toEqualTypeOf<
       VariantSelection<Variants, "size" | "tone">
     >();
+
     expect(box({ weight: 400 })).toStrictEqual({
       color: "gray",
       fontWeight: 400,
@@ -205,6 +213,7 @@ describe("the condition of a compound variant", () => {
     expectTypeOf<CompoundCondition<Variants>["size"]>().toEqualTypeOf<
       "md" | "sm" | readonly ("md" | "sm")[] | undefined
     >();
+
     expect(box({ size: "md", tone: "danger", weight: 400 })).toStrictEqual({
       borderWidth: 1,
       color: "red",
@@ -244,6 +253,7 @@ describe("the function of a recipe", () => {
     expectTypeOf<
       RecipeFunction<{ readonly size?: "md" | "sm" }, Style>
     >().toEqualTypeOf<(props?: { readonly size?: "md" | "sm" }) => Style>();
+
     expect(call()).toStrictEqual({ padding: 8 });
   });
 
@@ -254,6 +264,7 @@ describe("the function of a recipe", () => {
     expectTypeOf<
       RecipeFunction<{ readonly size: "md" | "sm" }, Style>
     >().toEqualTypeOf<(props: { readonly size: "md" | "sm" }) => Style>();
+
     // @ts-expect-error: size is required.
     expect(call()).toStrictEqual({});
   });

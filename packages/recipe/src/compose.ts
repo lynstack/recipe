@@ -96,7 +96,10 @@ function createRegistry<Value>(type: RecipeType): Registry<Value> {
         own,
       ]),
     ],
-    withLayers: (recipe, layers) => {
+    withLayers: <Recipe extends object>(
+      recipe: Recipe,
+      layers: readonly Layer<Value>[],
+    ): Recipe => {
       layersByRecipe.set(recipe, layers);
       return recipe;
     },
@@ -178,7 +181,7 @@ function combineValues<Value>(
   values: readonly Value[],
   combine: (first: Value, second: Value) => Value,
 ): Value | undefined {
-  let combined: Value | undefined = undefined;
+  let combined: Value | undefined;
   for (const value of values) {
     combined = combined === undefined ? value : combine(combined, value);
   }

@@ -82,7 +82,9 @@ describe("cx compared with other libraries", () => {
     "with %s",
     async (name: string, { bench }: TestContext) => {
       expect.hasAssertions();
+
       const { args, expected } = caseNamed(name);
+
       expect(cxUnderTest(...args)).toBe(expected);
       expect(clsxUnderTest(...args)).toBe(expected);
       expect(classNamesUnderTest(...args)).toBe(expected);

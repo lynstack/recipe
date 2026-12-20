@@ -22,7 +22,7 @@ function recordingJoin(): {
   const calls: (readonly string[])[] = [];
   return {
     calls,
-    join: (...classNames) => {
+    join: (...classNames): string => {
       calls.push(classNames);
       return classNames.join(" ");
     },
@@ -135,6 +135,7 @@ describe("the cache option of createRecipes", () => {
 
     const first = uncached({ size: "sm" });
     const second = uncached({ size: "sm" });
+
     expect(first).toStrictEqual({ root: "p-4", title: "text-sm" });
     expect(second).toStrictEqual(first);
     expect(second).not.toBe(first);

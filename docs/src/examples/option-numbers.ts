@@ -125,7 +125,7 @@ function optionNumbersOf(config: VariantsConfig): OptionNumbers {
         };
       }),
     ),
-    keyOf: (call) => {
+    keyOf: (call): SelectionKey => {
       const indexes = new Int32Array(variants.length);
       const key = select(compiled, call, indexes);
       if (key === undeclared) {

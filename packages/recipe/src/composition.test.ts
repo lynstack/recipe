@@ -51,6 +51,7 @@ describe("what a recipe passes on to the recipes that compose it", () => {
     expectTypeOf<
       NonNullable<(typeof card)["~composition"]>["slots"]
     >().toEqualTypeOf<readonly "root"[]>();
+
     expect(box()).toStrictEqual({ padding: 8 });
     expect(card()).toStrictEqual({ root: { padding: 8 } });
   });
@@ -74,11 +75,13 @@ describe("a composable type", () => {
       readonly "~composition"?: Composition | undefined;
     }>();
     expectTypeOf(box).toExtend<Composable<Composition>>();
+
     expect(box.variantKeys).toStrictEqual(["size"]);
   });
 
   it("adds nothing without a composition", () => {
     expectTypeOf<Composable<unknown>>().toEqualTypeOf<unknown>();
+
     expect(Object.keys(box)).toStrictEqual([
       "defaultVariants",
       "variantKeys",
@@ -101,6 +104,7 @@ describe("the slots of a slot recipe that composes others", () => {
     expectTypeOf<
       ComposedSlot<readonly [], "footer">
     >().toEqualTypeOf<"footer">();
+
     expect(panel()).toStrictEqual({ footer: {}, root: { padding: 8 } });
   });
 
@@ -116,6 +120,7 @@ describe("the slots of a slot recipe that composes others", () => {
       InheritedSlot<readonly [typeof card]>
     >().toEqualTypeOf<"root">();
     expectTypeOf<InheritedSlot<readonly []>>().toEqualTypeOf<never>();
+
     expect(panel()).toStrictEqual({
       footer: {},
       root: { padding: 8, margin: 0 },
@@ -150,6 +155,7 @@ describe("the variants of a recipe that composes others", () => {
     expectTypeOf<ComposedVariants<readonly [], typeof tones>>().toEqualTypeOf<
       typeof tones
     >();
+
     expect(badge({ size: "sm", tone: "danger" })).toStrictEqual({
       borderWidth: 1,
       color: "red",
@@ -194,6 +200,7 @@ describe("the defaulted names of a recipe that composes others", () => {
       readonly size: "md" | "sm";
       readonly tone: "danger" | "neutral";
     }>();
+
     expect(badge.defaultVariants).toStrictEqual({
       size: "md",
       tone: "neutral",
@@ -209,6 +216,7 @@ describe("the defaulted names of a recipe that composes others", () => {
     expectTypeOf<
       InheritedDefaultedName<readonly [], typeof tones>
     >().toEqualTypeOf<never>();
+
     expect(badge.defaultVariants).toStrictEqual({ size: "md" });
   });
 });
@@ -294,6 +302,7 @@ describe("the values of some slots", () => {
       readonly label?: Style | undefined;
       readonly root?: Style | undefined;
     }>();
+
     expect(field()).toStrictEqual({ label: {}, root: { padding: 4 } });
   });
 

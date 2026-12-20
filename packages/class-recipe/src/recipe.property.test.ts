@@ -230,7 +230,7 @@ function recordingJoin(): {
   const calls: (readonly string[])[] = [];
   return {
     calls,
-    join: (...classNames) => {
+    join: (...classNames): string => {
       calls.push(classNames);
       return twMerge(...classNames);
     },
@@ -245,6 +245,7 @@ function mergesWhatTheReferenceReturns(cache: boolean): (of: Model) => void {
     for (const call of [...of.calls, ...of.calls]) {
       expect(recipe(call)).toBe(twMerge(reference(call)));
     }
+
     expect(calls.flat()).not.toContain("");
     expect(calls.map((classNames) => classNames.length)).not.toContain(0);
   };

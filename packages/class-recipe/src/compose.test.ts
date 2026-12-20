@@ -65,6 +65,7 @@ describe("a recipe that composes recipes", () => {
       disabled: ["false", "true"],
       tone: ["primary", "neutral"],
     });
+
     expectTypeOf<VariantsOf<typeof button>>().toEqualTypeOf<{
       readonly size?: "sm" | "md" | "lg" | undefined;
       readonly disabled?: boolean | "true" | "false" | undefined;
@@ -140,6 +141,7 @@ describe("a slot recipe that composes slot recipes", () => {
       label: "text-sm text-red-700",
       trigger: "h-10 rounded-md border-red-600",
     });
+
     expectTypeOf(select).returns.toEqualTypeOf<
       Readonly<Record<"root" | "label" | "trigger", string>>
     >();
@@ -153,6 +155,7 @@ describe("a slot recipe that composes slot recipes", () => {
 
   it("accepts the variants of every config", () => {
     expect(select.variantKeys).toStrictEqual(["invalid", "dense"]);
+
     expectTypeOf<VariantsOf<typeof select>>().toEqualTypeOf<{
       readonly invalid?: boolean | "true" | "false" | undefined;
       readonly dense?: boolean | "true" | "false" | undefined;
@@ -186,6 +189,7 @@ describe("a slot recipe that composes slot recipes", () => {
       label: "text-sm",
       footer: "pt-4 pt-2",
     });
+
     expectTypeOf(footed).returns.toEqualTypeOf<
       Readonly<Record<"root" | "label" | "footer", string>>
     >();

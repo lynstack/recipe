@@ -40,7 +40,9 @@ describe("a style recipe's config from untyped code", () => {
       // @ts-expect-error: base is a style object.
       createStyleRecipe({ base: [{ padding: 8 }], variants: {} }),
     ).toThrow(new TypeError("`base` needs a style object."));
+
     const styles = [{ padding: 8 }];
+
     expect(() =>
       // @ts-expect-error: base is a style object.
       createStyleRecipe({ base: styles, variants: {} }),

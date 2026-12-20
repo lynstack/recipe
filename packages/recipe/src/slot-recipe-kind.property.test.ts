@@ -167,6 +167,7 @@ function returnsTheRecipeOfEachSlot(cache: boolean): (of: Config) => void {
     );
     for (const selection of of.selections) {
       const result = slotRecipe(selection);
+
       expect(Object.isFrozen(result)).toBe(true);
       expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
       expect(Object.entries(result)).toStrictEqual(

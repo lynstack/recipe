@@ -152,7 +152,9 @@ async function compare(
         }),
     ),
   );
+
   expect(last).toStrictEqual(expected.at(-1));
+
   return result;
 }
 

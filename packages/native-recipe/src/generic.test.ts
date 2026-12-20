@@ -77,6 +77,7 @@ describe("a function generic over a config", () => {
     });
 
     expect(chip()).toStrictEqual({ opacity: 0.5 });
+
     expectTypeOf<Parameters<typeof chip>[0]>().toEqualTypeOf<
       { readonly tone?: "neutral" | "danger" | undefined } | undefined
     >();
@@ -92,6 +93,7 @@ describe("a function generic over a config", () => {
       label: {},
       input: { height: 24 },
     });
+
     expectTypeOf<Parameters<typeof field>[0]>().toEqualTypeOf<{
       readonly size: "sm";
     }>();
@@ -138,6 +140,7 @@ describe("a function generic over a config that composes recipes", () => {
       backgroundColor: "#f3f4f6",
       width: 24,
     });
+
     expectTypeOf<Parameters<typeof iconBadge>[0]>().toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "md" | "sm" | "icon" | undefined;
@@ -151,6 +154,7 @@ describe("a function generic over a config that composes recipes", () => {
     });
 
     expect(card({ size: "sm" })).toStrictEqual({ root: { padding: 4 } });
+
     expectTypeOf(card).toExtend<ComposableKindSlotRecipe<NativeStyle>>();
     expectTypeOf(badge).not.toExtend<ComposableKindSlotRecipe<NativeStyle>>();
     expectTypeOf<
@@ -228,6 +232,7 @@ describe("a slot style recipe in a function generic over the slot recipe it comp
       label: { fontSize: 14 },
       footer: { paddingTop: 8 },
     });
+
     expectTypeOf(footed.variantKeys).toEqualTypeOf<
       readonly ("invalid" | "dense")[]
     >();
@@ -300,6 +305,7 @@ describe("a function generic over the variants of a themed recipe", () => {
     expectTypeOf<
       VariantsOf<ReturnType<typeof pill.withTheme>>
     >().toEqualTypeOf<{ readonly tone?: "primary" | "surface" | undefined }>();
+
     expect(pill(light)).toStrictEqual({ backgroundColor: "#2563eb" });
     expect(pill(dark, { tone: "surface" })).toStrictEqual({
       backgroundColor: "#111827",
@@ -319,6 +325,7 @@ describe("a function generic over the variants of a themed recipe", () => {
       readonly borderRadius?: number;
       readonly height?: 40;
     }>();
+
     expect(chip(dark, { size: "md" })).toStrictEqual({
       borderRadius: 12,
       height: 40,

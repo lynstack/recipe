@@ -85,6 +85,7 @@ describe(createRecipeKind, () => {
     const recipe = listRecipe({ variants: { size: { sm: "a" } } });
 
     expect(recipe({ size: "sm" })).toStrictEqual(["a"]);
+
     expectTypeOf(recipe).returns.toEqualTypeOf<readonly string[]>();
   });
 
@@ -130,6 +131,7 @@ describe(createRecipeKind, () => {
 
   it("lists its variant names in variantKeys", () => {
     expect(text.variantKeys).toStrictEqual(["size", "tone", "muted"]);
+
     expectTypeOf(text.variantKeys).toEqualTypeOf<
       readonly ("size" | "tone" | "muted")[]
     >();
@@ -140,6 +142,7 @@ describe(createRecipeKind, () => {
       color: "gray",
       fontSize: 12,
     });
+
     expectTypeOf(text).parameter(0).toEqualTypeOf<{
       readonly tone: "neutral" | "danger";
       readonly size?: "sm" | "lg" | undefined;
@@ -160,6 +163,7 @@ describe(createRecipeKind, () => {
       .parameter(0)
       .toEqualTypeOf<Readonly<Record<string, unknown>> | undefined>();
     expectTypeOf(recipe.variantKeys).toEqualTypeOf<readonly string[]>();
+
     expect(recipe({ size: "sm", other: 1 })).toStrictEqual(["a"]);
   });
 
@@ -201,6 +205,7 @@ describe(createRecipeKind, () => {
       "d",
       "e",
     ]);
+
     expectTypeOf(recipe).parameter(0).toEqualTypeOf<
       | {
           readonly size?: "sm" | "md" | undefined;
@@ -260,6 +265,7 @@ describe("the function that creates the recipes of a kind", () => {
     });
 
     expect(button({ size: "sm" })).toBe("btn btn-sm");
+
     expectTypeOf(listRecipe).toEqualTypeOf<
       CreateKindRecipe<string, readonly string[]>
     >();
