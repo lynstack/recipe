@@ -71,7 +71,7 @@ export function sv<
   config: StyleVariantsConfig<Variants, DefaultedName, Composed>,
 ): StyleVariants<
   ComposedVariants<Composed, Variants>,
-  DefaultedName | InheritedDefaultedName<Composed, Variants>
+  NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>
 >;
 
 export function sv(config: LooseConfig): unknown {

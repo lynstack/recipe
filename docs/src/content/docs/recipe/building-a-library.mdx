@@ -54,6 +54,9 @@ the same checks as with the engine:
   that a compound variant and the defaults name. With `WrittenDefaults`, an
   editor also completes the defaults while they are written.
 - `RecipeFunction` makes the argument optional when every variant is.
+- `NoInfer<DefaultedName>` in the type that `sv` returns infers the
+  defaults from the config alone. Without it, a user's annotation could
+  give a variant a default that the config lacks.
 - `KindRecipe` gives the types of `variantKeys`, `variantOptions`, and
   `defaultVariants`.
 

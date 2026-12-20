@@ -226,6 +226,16 @@ const toggleConfig = {
 } as const;
 
 describe("the type of the recipe of a config", () => {
+  it("is not that of a recipe without the default of the config", () => {
+    const variants = { size: { sm: "p-2", md: "p-4" } } as const;
+    const config = { variants, defaultVariants: { size: "md" } } as const;
+    // @ts-expect-error: the recipe gives size no default.
+    const bare: RecipeOf<typeof config> = createRecipe({ variants });
+
+    expect(bare()).toBe("");
+    expect(createRecipe(config)()).toBe("p-4");
+  });
+
   it("is the type of the recipe that cva returns for it", () => {
     const pill: RecipeOf<typeof pillConfig> = createRecipe(pillConfig);
 

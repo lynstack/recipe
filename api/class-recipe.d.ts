@@ -43,7 +43,7 @@ type Recipe<Props, Composition = unknown> = RecipeFunction<Props, string> & {
   readonly variantOptions: VariantOptions<Props>;
   readonly defaultVariants: VariantDefaults<Props>;
 } & Composable<Composition>;
-type CreateRecipe = <const Variants extends RecipeVariants, const DefaultedName extends keyof ComposedVariants$1<Composed, Variants> = never, const Composed extends readonly ComposableKindRecipe$1<string>[] = readonly []>(config: RecipeConfig<Variants, DefaultedName, Composed>) => Recipe<RecipeProps<ComposedVariants$1<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>>, RecipeComposition$1<ComposedVariants$1<Composed, Variants>, DefaultedName | InheritedDefaultedName<Composed, Variants>, string, undefined>>;
+type CreateRecipe = <const Variants extends RecipeVariants, const DefaultedName extends keyof ComposedVariants$1<Composed, Variants> = never, const Composed extends readonly ComposableKindRecipe$1<string>[] = readonly []>(config: RecipeConfig<Variants, DefaultedName, Composed>) => Recipe<RecipeProps<ComposedVariants$1<Composed, Variants>, NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>>, RecipeComposition$1<ComposedVariants$1<Composed, Variants>, NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>, string, undefined>>;
 declare const createRecipe: CreateRecipe;
 declare const cva: CreateRecipe;
 type SlotRecipeVariants = KindVariants<SlotClasses<string>>;

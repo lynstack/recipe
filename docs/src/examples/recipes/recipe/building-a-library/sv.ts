@@ -24,7 +24,7 @@ export function sv<
   const DefaultedName extends keyof Variants = never,
 >(
   config: StyleVariantsConfig<Variants, DefaultedName>,
-): StyleVariants<VariantSelection<Variants, DefaultedName>>;
+): StyleVariants<VariantSelection<Variants, NoInfer<DefaultedName>>>;
 
 export function sv(config: LooseConfig): LooseStyleVariants {
   const recipe = styleRecipe(config);

@@ -44,6 +44,24 @@ const dialogConfig = {
 } as const;
 
 describe("the type of the recipe of a config", () => {
+  it("is not that of a recipe without the defaults of the config", () => {
+    const { defaultVariants: textDefaults, ...text } = textConfig;
+    const { defaultVariants: cardDefaults, ...card } = cardConfig;
+    // @ts-expect-error: the recipe gives size no default.
+    const bare: KindRecipeOf<Style, Style, typeof textConfig> =
+      styleRecipe(text);
+    // @ts-expect-error: the slot recipe gives tone no default.
+    const bareCard: KindSlotRecipeOf<Style, Style, typeof cardConfig> =
+      slotStyleRecipe(card);
+
+    expect([textDefaults, cardDefaults]).toStrictEqual([
+      { size: "md" },
+      { tone: "dark" },
+    ]);
+    expect(bare.defaultVariants).toStrictEqual({ muted: "false" });
+    expect(bareCard.defaultVariants).toStrictEqual({});
+  });
+
   it("is the type of the recipe that the kind returns for it", () => {
     const text: KindRecipeOf<Style, Style, typeof textConfig> =
       styleRecipe(textConfig);

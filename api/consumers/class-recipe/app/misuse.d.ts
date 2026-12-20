@@ -1,4 +1,5 @@
-declare const button: import("@lynstack/class-recipe").Recipe<{
+import type { Recipe } from "@lynstack/class-recipe";
+declare const button: Recipe<{
     readonly className?: string | undefined;
     readonly size?: "md" | "sm" | undefined;
     readonly tone: "danger";
@@ -23,6 +24,8 @@ declare const card: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"root" |
 }, never, string, readonly ("root" | "title")[]>>>;
 /** Calls and configs that the types reject, one of each mistake. */
 declare function misuses(): void;
+/** Recipes whose type gives size a default that their config lacks. */
+declare function misusedTypes(): void;
 /** Lists of composed recipes that the types reject. */
 declare function misusedComposes(): void;
-export { button, card, misusedComposes, misuses };
+export { button, card, misusedComposes, misusedTypes, misuses };

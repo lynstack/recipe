@@ -32,12 +32,12 @@ type CreateKindRecipe<Value, Result, ValueName extends string = "value"> = <
 ) => KindRecipe<
   KindSelection<
     ComposedVariants<Composed, Variants>,
-    DefaultedName | InheritedDefaultedName<Composed, Variants>
+    NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>
   >,
   Result,
   RecipeComposition<
     ComposedVariants<Composed, Variants>,
-    DefaultedName | InheritedDefaultedName<Composed, Variants>,
+    NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>,
     Value,
     undefined
   >

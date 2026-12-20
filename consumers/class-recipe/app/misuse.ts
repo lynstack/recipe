@@ -1,3 +1,4 @@
+import type { Recipe, RecipeProps } from "@lynstack/class-recipe";
 import { cva, sva } from "@lynstack/class-recipe";
 
 const button = cva({
@@ -42,6 +43,15 @@ function misuses(): void {
   sva({ slots: ["root"], variants: { size: { md: { title: "text-lg" } } } });
 }
 
+/** Recipes whose type gives size a default that their config lacks. */
+function misusedTypes(): void {
+  const variants = { size: { md: "h-10" } } as const;
+  type Defaulted = Recipe<RecipeProps<typeof variants, "size">>;
+  // @ts-expect-error: a call without size would add no classes.
+  const bare: Defaulted = cva({ variants });
+  bare();
+}
+
 /** Lists of composed recipes that the types reject. */
 function misusedComposes(): void {
   // @ts-expect-error: a recipe composes recipes, not slot recipes.
@@ -50,4 +60,4 @@ function misusedComposes(): void {
   cva({ composes: [{}], variants: {} });
 }
 
-export { button, card, misusedComposes, misuses };
+export { button, card, misusedComposes, misusedTypes, misuses };

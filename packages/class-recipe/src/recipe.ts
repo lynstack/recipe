@@ -161,11 +161,11 @@ type CreateRecipe = <
 ) => Recipe<
   RecipeProps<
     ComposedVariants<Composed, Variants>,
-    DefaultedName | InheritedDefaultedName<Composed, Variants>
+    NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>
   >,
   RecipeComposition<
     ComposedVariants<Composed, Variants>,
-    DefaultedName | InheritedDefaultedName<Composed, Variants>,
+    NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>,
     string,
     undefined
   >

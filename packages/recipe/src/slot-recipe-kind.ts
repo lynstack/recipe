@@ -46,12 +46,12 @@ type CreateKindSlotRecipe<Value, Result, ValueName extends string = "value"> = <
 ) => KindRecipe<
   KindSelection<
     ComposedVariants<Composed, Variants>,
-    DefaultedName | InheritedDefaultedName<Composed, Variants>
+    NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>
   >,
   Readonly<Record<Slot | InheritedSlot<Composed>, Result>>,
   RecipeComposition<
     ComposedVariants<Composed, Variants>,
-    DefaultedName | InheritedDefaultedName<Composed, Variants>,
+    NoInfer<DefaultedName> | InheritedDefaultedName<Composed, Variants>,
     Value,
     readonly (Slot | InheritedSlot<Composed>)[]
   >

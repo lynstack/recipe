@@ -82,7 +82,7 @@ export function slotSv<
   const DefaultedName extends keyof Variants = never,
 >(
   config: SlotStyleVariantsConfig<Slot, Variants, DefaultedName>,
-): SlotStyleVariants<Slot, VariantSelection<Variants, DefaultedName>>;
+): SlotStyleVariants<Slot, VariantSelection<Variants, NoInfer<DefaultedName>>>;
 
 export function slotSv(config: LooseSlotConfig): LooseSlotStyleVariants {
   const recipe = slotStyleRecipe(config);
