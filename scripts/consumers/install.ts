@@ -1,10 +1,9 @@
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 import type { Dependencies, Manifest } from "../shared/manifest.ts";
 import { isDependencies, readManifest } from "../shared/manifest.ts";
-import { hasCompilerOption } from "../shared/typescript.ts";
 import { parseJson } from "../shared/json.ts";
 import { run } from "../shared/commands.ts";
 
@@ -99,21 +98,6 @@ function workspaceSettings(tarballs: ReadonlyMap<string, string>): string {
 }
 
 /**
- * Turns off `isolatedDeclarations` in the `tsconfig.json` of `app` for a
- * TypeScript without it, which then checks the rest of the app.
- */
-function withoutIsolatedDeclarations(app: string): void {
-  const file = path.join(app, "tsconfig.json");
-  writeFileSync(
-    file,
-    readFileSync(file, "utf8").replace(
-      /^\s*"isolatedDeclarations": true,\n/mu,
-      "",
-    ),
-  );
-}
-
-/**
  * Copies the app in `source` into `app` and installs it as `installation`
  * says.
  */
@@ -145,9 +129,6 @@ function install(
     path.join(app, "pnpm-workspace.yaml"),
     workspaceSettings(installation.tarballs),
   );
-  if (!hasCompilerOption(installation.typescript, "isolatedDeclarations")) {
-    withoutIsolatedDeclarations(app);
-  }
   run("pnpm", ["install", "--no-frozen-lockfile", "--ignore-scripts"], app);
 }
 

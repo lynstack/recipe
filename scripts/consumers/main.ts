@@ -41,7 +41,6 @@ import { install, reactNativeAt } from "./install.ts";
 import type { Installation } from "./install.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { readManifest } from "../shared/manifest.ts";
-import { readRepositoryTypeScript } from "../shared/typescript.ts";
 import { root } from "../shared/workspace.ts";
 import { temporaryFolder } from "../shared/files.ts";
 
@@ -56,6 +55,17 @@ const { values: options } = parseArgs({
     update: { type: "boolean" },
   },
 });
+
+/** The TypeScript of the repository, which its root lists. */
+function readRepositoryTypeScript(): string {
+  const version = readManifest(path.join(root, "package.json")).devDependencies[
+    "typescript"
+  ];
+  if (version === undefined) {
+    throw new Error("The repository lists no TypeScript.");
+  }
+  return version;
+}
 
 const repositoryTypescript = readRepositoryTypeScript();
 

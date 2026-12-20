@@ -102,8 +102,7 @@ pnpm check
   compares the public API of each package with `api`. `scripts/release`
   packs what the release workflow publishes. `scripts/shared`
   holds what several of them use: the paths of the workspace, reading
-  JSON and manifests, running commands, temporary folders, and the
-  compiler options of each TypeScript.
+  JSON and manifests, running commands, and temporary folders.
 - `examples` holds an example of each package that readers open in the
   browser, from the Open in StackBlitz or Open in Snack link of its
   overview page: `recipe` and `class-recipe` are React apps, built with
@@ -194,9 +193,7 @@ run the benchmarks with nothing else running.
   `chain.ts` or a module ending in `-chain.ts`, each of which composes
   the one before, grow linearly with the level of composition, and,
   with the TypeScript and React Native of the repository, that each app
-  emits the declarations that `api/consumers/<package>/<app>` keeps. A
-  TypeScript older than 5.5, which has no `isolatedDeclarations`, compiles an app
-  that sets it without it. Pass
+  emits the declarations that `api/consumers/<package>/<app>` keeps. Pass
   `--typescript <version>` or `--react-native <version>` to compile with
   those, and `--update` to write the declarations of the apps to `api`.
   Run it after a change to a public type, or to the dependencies between
@@ -204,8 +201,7 @@ run the benchmarks with nothing else running.
   it on the oldest and newest TypeScript and React Native.
 - `pnpm sources --typescript <version>` builds the packages and compiles
   the sources of each, tests and benchmarks included, with that
-  TypeScript, without the options of `tsconfig.base.json` that it does not
-  have yet. CI runs it with the oldest TypeScript in `compat/versions.json`;
+  TypeScript. CI runs it with the oldest TypeScript in `compat/versions.json`;
   run it after a change to a type that a test exercises in a new way.
 - `pnpm docs:dev` serves the docs locally, and `pnpm docs:build` builds
   them into `docs/dist`.

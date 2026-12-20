@@ -77,25 +77,6 @@ button can go to a `Text` while `styles.root` goes to a `Pressable`.
 A recipe that composes others also returns the properties of each, with
 the values they give them, and a slot recipe the slots of each.
 
-## Chains of composed recipes
-
-Before TypeScript 5.9, the work of checking a chain of recipes, each of
-which composes the one before, grows exponentially with its length,
-about fourfold with each recipe. A chain of about eight recipes compiled
-in the same project fails with "Type instantiation is excessively deep
-and possibly infinite", and a shorter one already slows the editor down.
-TypeScript 5.9 and newer check the same chain in time that grows
-linearly.
-
-With an older TypeScript:
-
-- List the recipes in one `composes` rather than chaining them. The cost
-  then grows linearly: a recipe that composes ten recipes costs about as
-  much as the ten recipes.
-- A recipe imported from a package, through its emitted declarations,
-  counts as one recipe, however many recipes it composes.
-- Upgrade to TypeScript 5.9 or newer.
-
 ## Typing component props
 
 `VariantsOf` returns the variants a recipe accepts. Use it to type the

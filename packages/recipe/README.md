@@ -25,7 +25,7 @@ package to create recipes for other values.
 npm install @lynstack/recipe
 ```
 
-Requires TypeScript 5.4 or newer for its types, and Node.js 16.9, Bun 1.0,
+Requires TypeScript 5.9 or newer for its types, and Node.js 16.9, Bun 1.0,
 Deno 2.0, or another ES2022 runtime. It ships as an ES module only.
 
 ## Usage
