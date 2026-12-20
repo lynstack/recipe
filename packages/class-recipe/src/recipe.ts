@@ -117,8 +117,9 @@ type RecipeProps<Variants, DefaultedName extends keyof Variants> = Simplify<
 type Recipe<Props, Composition = unknown> = RecipeFunction<Props, string> & {
   /**
    * The names of the recipe's variants, in the order of
-   * `Object.keys(config.variants)`. Use it to split a component's props into
-   * the recipe's variants and the rest.
+   * `Object.keys(config.variants)`, after those of the recipes it composes.
+   * Use it to split a component's props into the recipe's variants and the
+   * rest.
    */
   readonly variantKeys: readonly VariantKey<Props>[];
   /**
@@ -173,7 +174,8 @@ type CreateRecipe = <
 
 /**
  * Returns a `createRecipe` whose recipes combine their classes with
- * `options.join` and cache them unless `options.cache` is false.
+ * `options.joinClasses` and cache them as `options.cache` says, unless
+ * their config sets `cache`.
  */
 function makeCreateRecipe(options: BuildOptions): CreateRecipe;
 
@@ -205,8 +207,9 @@ function makeCreateRecipe(options: BuildOptions): unknown {
  * Creating the recipe throws a `TypeError` for a config with the wrong
  * shape, such as one without `variants`. It warns once, with
  * `console.warn`, about a default or a compound variant that names a
- * variant or an option that the config does not declare: such a name adds
- * no classes.
+ * variant or an option that neither the config nor the recipes it composes
+ * declare, which adds no classes, and about a property of the config that the
+ * recipe does not read.
  *
  * A recipe composes the recipes listed in its config's `composes` as if
  * their configs and its own were one: their base classes first, then the

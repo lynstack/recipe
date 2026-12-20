@@ -57,12 +57,15 @@ and JavaScript checks none. The recipe adds no classes for such a name:
 
 - A default of an undeclared variant is ignored.
 - A default option that its variant does not declare selects no option,
-  so a call that leaves the variant out adds no classes for it. The
-  recipe's `defaultVariants` still lists that option as written.
+  so a call that leaves the variant out adds no classes for it. This
+  holds even when a recipe it composes gives a valid default, or when the
+  variant is boolean, and such a call is not cached. The recipe's
+  `defaultVariants` still lists that option as written.
 - A compound variant's condition on an undeclared variant never matches.
   An undeclared option in its list is ignored, so a condition left
   without a declared option never matches either.
-- In `sva`, classes for a slot that `slots` does not name are ignored.
+- In `sva`, classes for a slot that neither `slots` nor the slot recipes it
+  composes name are ignored.
 
 When it is created, the recipe warns about each such name with
 `console.warn`, in one message:
@@ -145,11 +148,11 @@ or use a join such as `twMerge` (see
 
 ## Listing the variants
 
-| Property          | Type                                    | Description                                                     |
-| ----------------- | --------------------------------------- | --------------------------------------------------------------- |
-| `variantKeys`     | A readonly array of variant names       | The names of the variants, in the order of `variants`.          |
-| `variantOptions`  | An object of readonly arrays of strings | For each variant, the names of its options.                     |
-| `defaultVariants` | An object of strings                    | For each variant that may be left out, the option it uses then. |
+| Property          | Type                                    | Description                                                                                    |
+| ----------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `variantKeys`     | A readonly array of variant names       | The names of the variants, in the order of `variants`, after those of the recipes it composes. |
+| `variantOptions`  | An object of readonly arrays of strings | For each variant, the names of its options.                                                    |
+| `defaultVariants` | An object of strings                    | For each variant that may be left out, the option it uses then.                                |
 
 <EvaluatedCode name="class-recipe/cva/listing" />
 

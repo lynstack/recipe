@@ -18,7 +18,8 @@ The inferred props follow these rules:
   an option whose name is a number, written without quotes, accepts the
   number and the string.
 - A compound variant or a default that names an undeclared variant or
-  option is a type error, and so is a slot that `slots` does not name.
+  option is a type error, and so is a slot that neither `slots` nor
+  the slot recipes it composes name.
 
 ```ts
 import { cva } from "@lynstack/class-recipe";

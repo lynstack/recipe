@@ -55,8 +55,9 @@ recipe caches its result. See
 ## Kind
 
 How a recipe turns the values of a selection into its result: the
-functions `initial`, `reduce`, and optionally `combine` and `finish`, and
-whether to cache. `createRecipeKind` and `createSlotRecipeKind` take one.
+functions `initial`, `reduce`, and optionally `combine` and `finish`,
+whether to cache, and how configs name and check its values (`valueName`
+and `valueCheck`). `createRecipeKind` and `createSlotRecipeKind` take one.
 See [Recipe kinds](/recipe/recipe/recipe-kinds/).
 
 ## Option

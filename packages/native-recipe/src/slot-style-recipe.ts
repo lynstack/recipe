@@ -165,8 +165,9 @@ type SlotStyleRecipe<Props, Styles, Composition = unknown> = KindRecipe<
  * Creating the slot recipe throws a `TypeError` for a config with the
  * wrong shape, such as one without `variants`. It warns once, with
  * `console.warn`, about a default, a compound variant, or a style that
- * names a variant, an option, or a slot that the config does not declare:
- * such a name adds no style.
+ * names a variant, an option, or a slot that neither the config nor the
+ * slot recipes it composes declare, which adds no style, and about a
+ * property of the config that the recipe does not read.
  *
  * A slot recipe composes the slot recipes listed in `composes` as a recipe
  * composes recipes, and has the slots of each, theirs first.

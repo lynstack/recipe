@@ -48,15 +48,16 @@ The option a variant uses when a call leaves it out. You set it in
 
 ## Required variant
 
-A variant without a default. Every call must choose it, or TypeScript
+A variant without a default that is not a
+[boolean variant](#boolean-variant). Every call must choose it, or TypeScript
 reports an error. See
 [Variants](/recipe/native-recipe/variants/#required-and-default-variants).
 
 ## Boolean variant
 
-A variant with an option named `true` or `false`. It accepts the booleans
-`true` and `false`. If it has no other options, it is optional and `false`
-by default. See [Variants](/recipe/native-recipe/variants/#boolean-variants).
+A variant whose only options are `true` and `false`; declaring one of them
+is enough. It accepts the booleans, and it is optional and `false` by
+default. See [Variants](/recipe/native-recipe/variants/#boolean-variants).
 
 ## Compound variant
 

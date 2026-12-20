@@ -91,7 +91,8 @@ type BadgeProps = VariantsOf<typeof badge>; // also works on themed recipes
 - A variant without a default is required; one in `defaultVariants` may
   be left out.
 - A variant with an option named `"true"` or `"false"` accepts booleans.
-  A variant with only `"true"` is optional and `false` by default.
+  When it has no other options, whether it declares one of the two or
+  both, it is optional and `false` by default.
 - A compound variant matches after defaults apply, takes one option or a
   list of options for each variant it names, and adds its style after
   the variants' styles.

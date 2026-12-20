@@ -125,8 +125,9 @@ type SlotRecipe<
 > = RecipeFunction<Props, SlotClassNames<Slot>> & {
   /**
    * The names of the recipe's variants, in the order of
-   * `Object.keys(config.variants)`. Use it to split a component's props into
-   * the recipe's variants and the rest.
+   * `Object.keys(config.variants)`, after those of the recipes it composes.
+   * Use it to split a component's props into the recipe's variants and the
+   * rest.
    */
   readonly variantKeys: readonly VariantKey<Props>[];
   /**
@@ -186,7 +187,8 @@ type CreateSlotRecipe = <
 
 /**
  * Returns a `createSlotRecipe` whose recipes combine their classes with
- * `options.join` and cache them unless `options.cache` is false.
+ * `options.joinClasses` and cache them as `options.cache` says, unless
+ * their config sets `cache`.
  */
 function makeCreateSlotRecipe(options: BuildOptions): CreateSlotRecipe;
 
@@ -211,9 +213,9 @@ function makeCreateSlotRecipe(options: BuildOptions): unknown {
  *
  * Every declared slot is present in the result, as `""` when it has no
  * classes. Variants, defaults, undeclared options and slots, which add no
- * classes, the `TypeError` for a config with the wrong shape, the warning
- * about undeclared names, and the `variantKeys`, `variantOptions`, and
- * `defaultVariants` properties are as in {@link createRecipe}.
+ * classes, the `TypeError` for a config with the wrong shape, the warnings
+ * about undeclared names and unread properties, and the `variantKeys`,
+ * `variantOptions`, and `defaultVariants` properties are as in {@link createRecipe}.
  *
  * A slot recipe composes the slot recipes listed in `composes` as a recipe
  * composes recipes, and has the slots of each, theirs first.

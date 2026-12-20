@@ -171,7 +171,7 @@ They are frozen, and typed with the names of the variants and options:
 
 | Property          | What it holds                                                                                                                                                                                                                           |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variantKeys`     | The names of the variants, in the order of `variants`.                                                                                                                                                                                  |
+| `variantKeys`     | The names of the variants, in the order of `variants`, after those of the recipes it composes.                                                                                                                                          |
 | `variantOptions`  | For each variant, the names of its options, as strings. Integer names come first, in ascending order; then `"false"` and `"true"`, for a variant that declares either one; then the other names, in the order the config declares them. |
 | `defaultVariants` | For each variant that may be left out, the option it uses then, as a string: its default, or `"false"` for a boolean variant.                                                                                                           |
 

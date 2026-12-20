@@ -82,17 +82,17 @@ the accumulator in place, as `Object.assign` does in `styleKind`.
 ## The result
 
 The result is a frozen object of each slot's result, keyed by slot name in
-the order of `slots`. Values of slots that `slots` does not name are
-ignored. With the cache, a slot recipe builds the result once for each
-declared selection, and returns the same object, with the same result for
-each slot, to every call with the same variants (see
+the order of `slots`, after the slots of the slot recipes it composes.
+Values of any other slot are ignored. With the cache, a slot recipe builds
+the result once for each declared selection, and returns the same object,
+with the same result for each slot, to every call with the same variants (see
 [Caching](/recipe/recipe/caching/)).
 
 ## Types
 
-A slot recipe infers its slot names from `slots`. A value for a slot that
-`slots` does not name is a type error, and the result is typed with the
-slot names:
+A slot recipe infers its slot names from `slots` and from the slot recipes
+it composes. A value for any other slot is a type error, and the result is
+typed with the slot names:
 
 ```ts
 const { title } = card({ tone: "dark" }); // title: Style

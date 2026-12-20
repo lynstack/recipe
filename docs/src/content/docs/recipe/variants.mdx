@@ -99,9 +99,9 @@ Compound variants apply after the values of the options, in the order of
 A recipe lists its variants in three frozen properties, so that a
 component or a library can read them without the config:
 
-- `variantKeys`, the names of its variants, in the order of `variants`.
-  Use it to split a component's props into the recipe's variants and the
-  rest.
+- `variantKeys`, the names of its variants, in the order of `variants`,
+  after those of the recipes it composes. Use it to split a component's
+  props into the recipe's variants and the rest.
 - `variantOptions`, the names of the options of each variant, as strings,
   in the order in which the recipe
   [numbers them](/recipe/recipe/how-it-works/#when-a-recipe-is-created):

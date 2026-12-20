@@ -205,7 +205,7 @@ interface ThemedRecipeCreators<Theme extends object> {
  * as the recipes of `createStyleRecipe` and `createSlotStyleRecipe` do. A
  * theme that is no longer referenced is released with its recipe. The
  * first call with each theme also throws a `TypeError` for a config with
- * the wrong shape, and warns about names the config does not declare.
+ * the wrong shape, and warns about what those two functions warn about.
  *
  * A config function reads the theme being built from `themeToken`, as in
  * `() => ({ base: { gap: themeToken.gap } })`, which an editor completes

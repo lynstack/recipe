@@ -51,7 +51,8 @@ in `defaultVariants`. See
 
 ## Required variant
 
-A variant without a default. TypeScript reports an error when a call
+A variant without a default that is not a
+[boolean variant](#boolean-variant). TypeScript reports an error when a call
 leaves it out. See
 [Required and default variants](/recipe/class-recipe/variants/#required-and-default-variants).
 

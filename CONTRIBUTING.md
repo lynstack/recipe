@@ -462,7 +462,9 @@ branch, which CI checks as it checks `main`:
 
 1. Create `next` from `main`, and run `pnpm changeset pre enter next`
    there, which makes `pnpm release:version` write versions such as
-   `2.0.0-next.0`.
+   `2.0.0-next.0`. Until `pre exit`, that command moves the changesets it
+   applies to `.changeset/pre` instead of deleting them: leave them there,
+   since the stable version lists them again.
 2. Release a prerelease from `next` as a version is released from `main`,
    with a tag such as `v2.0.0-next.0`. It goes to the npm tag `next`, so
    that `npm install` keeps installing the latest stable version.

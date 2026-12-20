@@ -173,6 +173,16 @@ classNames.root; // => "flex gap-3 rounded-lg border p-4 border-red-200 bg-red-5
 classNames.icon; // => "size-5 shrink-0 text-red-600"
 ```
 
+A compound variant of `sva` takes `classNames`, keyed by slot name, where
+one of `cva` takes `className`, such as in a slot recipe with the variants
+`tone` and `size`:
+
+```ts
+compoundVariants: [
+  { variants: { tone: "danger", size: "md" }, classNames: { root: "shadow" } },
+],
+```
+
 ### Compose a shared recipe instead of copying its config
 
 When several components share classes and variants, such as every form

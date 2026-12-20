@@ -66,8 +66,12 @@ type CreateKindRecipe<Value, Result, ValueName extends string = "value"> = <
  * `variants`, throws a `TypeError` that names what is wrong. Creating a
  * recipe also warns once, with `console.warn`, about a default or a
  * compound variant's condition that names a variant or an option that no
- * config of the recipe declares. Such a default is ignored. A condition on
- * such a variant never matches, and such an option in a condition's list
+ * config of the recipe declares, and about a property of the config that a
+ * recipe does not read. A default of such a variant is ignored. A default
+ * that is such an option still replaces the default of a composed recipe
+ * and the `false` of a boolean variant: a selection that leaves the variant
+ * out then gets no value for it, and its result is not cached. A condition
+ * on such a variant never matches, and such an option in a condition's list
  * of options is ignored.
  *
  * With the cache, a recipe builds the result of each declared selection

@@ -52,7 +52,7 @@ shows them.
 | `ThemedStyleRecipeOf`      | `Config`, `Composed`                                                 | The type of the themed recipe that a config function of type `Config`, which takes the theme as its typed parameter, returns.      | [Exporting recipes](/recipe/native-recipe/exporting-recipes/#themed-recipes)                                |
 | `ThemedSlotStyleRecipeOf`  | `Config`, `Composed`                                                 | The type of the themed slot recipe that a config function of type `Config`, which takes the theme as its typed parameter, returns. | [Exporting recipes](/recipe/native-recipe/exporting-recipes/#themed-recipes)                                |
 | `VariantSelection`         | `Variants`, `DefaultedName`                                          | The variants a selection names, with the optional ones marked optional.                                                            | [Variants](/recipe/native-recipe/variants/#required-and-default-variants)                                   |
-| `VariantOption`            | `Options`                                                            | The values accepted for one variant: its option names, numbers for number names, and booleans for a boolean variant.               | [Variants](/recipe/native-recipe/variants/#boolean-variants)                                                |
+| `VariantOption`            | `Options`                                                            | The values accepted for one variant: its option names, numbers for number names, and booleans for `true` and `false`.              | [Variants](/recipe/native-recipe/variants/#boolean-variants)                                                |
 | `DefaultVariants`          | `Variants`, `DefaultedName`                                          | The option each variant with a default uses when a selection leaves it out.                                                        | [Variants](/recipe/native-recipe/variants/#required-and-default-variants)                                   |
 | `CompoundCondition`        | `Variants`                                                           | The condition of a compound variant: the options it matches for each variant it names.                                             | [Variants](/recipe/native-recipe/variants/#compound-variants)                                               |
 | `RecipeFunction`           | `Props`, `Result`                                                    | A function that takes a selection, whose argument is optional when every variant is.                                               | [createStyleRecipe](/recipe/native-recipe/create-style-recipe/#the-result)                                  |
@@ -64,9 +64,9 @@ shows them.
 | `ComposableKindSlotRecipe` | `Value`                                                              | Any slot recipe that a slot recipe's `composes` accepts; use `ComposableKindSlotRecipe<NativeStyle>`.                              | [Exporting and wrapping recipes](/recipe/native-recipe/exporting-recipes/#when-the-configs-compose-recipes) |
 
 The `Composition` parameter carries, in the types only, what a recipe
-passes on to the recipes that compose it. The last six types come from
-`@lynstack/recipe`, which native-recipe re-exports so that you need not
-install it. `KindRecipe` and `RecipeComposition` are part of the type of
+passes on to the recipes that compose it. The types from
+`VariantSelection` to the end of the table come from `@lynstack/recipe`,
+which native-recipe re-exports so that you need not install it. `KindRecipe` and `RecipeComposition` are part of the type of
 a recipe, so a module that emits declarations names them through
 native-recipe. `ComposedVariants`, `ComposableKindRecipe`, and
 `ComposableKindSlotRecipe` type a function whose configs compose recipes

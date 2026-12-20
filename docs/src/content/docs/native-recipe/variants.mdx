@@ -49,12 +49,14 @@ avatar({ shape: "square" });
 
 ## Boolean variants
 
-A variant with an option named `true` or `false` is a boolean variant. It
-takes the booleans `true` and `false`, as well as the strings.
+A variant whose only options are `true` and `false` is a boolean variant.
+It is optional, and its default is `false`. It takes the booleans `true`
+and `false`, as well as the strings. If you declare only one of the two
+options, the recipe adds the other one, without a style.
 
-If you declare only `true`, the recipe adds an empty `false` option. If
-the variant has only these two options, it is optional, and its default
-is `false`.
+A variant that has other options too, such as `true` and `loading`, also
+takes the booleans, but it is not a boolean variant: it is required unless
+you give it a default.
 
 <RecipeExample
   name="native-recipe/variants/input"

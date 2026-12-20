@@ -65,21 +65,23 @@ changes does not need a recipe: keep it in `StyleSheet.create` (see
 ### Names the config does not declare
 
 A default or a compound variant can name a variant or an option that the
-config does not declare, such as a misspelled one. TypeScript rejects it
-in a config written in the call. A config declared before the call can
-let some through (see
+config and the recipes it composes do not declare, such as a misspelled
+one. TypeScript rejects it in a config written in the call. A config
+declared before the call can let some through (see
 [A config declared before the call](/recipe/native-recipe/typescript/#a-config-declared-before-the-call)),
 and JavaScript checks none. The recipe then adds no style for that name:
 
 - A default of an undeclared variant is ignored.
 - A default option that its variant does not declare selects no option,
-  so a call that leaves the variant out adds no style for it. The
-  recipe's `defaultVariants` still lists that option as written.
+  so a call that leaves the variant out adds no style for it. This
+  holds even when a recipe it composes gives a valid default, or when the
+  variant is boolean, and such a call is not cached. The recipe's
+  `defaultVariants` still lists that option as written.
 - A compound variant's condition on an undeclared variant never matches.
   An undeclared option in its list is ignored, so a condition left
   without a declared option never matches either.
-- In a slot recipe, a style for a slot that `slots` does not name is
-  ignored.
+- In a slot recipe, a style for a slot that neither `slots` nor the slot
+  recipes it composes name is ignored.
 
 When it is created, the recipe warns about each such name with
 `console.warn`, in one message:
@@ -161,11 +163,11 @@ component, so that its cache lasts.
 A recipe has three frozen properties that list its variants. They are
 typed with the names of its variants and options.
 
-| Property          | Description                                                                                                                                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variantKeys`     | The names of the variants, in the order of `variants`.                                                                                                                                                     |
-| `variantOptions`  | The options of each variant, as strings. The order: integer names first, from smallest to largest; then `"false"` and `"true"` for a boolean variant; then the other names, in the order you declare them. |
-| `defaultVariants` | The option, as a string, that each optional variant uses when a call leaves it out: its default, or `"false"` for a boolean variant.                                                                       |
+| Property          | Description                                                                                                                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variantKeys`     | The names of the variants, in the order of `variants`, after those of the recipes it composes.                                                                                                                               |
+| `variantOptions`  | The options of each variant, as strings. The order: integer names first, from smallest to largest; then `"false"` and `"true"`, for a variant that declares either one; then the other names, in the order you declare them. |
+| `defaultVariants` | The option, as a string, that each optional variant uses when a call leaves it out: its default, or `"false"` for a boolean variant.                                                                                         |
 
 <EvaluatedCode name="native-recipe/create-style-recipe/listing" />
 

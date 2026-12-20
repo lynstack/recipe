@@ -182,8 +182,9 @@ type StyleRecipe<Props, Style, Composition = unknown> = KindRecipe<
  * Creating the recipe throws a `TypeError` for a config with the wrong
  * shape, such as one without `variants`. It warns once, with
  * `console.warn`, about a default or a compound variant that names a
- * variant or an option that the config does not declare: such a name adds
- * no style.
+ * variant or an option that neither the config nor the recipes it composes
+ * declare, which adds no style, and about a property of the config that the
+ * recipe does not read.
  *
  * A recipe composes the recipes listed in its config's `composes` as if
  * their configs and its own were one: their base styles first, then the

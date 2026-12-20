@@ -43,8 +43,10 @@ A join function receives the class strings in order of precedence, lowest
 first, and returns the class name: any
 `(...classNames: readonly string[]) => string` works. It always receives at
 least one class string, and never an empty one. A recipe calls it once for
-each declared selection and caches the result, then again for each call
-that passes `className` or `classNames`, or an undeclared option (see
+each declared selection and caches the result. It calls it once more for
+each class name and the classes that `className` or `classNames` adds to
+it, and keeps the results used last. Only a call with an undeclared option,
+or without the cache, calls it every time (see
 [How it works](/recipe/class-recipe/how-it-works/#the-join-function)).
 
 A class string may hold several classes, separated by spaces, and the join

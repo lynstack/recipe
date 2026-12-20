@@ -245,7 +245,8 @@ size of its config.
 | `defaultVariants`  | Optional. The option each variant uses when a selection leaves it out.                      |
 | `cache`            | Optional. Whether the recipe caches its results. Defaults to the kind's `cache`.            |
 
-A value for a slot that `slots` does not name is a type error. See
+A value for a slot that neither `slots` nor the slot recipes it composes
+name is a type error. See
 [Slot recipes](/recipe/recipe/slot-recipes/).
 
 A slot named after a property that every object has, such as `toString`
@@ -287,8 +288,9 @@ and not in untyped code. A call of the recipe then ignores the name:
   `defaultVariants` leaves it out.
 - A default option that its variant does not declare selects no option: a
   call that leaves the variant out adds no value for it, not even a
-  boolean variant's `false`. The recipe's `defaultVariants` still lists
-  that option as written.
+  boolean variant's `false` or the default of a recipe it composes, and its
+  result is not cached. The recipe's `defaultVariants` still lists that
+  option as written.
 - A compound variant's condition on an undeclared variant never matches.
   An undeclared option in its list is ignored, so a condition left
   without a declared option never matches either.
