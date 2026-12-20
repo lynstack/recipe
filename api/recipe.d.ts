@@ -5,7 +5,7 @@ type NumberOption<Options> = Extract<keyof Options, number>;
 type BooleanOption<Name extends string> = [Extract<Name, BooleanName>] extends [never] ? never : "true" | "false" | boolean;
 type BooleanVariantName<Variants> = { [Name in keyof Variants]: [OptionName<Variants[Name]>] extends [never] ? never : [OptionName<Variants[Name]>] extends [BooleanName] ? Name : never; }[keyof Variants];
 type VariantOption<Options> = [Options] extends [unknown] ? OptionName<Options> | NumberOption<Options> | BooleanOption<OptionName<Options>> : never;
-type VariantSelection<Variants, DefaultedName extends keyof Variants> = Simplify<{ readonly [Name in Exclude<keyof Variants, DefaultedName | BooleanVariantName<Variants>>]: VariantOption<Variants[Name]>; } & { readonly [Name in DefaultedName | BooleanVariantName<Variants>]?: VariantOption<Variants[Name]> | undefined; }>;
+type VariantSelection<Variants, DefaultedName extends keyof Variants> = string extends keyof Variants ? Readonly<Record<string, string | undefined>> : Simplify<{ readonly [Name in Exclude<keyof Variants, DefaultedName | BooleanVariantName<Variants>>]: VariantOption<Variants[Name]>; } & { readonly [Name in DefaultedName | BooleanVariantName<Variants>]?: VariantOption<Variants[Name]> | undefined; }>;
 type DefaultVariants<Variants, DefaultedName extends keyof Variants> = { readonly [Name in DefaultedName]: VariantOption<NoInfer<Variants>[Name]>; };
 type CompoundCondition<Variants> = { readonly [Name in keyof Variants]?: VariantOption<Variants[Name]> | readonly VariantOption<Variants[Name]>[] | undefined; };
 type RecipeFunction<Props, Result> = Partial<Props> extends Props ? (props?: Props) => Result : (props: Props) => Result;

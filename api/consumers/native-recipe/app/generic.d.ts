@@ -20,4 +20,6 @@ declare function withFooter<const Base extends ComposableKindSlotRecipe<NativeSt
         readonly borderStyle: "solid";
     };
 }, readonly [], never, readonly [Base]>>;
-export { define, defineComposed, defineSlots, withFooter };
+/** The style of variants that are not known in advance, as a CMS gives them. */
+declare function styleOfAny(variants: StyleRecipeVariants, size?: string): NativeStyle;
+export { define, defineComposed, defineSlots, styleOfAny, withFooter };

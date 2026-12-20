@@ -44,7 +44,9 @@ type VariantOption<Options> = [Options] extends [unknown]
 /**
  * The variants a selection names. A variant with a default may be omitted,
  * and so may a boolean variant, whose only options are `"true"` and
- * `"false"`; any other variant is required.
+ * `"false"`; any other variant is required. When the variant names are not
+ * known at compile time, any variant may be named, by an option's name, or
+ * omitted.
  *
  * @typeParam Variants - The variant definitions, keyed by variant name.
  * @typeParam DefaultedName - The names of the variants that have a default.
@@ -52,19 +54,21 @@ type VariantOption<Options> = [Options] extends [unknown]
 type VariantSelection<
   Variants,
   DefaultedName extends keyof Variants,
-> = Simplify<
-  {
-    readonly [
-      Name in Exclude<
-        keyof Variants,
-        DefaultedName | BooleanVariantName<Variants>
-      >
-    ]: VariantOption<Variants[Name]>;
-  } & {
-    readonly [Name in DefaultedName | BooleanVariantName<Variants>]?:
-      VariantOption<Variants[Name]> | undefined;
-  }
->;
+> = string extends keyof Variants
+  ? Readonly<Record<string, string | undefined>>
+  : Simplify<
+      {
+        readonly [
+          Name in Exclude<
+            keyof Variants,
+            DefaultedName | BooleanVariantName<Variants>
+          >
+        ]: VariantOption<Variants[Name]>;
+      } & {
+        readonly [Name in DefaultedName | BooleanVariantName<Variants>]?:
+          VariantOption<Variants[Name]> | undefined;
+      }
+    >;
 
 /**
  * The option each defaulted variant uses when a selection leaves it out.

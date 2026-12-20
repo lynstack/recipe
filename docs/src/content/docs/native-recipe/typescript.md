@@ -189,7 +189,7 @@ card({ size: "lg" });
 When the names cannot be known, as in a function that passes on a config
 it received, type the variants as `StyleRecipeVariants` or
 `SlotStyleRecipeVariants`. A recipe then accepts any variant name, with
-its option named by a string, and does not check the slots or style
+its option named by a string, or none, and does not check the slots or style
 properties of the variants' styles:
 
 ```ts

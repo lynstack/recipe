@@ -8,6 +8,7 @@ import type {
 import type { StyleRecipe, StyleRecipeVariants } from "./style-recipe.js";
 import { createSlotStyleRecipe } from "./slot-style-recipe.js";
 import { createStyleRecipe } from "./style-recipe.js";
+import { createThemedRecipes } from "./themed-recipes.js";
 
 /** Any recipe, as the docs type it for a function that reads it. */
 type AnyRecipe = ((props: never) => NativeStyle) &
@@ -63,5 +64,40 @@ describe("a slot recipe whose slots are declared without as const", () => {
     expectTypeOf(slots).toEqualTypeOf<string[]>();
 
     expect(styles).toStrictEqual({ root: { padding: 8 }, title: {} });
+  });
+});
+
+describe("a recipe whose variant names are not known at compile time", () => {
+  const absent: string | undefined = [""].at(1);
+  const variants: StyleRecipeVariants = { size: { sm: { height: 32 } } };
+  const slotVariants: SlotStyleRecipeVariants = {
+    size: { sm: { root: { height: 32 } } },
+  };
+  const { createStyleRecipe: createThemed } = createThemedRecipes<object>();
+
+  it("takes any variant by an option name, or none", () => {
+    const box = createStyleRecipe({ variants });
+
+    expect(box()).toStrictEqual({});
+    expect(box({ size: absent })).toStrictEqual({});
+    expect(box({ size: "sm", tone: "x" })).toStrictEqual({ height: 32 });
+  });
+
+  it("takes any variant by an option name, or none, with slots", () => {
+    const wideCard = createSlotStyleRecipe({
+      slots: ["root"],
+      variants: slotVariants,
+    });
+
+    expect(wideCard()).toStrictEqual({ root: {} });
+    expect(wideCard({ size: absent })).toStrictEqual({ root: {} });
+    expect(wideCard({ size: "sm" })).toStrictEqual({ root: { height: 32 } });
+  });
+
+  it("takes any variant by an option name, or none, with a theme", () => {
+    const box = createThemed(() => ({ variants }));
+
+    expect(box({})).toStrictEqual({});
+    expect(box({}, { size: "sm" })).toStrictEqual({ height: 32 });
   });
 });

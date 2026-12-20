@@ -428,3 +428,30 @@ describe(cva, () => {
     );
   });
 });
+
+describe("a recipe with variant names not known at compile time", () => {
+  const variants: RecipeVariants = { size: { sm: "p-2" } };
+  const recipe = createRecipe({ base: "flex", variants });
+  const absent: string | undefined = [""].at(1);
+
+  it("takes no variant, or one that may be undefined", () => {
+    expect(recipe()).toBe("flex");
+    expect(recipe({ size: absent })).toBe("flex");
+  });
+
+  it("takes any variant name, an option name, and a className", () => {
+    expect(recipe({ size: "sm", tone: "x", className: "m-1" })).toBe(
+      "flex p-2 m-1",
+    );
+    expect(recipe({ className: absent })).toBe("flex");
+
+    expectTypeOf<VariantsOf<typeof recipe>>().toEqualTypeOf<
+      Readonly<Record<string, string | undefined>>
+    >();
+  });
+
+  it("rejects an option that is not a string", () => {
+    // @ts-expect-error an option is named by a string
+    expect(recipe({ size: 1 })).toBe("flex");
+  });
+});

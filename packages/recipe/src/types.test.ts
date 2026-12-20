@@ -298,3 +298,29 @@ describe("the kind of a recipe", () => {
     );
   });
 });
+
+/** Lists the variants that a selection of unknown variants names. */
+function render(
+  selection: VariantSelection<
+    Readonly<Record<string, Readonly<Record<string, string>>>>,
+    never
+  > = {},
+): readonly string[] {
+  return Object.keys(selection);
+}
+
+describe("the selection of variants whose names are not known", () => {
+  it("names any variant by a string, or none", () => {
+    expect(render()).toStrictEqual([]);
+    expect(render({ size: "sm", tone: undefined })).toStrictEqual([
+      "size",
+      "tone",
+    ]);
+
+    expectTypeOf(render)
+      .parameter(0)
+      .toEqualTypeOf<
+        Readonly<Record<string, string | undefined>> | undefined
+      >();
+  });
+});

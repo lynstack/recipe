@@ -361,7 +361,8 @@ whose variants are `Variants`. Each variant in `DefaultedName`, and each
 boolean variant, is optional; every other variant is required. Each
 accepts its `VariantOption`: the names of its options as strings, a
 number for a name that is a number, and `true` and `false` for a variant
-that declares `"true"` or `"false"`.
+that declares `"true"` or `"false"`. When the variant names are not
+literal types, it is `Readonly<Record<string, string | undefined>>`.
 
 ### `KindSelection`
 

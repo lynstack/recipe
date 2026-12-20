@@ -92,4 +92,10 @@ function withFooter<const Base extends ComposableKindSlotRecipe<NativeStyle>>(
   });
 }
 
-export { define, defineComposed, defineSlots, withFooter };
+/** The style of variants that are not known in advance, as a CMS gives them. */
+function styleOfAny(variants: StyleRecipeVariants, size?: string): NativeStyle {
+  const recipe = createStyleRecipe({ variants });
+  return size === undefined ? recipe() : recipe({ size });
+}
+
+export { define, defineComposed, defineSlots, styleOfAny, withFooter };
