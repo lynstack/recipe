@@ -7,6 +7,14 @@ published on npm and as a
 the other `@lynstack` recipe packages. Up to 1.8.1, each package had its own
 versions, tagged `native-recipe@<version>`.
 
+## 1.9.2
+
+### Patch Changes
+
+- `@lynstack/recipe`, `@lynstack/class-recipe`, and `@lynstack/native-recipe` now share one version and are released together, so their version numbers match from 1.9.2 on. The code of this version is that of the release before it.
+- Updated dependencies
+  - @lynstack/recipe@1.9.2
+
 ## 1.8.1 — 2026-10-10
 
 ### Changed

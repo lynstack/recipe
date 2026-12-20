@@ -6,6 +6,14 @@ tagged `v<version>`, with the same version of
 the other `@lynstack` recipe packages. Up to 1.7.3, each package had its own
 versions, tagged `class-recipe@<version>`.
 
+## 1.9.2
+
+### Patch Changes
+
+- `@lynstack/recipe`, `@lynstack/class-recipe`, and `@lynstack/native-recipe` now share one version and are released together, so their version numbers match from 1.9.2 on. The code of this version is that of the release before it.
+- Updated dependencies
+  - @lynstack/recipe@1.9.2
+
 ## 1.7.3 — 2026-10-10
 
 ### Fixed
