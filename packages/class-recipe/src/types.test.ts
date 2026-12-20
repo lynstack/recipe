@@ -260,6 +260,15 @@ describe("the type of the recipe of a config", () => {
     >().toEqualTypeOf(createRecipe({ ...badgeConfig, composes: [pill] }));
   });
 
+  it("is not that of a slot recipe without the default of the config", () => {
+    const { defaultVariants, ...look } = lookConfig;
+    // @ts-expect-error: the slot recipe gives size no default.
+    const bare: SlotRecipeOf<typeof lookConfig> = createSlotRecipe(look);
+
+    expect(defaultVariants).toStrictEqual({ size: "md" });
+    expect(bare()).toStrictEqual({ root: "border" });
+  });
+
   it("is the type of the slot recipe that sva returns for it", () => {
     const look: SlotRecipeOf<typeof lookConfig> = createSlotRecipe(lookConfig);
 

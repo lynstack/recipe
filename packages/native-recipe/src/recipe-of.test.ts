@@ -41,6 +41,23 @@ const searchConfig = {
 } as const;
 
 describe("the type of the recipe of a config", () => {
+  it("is not that of a recipe without the default of the config", () => {
+    const { defaultVariants: boxDefaults, ...box } = boxConfig;
+    const { defaultVariants: fieldDefaults, ...field } = fieldConfig;
+    // @ts-expect-error: the recipe gives size no default.
+    const bareBox: StyleRecipeOf<typeof boxConfig> = createStyleRecipe(box);
+    // @ts-expect-error: the slot recipe gives size no default.
+    const bareField: SlotStyleRecipeOf<typeof fieldConfig> =
+      createSlotStyleRecipe(field);
+
+    expect([boxDefaults, fieldDefaults]).toStrictEqual([
+      { size: "md" },
+      { size: "md" },
+    ]);
+    expect(bareBox.defaultVariants).toStrictEqual({});
+    expect(bareField.defaultVariants).toStrictEqual({});
+  });
+
   it("is the type of the recipe that createStyleRecipe returns for it", () => {
     const box: StyleRecipeOf<typeof boxConfig> = createStyleRecipe(boxConfig);
 

@@ -56,6 +56,19 @@ describe("the themeToken of createThemedRecipes", () => {
     });
   });
 
+  it("returns the same recipe of the theme being built", () => {
+    const recipes: unknown[] = [];
+    const icon = createStyleRecipe(() => {
+      recipes.push(button.withTheme(themeToken), button.withTheme(themeToken));
+      return { variants: {} };
+    });
+
+    expect(icon(dark)).toStrictEqual({});
+    expect(recipes).toHaveLength(2);
+    expect(recipes[0]).toBe(button.withTheme(dark));
+    expect(recipes[1]).toBe(recipes[0]);
+  });
+
   it("spreads and lists the properties of the theme", () => {
     const field = createSlotStyleRecipe(() => ({
       slots: ["root"],

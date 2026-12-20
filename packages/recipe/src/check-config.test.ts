@@ -164,6 +164,17 @@ describe("a slot recipe's config from untyped code", () => {
     );
   });
 
+  it("accepts a compound variant without a value, which adds nothing", () => {
+    const card = listSlotRecipe({
+      slots: ["root"],
+      variants: { size: { sm: { root: "a" } } },
+      // @ts-expect-error: a compound variant has a value.
+      compoundVariants: [{ variants: { size: "sm" } }],
+    });
+
+    expect(card({ size: "sm" })).toStrictEqual({ root: ["a"] });
+  });
+
   it("accepts a slot recipe without a base or values for every slot", () => {
     const card = listSlotRecipe({
       slots: ["root", "title"],
@@ -299,9 +310,9 @@ describe("a kind that checks its values", () => {
     expect(card({ size: "sm" })).toStrictEqual({ root: ["p-2"], title: [] });
     expect(() =>
       classSlotRecipe({
-        slots: ["root"],
-        // @ts-expect-error: the value of a slot is a string.
-        variants: { size: { sm: { root: 1 } } },
+        slots: ["root", "title"],
+        // @ts-expect-error: the value of every slot is a string.
+        variants: { size: { sm: { root: "p-2", title: 1 } } },
       }),
     ).toThrow(
       new TypeError(

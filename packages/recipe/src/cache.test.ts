@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { KindVariants } from "./recipe-config.js";
 import { createRecipeKind } from "./recipe-kind.js";
 import { createSlotRecipeKind } from "./slot-recipe-kind.js";
 
@@ -173,6 +174,37 @@ describe("the cache of a recipe", () => {
     expect(first({ size: "sm" })).toStrictEqual(["a"]);
     expect(second({ size: "sm" })).toStrictEqual(["b"]);
     expect(builds()).toBe(2);
+  });
+
+  it("keeps the result of every selection apart", () => {
+    const variants: KindVariants<string> = {
+      size: { sm: "sm", lg: "lg" },
+      wide: { on: "on" },
+      tone: { neutral: "neutral", danger: "danger" },
+    };
+    const sizes = listRecipe({ variants });
+    const selections = ["none", "sm", "lg"].flatMap((size) =>
+      ["none", "on"].flatMap((wide) =>
+        ["none", "neutral", "danger"].map((tone) => [size, wide, tone]),
+      ),
+    );
+    const expected = selections.map((options: readonly string[]) =>
+      options.filter((option) => option !== "none"),
+    );
+    const results = (): unknown =>
+      expected.map((options: readonly string[]) =>
+        sizes({
+          size: options.find((option) => ["sm", "lg"].includes(option)),
+          tone: options.find((option) =>
+            ["neutral", "danger"].includes(option),
+          ),
+          wide: options.find((option) => option === "on"),
+        }),
+      );
+
+    expect(expected).toHaveLength(18);
+    expect(results()).toStrictEqual(expected);
+    expect(results()).toStrictEqual(expected);
   });
 
   it("caches an undefined result", () => {

@@ -170,6 +170,42 @@ describe("a config that names only what it declares", () => {
     expect(listRecipe(config)()).toBe("one c");
   });
 
+  it("does not warn about a boolean option next to others", () => {
+    const config = {
+      compoundVariants: [{ value: "c", variants: { loading: true } }],
+      defaultVariants: { loading: false },
+      variants: { loading: { false: "f", slow: "s" } },
+    } as const;
+
+    expect(warningsOf(() => listRecipe(config))).toStrictEqual([]);
+    expect(listRecipe(config)({ loading: true })).toBe("c");
+  });
+
+  it("does not warn about a default of undefined", () => {
+    const defaults: { readonly size?: "sm" } = {};
+    const { size } = defaults;
+
+    expect(warningsOfDefault(size)).toStrictEqual([]);
+  });
+
+  it("does not warn about the properties of a recipe's values", () => {
+    const styleRecipe = createRecipeKind({
+      initial: (base: object | undefined): object => ({ ...base }),
+      reduce: (style: object, value: object): object => ({
+        ...style,
+        ...value,
+      }),
+    });
+    const box = (): unknown =>
+      styleRecipe({
+        base: { color: "black" },
+        variants: { size: { sm: { width: 1 } } },
+        compoundVariants: [{ variants: { size: "sm" }, value: { height: 1 } }],
+      });
+
+    expect(warningsOf(box)).toStrictEqual([]);
+  });
+
   it("does not warn about a condition on undefined", () => {
     const config = {
       compoundVariants: [{ value: "c", variants: { size: undefined } }],
