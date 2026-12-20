@@ -60,6 +60,8 @@ function misuses(): void {
   });
   // @ts-expect-error: a recipe composes recipes, not slot recipes.
   createStyleRecipe({ composes: [card], variants: {} });
+  // @ts-expect-error: an empty object is not a recipe.
+  createStyleRecipe({ composes: [{}], variants: {} });
   themed.createStyleRecipe((theme) => ({
     variants: {
       // @ts-expect-error: a themed option checks the values of its styles.

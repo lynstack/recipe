@@ -17,11 +17,8 @@ import type {
   PropertyOfEach,
   VariantSelection,
 } from "./types.js";
-import type {
-  LooseStyleRecipe,
-  LooseStyleRecipeConfig,
-} from "./compile-style-recipe.js";
 import type { WrittenCompounds, WrittenDefaults } from "./written-config.js";
+import type { LooseStyleRecipeConfig } from "./compile-style-recipe.js";
 import { buildStyleRecipe } from "./compile-style-recipe.js";
 
 /**
@@ -276,7 +273,7 @@ function createStyleRecipe<
   >
 >;
 
-function createStyleRecipe(config: LooseStyleRecipeConfig): LooseStyleRecipe {
+function createStyleRecipe(config: LooseStyleRecipeConfig): unknown {
   return buildStyleRecipe(config);
 }
 

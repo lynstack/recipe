@@ -221,6 +221,19 @@ describe("a recipe that composes recipes", () => {
     );
   });
 
+  it("composes no empty object", () => {
+    const empty: object = {};
+
+    expect(() =>
+      // @ts-expect-error: an empty object is not a recipe.
+      listRecipe({ composes: [{}], variants: {} }),
+    ).toThrow(TypeError);
+    expect(() =>
+      // @ts-expect-error: an object is not a recipe.
+      listRecipe({ composes: [empty], variants: {} }),
+    ).toThrow(TypeError);
+  });
+
   it("rejects a recipe whose values have another type", () => {
     const sizes = sumRecipe({
       // @ts-expect-error: a sum recipe composes no list recipe.

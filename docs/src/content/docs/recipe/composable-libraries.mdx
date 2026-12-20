@@ -63,7 +63,9 @@ property, which exists in the type only. A wrapper's type carries it too:
   `DefaultedName`.
 - `Composable<RecipeComposition<…>>` marks the type of the wrapper, so
   that other recipes can compose it in turn. Without it, `composes`
-  rejects the wrapper.
+  rejects the wrapper. The mark is a required property that no recipe has
+  at runtime, so the implementation of `sv` returns `unknown`, as the
+  engine's own functions do, and its overload gives the type.
 
 ### `RecipeComposition`
 

@@ -63,7 +63,7 @@ interface RecipeComposition<Variants, DefaultedName, Value, Slots> {
   readonly slots: Slots;
 }
 type Composable<Composition> = unknown extends Composition ? unknown : {
-  readonly "~composition"?: Composition | undefined;
+  readonly "~composition": Composition | undefined;
 };
 type CompositionOf<Recipe> = Recipe extends {
   readonly "~composition"?: infer Composition;

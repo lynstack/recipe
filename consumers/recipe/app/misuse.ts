@@ -55,6 +55,8 @@ function misuses(): void {
   });
   // @ts-expect-error: a recipe composes recipes, not slot recipes.
   styleRecipe({ composes: [card], variants: {} });
+  // @ts-expect-error: an empty object is not a recipe.
+  styleRecipe({ composes: [{}], variants: {} });
 }
 
 export { card, misuses, text };

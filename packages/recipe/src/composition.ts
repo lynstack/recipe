@@ -22,7 +22,9 @@ interface RecipeComposition<Variants, DefaultedName, Value, Slots> {
 /**
  * Marks the type of a recipe that other recipes can compose, with what it
  * passes on to them, under `~composition`. The property exists in the type
- * only: a recipe never has it at runtime.
+ * only: a recipe never has it at runtime, and reading it returns
+ * `undefined`. It is required, so that only the types of recipes, never an
+ * empty object, are composable.
  *
  * @typeParam Composition - What the recipe passes on, a
  *   {@link RecipeComposition}, or `unknown` for a recipe that cannot be
@@ -30,7 +32,7 @@ interface RecipeComposition<Variants, DefaultedName, Value, Slots> {
  */
 type Composable<Composition> = unknown extends Composition
   ? unknown
-  : { readonly "~composition"?: Composition | undefined };
+  : { readonly "~composition": Composition | undefined };
 
 /** What a recipe of type `Recipe` passes on to the recipes that compose it. */
 type CompositionOf<Recipe> = Recipe extends {

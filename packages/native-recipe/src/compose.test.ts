@@ -153,6 +153,10 @@ describe("a style recipe that composes recipes", () => {
       // @ts-expect-error: a function is not a recipe.
       createStyleRecipe({ composes: [(): object => ({})], variants: {} }),
     ).toThrow(TypeError);
+    expect(() =>
+      // @ts-expect-error: an empty object is not a recipe.
+      createStyleRecipe({ composes: [{}], variants: {} }),
+    ).toThrow(TypeError);
   });
 
   it("rejects an option that no config declares", () => {
@@ -209,6 +213,13 @@ describe("a slot style recipe that composes slot style recipes", () => {
     expect(() =>
       // @ts-expect-error: a slot style recipe composes no style recipe.
       createSlotStyleRecipe({ composes: [control], slots: [], variants: {} }),
+    ).toThrow(TypeError);
+
+    const empty: object = {};
+
+    expect(() =>
+      // @ts-expect-error: an object is not a slot recipe.
+      createSlotStyleRecipe({ composes: [empty], slots: [], variants: {} }),
     ).toThrow(TypeError);
   });
 
@@ -297,6 +308,23 @@ describe("a themed recipe that composes the recipe of its theme", () => {
       readonly paddingHorizontal?: 8;
       readonly height?: 20 | 24;
     }>();
+  });
+
+  it("composes no empty object", () => {
+    const empty = themed.createStyleRecipe(() => ({
+      // @ts-expect-error: an empty object is not a recipe.
+      composes: [{}],
+      variants: {},
+    }));
+    const emptySlots = themed.createSlotStyleRecipe(() => ({
+      // @ts-expect-error: an empty object is not a slot recipe.
+      composes: [{}],
+      slots: [],
+      variants: {},
+    }));
+
+    expect(() => empty(light)).toThrow(TypeError);
+    expect(() => emptySlots(light)).toThrow(TypeError);
   });
 });
 

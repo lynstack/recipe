@@ -122,6 +122,19 @@ describe("a recipe that composes recipes", () => {
     ).toThrow(TypeError);
   });
 
+  it("composes no empty object", () => {
+    const empty: object = {};
+
+    expect(() =>
+      // @ts-expect-error: an empty object is not a recipe.
+      cva({ composes: [{}], variants: {} }),
+    ).toThrow(TypeError);
+    expect(() =>
+      // @ts-expect-error: an object is not a recipe.
+      cva({ composes: [empty], variants: {} }),
+    ).toThrow(TypeError);
+  });
+
   it("rejects an option that no config declares", () => {
     const recipe = cva({
       composes: [control],
@@ -166,6 +179,19 @@ describe("a slot recipe that composes slot recipes", () => {
     expect(() =>
       // @ts-expect-error: a slot recipe composes no recipe without slots.
       createSlotRecipe({ composes: [control], slots: [], variants: {} }),
+    ).toThrow(TypeError);
+  });
+
+  it("composes no empty object", () => {
+    const empty: object = {};
+
+    expect(() =>
+      // @ts-expect-error: an empty object is not a slot recipe.
+      sva({ composes: [{}], slots: [], variants: {} }),
+    ).toThrow(TypeError);
+    expect(() =>
+      // @ts-expect-error: an object is not a slot recipe.
+      sva({ composes: [empty], slots: [], variants: {} }),
     ).toThrow(TypeError);
   });
 

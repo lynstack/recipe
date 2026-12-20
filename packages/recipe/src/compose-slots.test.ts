@@ -100,6 +100,19 @@ describe("a slot recipe that composes slot recipes", () => {
     );
   });
 
+  it("composes no empty object", () => {
+    const empty: object = {};
+
+    expect(() =>
+      // @ts-expect-error: an empty object is not a slot recipe.
+      slotListRecipe({ composes: [{}], slots: ["root"], variants: {} }),
+    ).toThrow(TypeError);
+    expect(() =>
+      // @ts-expect-error: an object is not a slot recipe.
+      slotListRecipe({ composes: [empty], slots: ["root"], variants: {} }),
+    ).toThrow(TypeError);
+  });
+
   it("rejects a slot that no slot recipe declares", () => {
     const labeled = slotListRecipe({
       composes: [field],

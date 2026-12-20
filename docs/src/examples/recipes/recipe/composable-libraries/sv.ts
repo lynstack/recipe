@@ -62,12 +62,6 @@ type LooseProps = Readonly<Record<string, unknown>> & {
   readonly style?: Style;
 };
 
-type LooseStyleVariants = RecipeFunction<LooseProps, Style> &
-  Pick<
-    KindRecipe<Readonly<Record<string, unknown>>, Style>,
-    "variantKeys" | "variantOptions" | "defaultVariants"
-  >;
-
 /** The engine's recipe of each recipe that `sv` returns. */
 const engineRecipes = new WeakMap<object, ComposableKindRecipe<Style>>();
 
@@ -83,7 +77,7 @@ export function sv<
   DefaultedName | InheritedDefaultedName<Composed, Variants>
 >;
 
-export function sv(config: LooseConfig): LooseStyleVariants {
+export function sv(config: LooseConfig): unknown {
   const recipe = styleRecipe({
     ...config,
     composes: (config.composes ?? []).map(

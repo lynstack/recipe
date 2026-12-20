@@ -23,4 +23,6 @@ declare const card: NoInfer<import("@lynstack/class-recipe").SlotRecipe<"root" |
 }, never, string, readonly ("root" | "title")[]>>>;
 /** Calls and configs that the types reject, one of each mistake. */
 declare function misuses(): void;
-export { button, card, misuses };
+/** Lists of composed recipes that the types reject. */
+declare function misusedComposes(): void;
+export { button, card, misusedComposes, misuses };

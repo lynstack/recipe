@@ -20,11 +20,8 @@ import type {
   SlotStyles,
   VariantSelection,
 } from "./types.js";
-import type {
-  LooseSlotStyleRecipe,
-  LooseSlotStyleRecipeConfig,
-} from "./compile-slot-style-recipe.js";
 import type { WrittenCompounds, WrittenDefaults } from "./written-config.js";
+import type { LooseSlotStyleRecipeConfig } from "./compile-slot-style-recipe.js";
 import { buildSlotStyleRecipe } from "./compile-slot-style-recipe.js";
 
 /**
@@ -271,9 +268,8 @@ function createSlotStyleRecipe<
     readonly RecipeSlot<Slot, Composed>[]
   >
 >;
-function createSlotStyleRecipe(
-  config: LooseSlotStyleRecipeConfig,
-): LooseSlotStyleRecipe {
+
+function createSlotStyleRecipe(config: LooseSlotStyleRecipeConfig): unknown {
   return buildSlotStyleRecipe(config);
 }
 

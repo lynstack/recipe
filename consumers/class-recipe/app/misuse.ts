@@ -40,8 +40,14 @@ function misuses(): void {
   cva({ variants: { size: { md: 10 } } });
   // @ts-expect-error: an option styles only the slots of the recipe.
   sva({ slots: ["root"], variants: { size: { md: { title: "text-lg" } } } });
-  // @ts-expect-error: a recipe composes recipes, not slot recipes.
-  cva({ composes: [card], variants: {} });
 }
 
-export { button, card, misuses };
+/** Lists of composed recipes that the types reject. */
+function misusedComposes(): void {
+  // @ts-expect-error: a recipe composes recipes, not slot recipes.
+  cva({ composes: [card], variants: {} });
+  // @ts-expect-error: an empty object is not a recipe.
+  cva({ composes: [{}], variants: {} });
+}
+
+export { button, card, misusedComposes, misuses };

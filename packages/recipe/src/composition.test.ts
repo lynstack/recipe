@@ -63,7 +63,7 @@ describe("what a recipe passes on to the recipes that compose it", () => {
 });
 
 describe("a composable type", () => {
-  it("is an optional ~composition property", () => {
+  it("is a required ~composition property", () => {
     type Composition = RecipeComposition<
       typeof sizes,
       "size",
@@ -72,7 +72,7 @@ describe("a composable type", () => {
     >;
 
     expectTypeOf<Composable<Composition>>().toEqualTypeOf<{
-      readonly "~composition"?: Composition | undefined;
+      readonly "~composition": Composition | undefined;
     }>();
     expectTypeOf(box).toExtend<Composable<Composition>>();
 
