@@ -4,6 +4,7 @@ import type {
   VariantOption,
   VariantSelection,
 } from "./types.js";
+import type { ComposedVariants } from "./composition.js";
 
 /**
  * Any selection, for variants whose names are not known at compile time,
@@ -48,18 +49,35 @@ type KindDefaultVariants<
  * then takes an optional default for each variant. The config of a library
  * built on the engine uses it, so that an editor completes its defaults.
  *
- * @typeParam Variants - The variant definitions, keyed by variant name.
+ * Defaults that name only the config's own variants are also checked
+ * against these alone, so that a function generic over the recipe that its
+ * config composes can give them.
+ *
+ * @typeParam Variants - The variant definitions of the config, keyed by
+ *   variant name.
  * @typeParam DefaultedName - The names of the variants that have a default.
+ * @typeParam Composed - The types of the recipes the config composes, as a
+ *   list. Defaults to none.
  */
-type WrittenDefaults<Variants, DefaultedName extends keyof Variants> = [
-  DefaultedName,
-] extends [never]
+type WrittenDefaults<
+  Variants,
+  DefaultedName extends keyof ComposedVariants<Composed, Variants>,
+  Composed extends readonly unknown[] = readonly [],
+> = [DefaultedName] extends [never]
   ? {
-      readonly [Name in keyof Variants]?: VariantOption<
-        NoInfer<Variants>[Name]
-      >;
+      readonly [
+        Name in keyof ComposedVariants<Composed, Variants>
+      ]?: VariantOption<NoInfer<ComposedVariants<Composed, Variants>>[Name]>;
     }
-  : KindDefaultVariants<Variants, DefaultedName>;
+  : | KindDefaultVariants<ComposedVariants<Composed, Variants>, DefaultedName>
+    | OwnDefaults<Variants, DefaultedName>;
+
+/** Defaults that name only variants of `Variants`, or else `never`. */
+type OwnDefaults<Variants, DefaultedName> = [DefaultedName] extends [
+  keyof Variants,
+]
+  ? KindDefaultVariants<Variants, DefaultedName>
+  : never;
 
 export type {
   KindCompoundCondition,

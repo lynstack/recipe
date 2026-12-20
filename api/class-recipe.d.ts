@@ -32,7 +32,7 @@ interface RecipeConfig<Variants extends RecipeVariants, DefaultedName extends ke
     readonly classNames?: never;
   };
   readonly compoundVariants?: readonly CompoundVariant<NoInfer<ComposedVariants$1<Composed, Variants>>>[] | undefined;
-  readonly defaultVariants?: WrittenDefaults<ComposedVariants$1<Composed, Variants>, DefaultedName> | undefined;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   readonly cache?: boolean | undefined;
 }
 type RecipeProps<Variants, DefaultedName extends keyof Variants> = Simplify<VariantSelection<Variants, DefaultedName> & {
@@ -60,7 +60,7 @@ interface SlotRecipeConfig<Slot extends string, Variants extends SlotRecipeVaria
     readonly classNames?: never;
   };
   readonly compoundVariants?: readonly SlotCompoundVariant<NoInfer<Slot> | InheritedSlot<Composed>, NoInfer<ComposedVariants$1<Composed, Variants>>>[] | undefined;
-  readonly defaultVariants?: WrittenDefaults<ComposedVariants$1<Composed, Variants>, DefaultedName> | undefined;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   readonly cache?: boolean | undefined;
 }
 type SlotRecipe<Slot extends string, Props, Composition = unknown> = RecipeFunction<Props, SlotClassNames<Slot>> & {

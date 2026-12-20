@@ -172,6 +172,35 @@ A function that takes a recipe rather than a config, such as one that
 lists the options of each variant for a story, is typed in
 [A function that takes any recipe](/recipe/class-recipe/typescript/#a-function-that-takes-any-recipe).
 
+### A function generic over the recipe it composes
+
+A function generic over the recipe that its config composes, such as one
+that adds a variant to any recipe, can name its own variants in
+`defaultVariants`, but not in `compoundVariants`: TypeScript does not know
+yet which variants the composed recipe has. Give the compound variants to
+a recipe of their own, and compose both:
+
+```ts
+import { cva } from "@lynstack/class-recipe";
+import type { ComposableKindRecipe } from "@lynstack/class-recipe";
+
+const toned = cva({
+  variants: {
+    tone: { neutral: "bg-gray-100", danger: "bg-red-100" },
+    loud: { true: "font-bold" },
+  },
+  compoundVariants: [
+    { variants: { tone: "danger", loud: true }, className: "underline" },
+  ],
+});
+
+function withTone<const Base extends ComposableKindRecipe<string>>(
+  base: Base,
+): ReturnType<typeof cva<{}, never, readonly [Base, typeof toned]>> {
+  return cva({ composes: [base, toned], variants: {} });
+}
+```
+
 ### Write the return type
 
 Write the return type of a helper, as `define` and `defineComposed` do,

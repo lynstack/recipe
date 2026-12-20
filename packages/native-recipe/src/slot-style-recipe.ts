@@ -110,8 +110,7 @@ interface SlotStyleRecipeConfig<
     | undefined;
   /** The option each variant uses when a recipe is called without it. */
   readonly defaultVariants?:
-    | WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName>
-    | undefined;
+    WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   /**
    * Whether the recipe caches the styles of each declared selection.
    * Defaults to `true`.

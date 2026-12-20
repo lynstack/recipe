@@ -98,8 +98,7 @@ interface SlotRecipeConfig<
     | undefined;
   /** The option each variant uses when a recipe is called without it. */
   readonly defaultVariants?:
-    | WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName>
-    | undefined;
+    WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   /**
    * Whether the recipe caches the class names of each declared selection.
    * Defaults to the `cache` option of `createRecipes`, which is `true`.

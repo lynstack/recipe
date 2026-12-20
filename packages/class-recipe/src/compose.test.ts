@@ -1,7 +1,11 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { twMerge } from "tailwind-merge";
 
-import type { ComposableKindSlotRecipe, VariantsOf } from "./types.js";
+import type {
+  ComposableKindRecipe,
+  ComposableKindSlotRecipe,
+  VariantsOf,
+} from "./types.js";
 import { createRecipe, cva } from "./recipe.js";
 import { createSlotRecipe, sva } from "./slot-recipe.js";
 import { createRecipes } from "./create-recipes.js";
@@ -145,6 +149,10 @@ describe("a recipe that composes recipes", () => {
 
     expect(recipe({ size: "sm" })).toBe("rounded-md h-8");
   });
+
+  it("gives its own variants a default in a function generic over the recipe it composes", () => {
+    expect(withTone(control)({ size: "sm" })).toBe("rounded-md h-8 bg-gray");
+  });
 });
 
 describe("a slot recipe that composes slot recipes", () => {
@@ -266,5 +274,22 @@ function withIcon<const Base extends ComposableKindSlotRecipe<string>>(
     // @ts-expect-error: icon is not a slot of the recipe.
     base: { icon: "size-4" },
     variants: { dense: { true: { footer: "pt-2" } } },
+  });
+}
+
+/** Adds a tone with a default to any recipe, as a library's helper does. */
+function withTone<const Base extends ComposableKindRecipe<string>>(
+  base: Base,
+): ReturnType<
+  typeof cva<
+    { readonly tone: { readonly gray: "bg-gray"; readonly red: "bg-red" } },
+    "tone",
+    readonly [Base]
+  >
+> {
+  return cva({
+    composes: [base],
+    variants: { tone: { gray: "bg-gray", red: "bg-red" } },
+    defaultVariants: { tone: "gray" },
   });
 }

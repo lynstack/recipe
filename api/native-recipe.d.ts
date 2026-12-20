@@ -35,7 +35,7 @@ interface StyleRecipeConfig<Variants, Base, Compounds, DefaultedName extends key
   readonly base?: (Base & NativeStyle & NoUnknownProperties<Base>) | undefined;
   readonly variants: Variants & StyleRecipeVariants & NoUnknownStyles<Variants>;
   readonly compoundVariants?: WrittenCompounds<Compounds, StyleCompoundVariant<NoInfer<ComposedVariants$1<Composed, Variants>>, NoUnknownProperties<CompoundStyle<Compounds>>>, StyleCompoundVariant<NoInfer<ComposedVariants$1<Composed, Variants>>>> | undefined;
-  readonly defaultVariants?: WrittenDefaults<ComposedVariants$1<Composed, Variants>, DefaultedName> | undefined;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   readonly cache?: boolean | undefined;
 }
 type DeclaredStyle<Variants, Base, Compounds, Composed = readonly []> = Base | OptionValue<Variants> | CompoundStyle<Compounds> | ComposedStyle<Composed>;
@@ -56,7 +56,7 @@ interface SlotStyleRecipeConfig<Slot extends string, Variants, Base, Compounds, 
   readonly base?: (Base & NoUnknownSlotStyles<Base, NoInfer<Slot>, InheritedSlot<Composed>>) | undefined;
   readonly variants: Variants & SlotStyleRecipeVariants & NoUnknownVariantStyles<Variants, NoInfer<Slot>, InheritedSlot<Composed>>;
   readonly compoundVariants?: WrittenCompounds<Compounds, SlotStyleCompoundVariant<NoInfer<ComposedVariants$1<Composed, Variants>>, NoUnknownCompoundStyles<CompoundStyles<Compounds>, NoInfer<Slot>, InheritedSlot<Composed>>>, SlotStyleCompoundVariant<NoInfer<ComposedVariants$1<Composed, Variants>>, SlotStyles<NoInfer<Slot> | InheritedSlot<Composed>>>> | undefined;
-  readonly defaultVariants?: WrittenDefaults<ComposedVariants$1<Composed, Variants>, DefaultedName> | undefined;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   readonly cache?: boolean | undefined;
 }
 type SlotStyleRecipe<Props, Styles, Composition = unknown> = KindRecipe$1<Props, Styles, Composition>;

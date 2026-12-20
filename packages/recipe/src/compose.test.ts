@@ -273,6 +273,31 @@ describe("a recipe that composes recipes", () => {
       readonly tone: "danger";
     }>();
   });
+
+  it("gives its own variants a default in a function generic over the recipe it composes", () => {
+    const weighted = withWeight(control);
+
+    expect(weighted({ size: "md" })).toStrictEqual([
+      "control",
+      "control-md",
+      "thin",
+    ]);
+
+    expectTypeOf<VariantsOf<typeof weighted>["weight"]>().toEqualTypeOf<
+      "bold" | "thin" | undefined
+    >();
+  });
+
+  it("rejects a declared default that a composed recipe's variant lacks", () => {
+    const config = {
+      composes: [control],
+      variants: { tone: { danger: "tone-danger" } },
+      defaultVariants: { size: "xl", tone: "danger" },
+    } as const;
+
+    // @ts-expect-error: "xl" is not an option of size.
+    expect(listRecipe(config)()).toStrictEqual(["control", "tone-danger"]);
+  });
 });
 
 /** Adds a tone to any recipe, as a library's own helper does. */
@@ -289,5 +314,22 @@ function withTone<const Base extends ComposableKindRecipe<string>>(
     composes: [base],
     base: "tone",
     variants: { tone: { danger: "tone-danger" } },
+  });
+}
+
+/** Adds a weight with a default to any recipe, as a library's helper does. */
+function withWeight<const Base extends ComposableKindRecipe<string>>(
+  base: Base,
+): ReturnType<
+  typeof listRecipe<
+    { readonly weight: { readonly bold: "bold"; readonly thin: "thin" } },
+    "weight",
+    readonly [Base]
+  >
+> {
+  return listRecipe({
+    composes: [base],
+    variants: { weight: { bold: "bold", thin: "thin" } },
+    defaultVariants: { weight: "thin" },
   });
 }

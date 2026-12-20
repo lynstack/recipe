@@ -195,6 +195,12 @@ function defineComposedStyle<
 A slot recipe's helper does the same with `KindSlotRecipeConfig` and
 `ComposableKindSlotRecipe<Style>`.
 
+A function generic over the recipe that its config composes can name its
+own variants in `defaultVariants`, but not in `compoundVariants`, since
+TypeScript does not know yet which variants the composed recipe has. Give
+the compound variants to a recipe of their own, and compose both, as in
+`composes: [base, toned]`.
+
 ### Write the return type
 
 Write the return type of a helper, as `defineStyle` and

@@ -95,8 +95,7 @@ interface KindSlotRecipeConfig<
     | undefined;
   /** The option each variant uses when the recipe is called without it. */
   readonly defaultVariants?:
-    | WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName>
-    | undefined;
+    WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   /** Whether the recipe caches its results. Defaults to the kind's `cache`. */
   readonly cache?: boolean | undefined;
 }

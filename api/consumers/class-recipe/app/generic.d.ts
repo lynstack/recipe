@@ -16,4 +16,12 @@ declare function withFooter<const Base extends ComposableKindSlotRecipe<string>>
         };
     };
 }, never, readonly [Base]>>;
-export { define, defineComposed, defineComposedSlots, defineSlots, withFooter };
+/** Adds a tone with a default to any recipe, as a library's own helper does. */
+declare function withTone<const Base extends ComposableKindRecipe<string>>(base: Base): ReturnType<typeof cva<{
+    readonly tone: {
+        readonly danger: "bg-red-600";
+    };
+}, "tone", readonly [Base]>>;
+/** Renders variants that are not known in advance, such as those of a CMS. */
+declare function renderAny(variants: RecipeVariants, className?: string): string;
+export { define, defineComposed, defineComposedSlots, defineSlots, renderAny, withFooter, withTone, };

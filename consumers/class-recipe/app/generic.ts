@@ -11,7 +11,7 @@ import type {
   SlotRecipeProps,
   SlotRecipeVariants,
 } from "@lynstack/class-recipe";
-import { cva, sva } from "@lynstack/class-recipe";
+import { cva, cx, sva } from "@lynstack/class-recipe";
 
 /** Creates a recipe from any config, as a library's own helper does. */
 function define<
@@ -79,4 +79,35 @@ function withFooter<const Base extends ComposableKindSlotRecipe<string>>(
   });
 }
 
-export { define, defineComposed, defineComposedSlots, defineSlots, withFooter };
+/** Adds a tone with a default to any recipe, as a library's own helper does. */
+function withTone<const Base extends ComposableKindRecipe<string>>(
+  base: Base,
+): ReturnType<
+  typeof cva<
+    { readonly tone: { readonly danger: "bg-red-600" } },
+    "tone",
+    readonly [Base]
+  >
+> {
+  return cva({
+    composes: [base],
+    defaultVariants: { tone: "danger" },
+    variants: { tone: { danger: "bg-red-600" } },
+  });
+}
+
+/** Renders variants that are not known in advance, such as those of a CMS. */
+function renderAny(variants: RecipeVariants, className?: string): string {
+  const recipe = cva({ variants });
+  return cx(recipe(), recipe({ className }));
+}
+
+export {
+  define,
+  defineComposed,
+  defineComposedSlots,
+  defineSlots,
+  renderAny,
+  withFooter,
+  withTone,
+};

@@ -28,10 +28,7 @@ interface StyleVariantsConfig<
     >;
     readonly style: Style;
   }[];
-  readonly defaultVariants?: WrittenDefaults<
-    ComposedVariants<Composed, Variants>,
-    DefaultedName
-  >;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName, Composed>;
 }
 
 type StyleVariants<

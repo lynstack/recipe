@@ -24,7 +24,8 @@ type AnySelection = Readonly<Record<string, unknown>>;
 type KindSelection<Variants, DefaultedName extends keyof Variants> = string extends keyof Variants ? AnySelection : VariantSelection<Variants, DefaultedName>;
 type KindCompoundCondition<Variants> = string extends keyof Variants ? AnySelection : CompoundCondition<Variants>;
 type KindDefaultVariants<Variants, DefaultedName extends keyof Variants> = string extends keyof Variants ? AnySelection : DefaultVariants<Variants, DefaultedName>;
-type WrittenDefaults<Variants, DefaultedName extends keyof Variants> = [DefaultedName] extends [never] ? { readonly [Name in keyof Variants]?: VariantOption<NoInfer<Variants>[Name]>; } : KindDefaultVariants<Variants, DefaultedName>;
+type WrittenDefaults<Variants, DefaultedName extends keyof ComposedVariants<Composed, Variants>, Composed extends readonly unknown[] = readonly []> = [DefaultedName] extends [never] ? { readonly [Name in keyof ComposedVariants<Composed, Variants>]?: VariantOption<NoInfer<ComposedVariants<Composed, Variants>>[Name]>; } : KindDefaultVariants<ComposedVariants<Composed, Variants>, DefaultedName> | OwnDefaults<Variants, DefaultedName>;
+type OwnDefaults<Variants, DefaultedName> = [DefaultedName] extends [keyof Variants] ? KindDefaultVariants<Variants, DefaultedName> : never;
 interface RecipeComposition<Variants, DefaultedName, Value, Slots> {
   readonly variants: Variants;
   readonly defaultedName: DefaultedName;
@@ -61,7 +62,7 @@ interface KindRecipeConfig<Value, Variants extends KindVariants<Value>, Defaulte
   readonly base?: Value | undefined;
   readonly variants: Variants;
   readonly compoundVariants?: readonly KindCompoundVariant<NoInfer<ComposedVariants<Composed, Variants>>, Value, ValueName>[] | undefined;
-  readonly defaultVariants?: WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName> | undefined;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   readonly cache?: boolean | undefined;
 }
 interface ValueCheck {
@@ -93,7 +94,7 @@ interface KindSlotRecipeConfig<Slot extends string, Value, Variants extends Kind
   readonly base?: SlotValues<NoInfer<Slot> | InheritedSlot<Composed>, Value> | undefined;
   readonly variants: Variants & NoUnknownSlots<Variants, NoInfer<Slot>, InheritedSlot<Composed>>;
   readonly compoundVariants?: readonly KindSlotCompoundVariant<NoInfer<ComposedVariants<Composed, Variants>>, NoInfer<Slot> | InheritedSlot<Composed>, Value, ValueName>[] | undefined;
-  readonly defaultVariants?: WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName> | undefined;
+  readonly defaultVariants?: WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   readonly cache?: boolean | undefined;
 }
 type DefaultedNameOf<Config extends {

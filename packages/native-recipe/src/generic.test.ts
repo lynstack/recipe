@@ -334,3 +334,41 @@ describe("a function generic over the variants of a themed recipe", () => {
     expect(chip(light)).toStrictEqual({});
   });
 });
+
+/** Adds a size with a default to any slot recipe, as a library's helper does. */
+function withSize<const Base extends ComposableKindSlotRecipe<NativeStyle>>(
+  base: Base,
+): ReturnType<
+  typeof createSlotStyleRecipe<
+    "footer",
+    {
+      readonly size: {
+        readonly sm: { readonly footer: { readonly height: 32 } };
+        readonly md: { readonly footer: { readonly height: 40 } };
+      };
+    },
+    never,
+    readonly [],
+    "size",
+    readonly [Base]
+  >
+> {
+  return createSlotStyleRecipe({
+    composes: [base],
+    slots: ["footer"],
+    variants: {
+      size: { sm: { footer: { height: 32 } }, md: { footer: { height: 40 } } },
+    },
+    defaultVariants: { size: "md" },
+  });
+}
+
+describe("a default in a function generic over the slot recipe it composes", () => {
+  it("applies to the recipe's own variant", () => {
+    expect(withSize(field)()).toStrictEqual({
+      root: { gap: 4 },
+      label: { fontSize: 14 },
+      footer: { height: 40 },
+    });
+  });
+});

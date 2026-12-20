@@ -105,8 +105,7 @@ interface KindRecipeConfig<
       >[]
     | undefined;
   readonly defaultVariants?:
-    | WrittenDefaults<ComposedVariants<Composed, Variants>, DefaultedName>
-    | undefined;
+    WrittenDefaults<Variants, DefaultedName, Composed> | undefined;
   readonly cache?: boolean | undefined;
 }
 ```
@@ -304,6 +303,7 @@ A recipe's config names variants, options, or slots that it does not declare, so
 - Compound variant 0 names the variant "tonne".
 - `base` gives a value to the slot "lable".
 ```
+
 A recipe also warns about a property of the config that it does not read,
 such as `defaultVariant` instead of `defaultVariants`, which TypeScript
 accepts in a config declared before the call:
@@ -311,7 +311,6 @@ accepts in a config declared before the call:
 ```text
 A recipe's config has properties that the recipe does not read: `defaultVariant`. It reads `composes`, `base`, `variants`, `compoundVariants`, `defaultVariants`, `cache`.
 ```
-
 
 A recipe created again from a config with the same mistakes, such as a
 themed recipe for each theme, does not repeat the warning. Like the
