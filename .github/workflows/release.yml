@@ -4,6 +4,8 @@ name: Release
 # creates the GitHub release: a stable version from main, and a prerelease,
 # such as v2.0.0-next.0, from next. Each step leaves out what is published
 # already, so a run that failed halfway can be run again.
+# After a stable version, it measures the packages and commits the results
+# that the docs report to main.
 on:
   push:
     tags: ["v*"]
@@ -130,3 +132,59 @@ jobs:
           esac
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file release/notes.md "${options[@]}"
+
+  # Runs after the packages are published, so that a failure here never
+  # holds back a release. A prerelease is not measured: the docs are
+  # deployed from main only.
+  measure:
+    name: Measure the packages for the docs
+    needs: npm
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+        with:
+          require-lockfile: true
+      - run: pnpm measure
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measurements
+          path: docs/src/measurements/*.json
+          if-no-files-found: error
+
+  # Has the right to push, so it runs no code of the repository or of its
+  # dependencies.
+  commit:
+    name: Commit the measurements to main
+    needs: measure
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: measurements
+          path: docs/src/measurements
+      - name: Commit the results
+        run: |
+          git add docs/src/measurements/*.json
+          if git diff --cached --quiet; then
+            echo "main has these results already."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: measure $GITHUB_REF_NAME"
+          git push origin main
+      # A push with the token of a workflow starts no other workflow.
+      - name: Deploy the docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run docs.yml --ref main

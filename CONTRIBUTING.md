@@ -118,14 +118,17 @@ pnpm check
 - `.github/workflows` holds three workflows:
   - `ci.yml` runs every check on each push to `main` and `next` and on
     each pull request: the scripts, `api`, knip, and the docs; each package with
-    its apps of `consumers`; the sources with the oldest TypeScript; and,
+    its apps of `consumers`; the benchmarks of each package, except the
+    comparisons with other libraries, with their speeds in the summary of
+    the run; the sources with the oldest TypeScript; and,
     with the packages packed once, `compat` on the oldest and the newest
     of each runtime, and `pnpm consumers` with the oldest and the newest
     TypeScript and React Native.
   - `release.yml` runs `ci.yml`, then publishes every package
-    ([Releasing](#releasing)).
+    ([Releasing](#releasing)), and after a stable version measures the
+    packages and commits the results to `main`.
   - `docs.yml` builds the docs and deploys them to GitHub Pages on every
-    push to `main` that changes them.
+    push to `main` that changes them, and when `release.yml` asks.
 
 ## Commands
 
@@ -152,10 +155,9 @@ package with its apps, run
 
 | You changed                                            | Also run                                                |
 | ------------------------------------------------------ | ------------------------------------------------------- |
-| The `src` of a package                                 | `pnpm bench`                                            |
 | A public type, or a dependency between the packages    | `pnpm build`, `pnpm api --update`, and `pnpm consumers` |
 | A type that a test exercises in a new way              | `pnpm sources --typescript <oldest>`                    |
-| Something that affects speed, or you prepare a release | `pnpm measure`                                          |
+| Something that affects speed                           | `pnpm bench`                                            |
 | What the packages need from React Native or TypeScript | `pnpm consumers` with `--react-native`/`--typescript`   |
 
 The oldest TypeScript is the one in `compat/versions.json`. Run these one
@@ -176,13 +178,14 @@ run the benchmarks with nothing else running.
 - `test:coverage`, in a package, runs its tests and reports coverage. Use
   it to find behavior without a test; it sets no threshold, and a test
   written only to cover a line adds nothing.
-- `pnpm bench` builds each package and runs its benchmarks. Run it after
-  every change to the `src` of a package.
+- `pnpm bench` builds each package and runs its benchmarks. `ci.yml` runs
+  them on every push, so run it yourself only while you work on speed.
 - `pnpm measure` builds the packages, runs their benchmarks, and saves the
   results, with the date, in `docs/src/measurements`. Pass
   package folder names, as in `pnpm measure class-recipe`, to measure only
-  those. Run it before a release, and after a change that affects speed;
-  it takes a few minutes. Commit the results with the change.
+  those. It takes a few minutes. `release.yml` runs it after each stable
+  release and commits the results to `main`, so never commit the results
+  of your own machine.
 - `pnpm consumers` packs the packages, installs them in a copy of each
   app of `consumers` outside the repository, and compiles it, the
   libraries first, each packed for the apps that install it. It also
@@ -424,8 +427,8 @@ same commit: a Markdown file in `.changeset`, under any name, which
 
 ### Make a release
 
-1. On `main`, with CI green, run `pnpm measure` and `pnpm release:version`.
-   The second deletes the changesets, moves the three packages to the next
+1. On `main`, with CI green, run `pnpm release:version`.
+   It deletes the changesets, moves the three packages to the next
    version, and writes each `CHANGELOG.md`.
 2. Read the changelogs as a person updating would, and edit them, but keep
    their `## <version>` headings. Run `pnpm check`, and
@@ -439,7 +442,8 @@ same commit: a Markdown file in `.changeset`, under any name, which
    ```
 
 4. After the version is on npm, set it in each app of `examples`, and
-   update their `package-lock.json` with `npm install`.
+   update their `package-lock.json` with `npm install`. Pull `main` first:
+   the workflow commits the new measurements to it.
 
 The tag runs `release.yml`, which refuses a stable version that `main`
 does not hold, and a prerelease that `next` does not hold, runs every
@@ -447,6 +451,8 @@ check of `ci.yml`, and packs the packages with
 `pnpm release:pack`, which fails when a package or its changelog is
 not at the version of the tag. It then publishes them to npm, the engine
 first, and creates the GitHub release with the entries of the changelogs.
+After a stable version, it runs `pnpm measure`, commits the results to
+`main`, and deploys the docs, which show the earlier results until then.
 Run a run that failed partway again from GitHub: it leaves out what is
 published already. A published version never changes, and its tag never
 moves: fix a broken release with the next patch.

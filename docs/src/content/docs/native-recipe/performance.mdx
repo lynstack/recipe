@@ -65,4 +65,8 @@ a theme, and with the recipe of each theme built on every call.
   themed recipe are faster with their cache than without it.
 
 Run them with `pnpm bench`, which builds the package first, or with
-`pnpm measure`, which also saves the results shown here.
+`pnpm measure`, which also saves the results in the format this page reads.
+
+CI runs them on every change, and shows their speeds in the summary of
+its run. After each stable release, GitHub Actions measures the packages
+again and updates this page.

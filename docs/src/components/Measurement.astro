@@ -23,4 +23,9 @@ const { environment, libraries } = Astro.props;
       </li>
     ))}
   </ul>
+  {environment.run !== undefined && (
+    <p>
+      In <a href={environment.run}>this run of GitHub Actions</a>
+    </p>
+  )}
 </aside>

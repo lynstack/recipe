@@ -57,6 +57,45 @@ jobs:
       - name: Check the package and its consumers
         run: pnpm --filter "@lynstack/$PACKAGE" --filter "./consumers/$PACKAGE/**" check
 
+  # The benchmarks assert that a cached recipe is faster than an uncached
+  # one. Each assertion compares speeds of one run on one machine, so it
+  # holds on a shared runner, where the speeds themselves vary. The
+  # comparisons with other libraries assert nothing: release.yml runs them.
+  bench:
+    name: Benchmarks of @lynstack/${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [recipe, class-recipe, native-recipe]
+    env:
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - *checkout
+      - *setup
+      - name: Build the package and those that it depends on
+        run: pnpm --filter "@lynstack/$PACKAGE..." build
+      - name: Run the benchmarks
+        run: >-
+          pnpm --filter "@lynstack/$PACKAGE" exec vitest bench --run
+          --exclude "**/*.compare.bench.ts"
+          --reporter=default --reporter=json
+          --outputFile.json="$RUNNER_TEMP/benchmarks.json"
+      - name: Show the speeds in the summary of the run
+        if: ${{ !cancelled() }}
+        run: |
+          jq -r '
+            "| Benchmark | Task | Iterations per second |",
+            "| --- | --- | ---: |",
+            (
+              .testResults[].assertionResults[].benchmarks[]?
+              | .name as $benchmark
+              | .tasks
+              | sort_by(.period)[]
+              | "| \($benchmark) | \(.name) | \(1000 / .period | round) |"
+            )
+          ' "$RUNNER_TEMP/benchmarks.json" >> "$GITHUB_STEP_SUMMARY"
+
   sources:
     name: Sources on the oldest TypeScript
     runs-on: ubuntu-latest

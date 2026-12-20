@@ -9,6 +9,8 @@ interface Environment {
   readonly date: string;
   readonly cpu: string;
   readonly node: string;
+  /** The page of the GitHub Actions run that measured, if one did. */
+  readonly run?: string | undefined;
   readonly versions: Readonly<Record<string, string>>;
 }
 

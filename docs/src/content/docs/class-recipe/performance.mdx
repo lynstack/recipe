@@ -112,7 +112,12 @@ precomputed strings; every later call reads it from the cache.
   their cache than without it.
 
 Run them with `pnpm bench`, which builds the package first, or with
-`pnpm measure`, which also saves the results shown here. The comparisons
-with other libraries are in the `*.compare.bench.ts` files. The benchmarks
-are not part of CI, because shared runners are too noisy for timing
-assertions.
+`pnpm measure`, which also saves the results in the format this page reads.
+The comparisons with other libraries are in the `*.compare.bench.ts` files.
+
+CI runs the benchmarks on every change, except those comparisons, and
+shows their speeds in the summary of its run. After each stable release,
+GitHub Actions measures the packages again, with the comparisons, and
+updates this page. Its machines are shared, so the speeds vary from one
+release to the next; every library is measured in the same run, so they
+compare with each other.
