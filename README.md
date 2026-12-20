@@ -104,7 +104,7 @@ npx skills add lynstack/recipe --skill native-recipe
 
 ## Development
 
-The repository is a pnpm workspace. It uses Node.js 24 LTS and the pnpm
+The repository is a pnpm workspace. It uses Node.js 26 LTS and the pnpm
 version that `package.json` names.
 
 ```sh

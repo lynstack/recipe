@@ -8,7 +8,7 @@ A coding agent starts from [AGENTS.md](AGENTS.md), which points back here.
 
 ## Set up
 
-The repository is a pnpm workspace. It uses Node.js 24 LTS and the pnpm
+The repository is a pnpm workspace. It uses Node.js 26 LTS and the pnpm
 version that `package.json` names.
 
 ```sh
