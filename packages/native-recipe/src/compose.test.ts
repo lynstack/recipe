@@ -209,6 +209,23 @@ describe("a slot style recipe that composes slot style recipes", () => {
     }>();
   });
 
+  it("is not changed by giving a slot of a config another style", () => {
+    const small = { root: { padding: 2 } };
+    const box = createSlotStyleRecipe({
+      slots: ["root"],
+      variants: { size: { sm: small } },
+    });
+
+    small.root = { padding: 0 };
+    const composed = createSlotStyleRecipe({
+      composes: [box],
+      slots: [],
+      variants: {},
+    });
+
+    expect(composed({ size: "sm" })).toStrictEqual({ root: { padding: 2 } });
+  });
+
   it("composes only slot style recipes", () => {
     expect(() =>
       // @ts-expect-error: a slot style recipe composes no style recipe.

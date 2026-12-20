@@ -190,6 +190,39 @@ describe("a recipe that composes recipes", () => {
     expect(composed({ size: "sm" })).toStrictEqual(["a"]);
   });
 
+  it("is not changed by a change to the options that a condition lists", () => {
+    const listed: ("sm" | "md")[] = ["sm"];
+    const sizes = listRecipe({
+      variants: { size: { sm: "sm", md: "md" } },
+      compoundVariants: [{ variants: { size: listed }, value: "compound" }],
+    });
+
+    listed.push("md");
+    const composed = listRecipe({ composes: [sizes], variants: {} });
+
+    expect(composed({ size: "sm" })).toStrictEqual(["sm", "compound"]);
+    expect(composed({ size: "md" })).toStrictEqual(["md"]);
+  });
+
+  it("passes each value to the kind as it is, without a copy", () => {
+    const base = { color: "black" };
+    const small = { color: "gray" };
+    const valuesRecipe = createRecipeKind({
+      initial: (value: object | undefined): readonly unknown[] => [value],
+      reduce: (
+        values: readonly unknown[],
+        value: object,
+      ): readonly unknown[] => [...values, value],
+    });
+    const [first, second] = valuesRecipe({
+      base,
+      variants: { size: { sm: small } },
+    })({ size: "sm" });
+
+    expect(first).toBe(base);
+    expect(second).toBe(small);
+  });
+
   it("composes only the recipes that the engine created", () => {
     const slotList = createSlotRecipeKind(listKind)({
       slots: ["root"],

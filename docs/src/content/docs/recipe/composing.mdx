@@ -61,7 +61,9 @@ composes, since compound variants apply last. To override one, give the
 recipe a compound variant with the same condition, which applies after it.
 
 A recipe reads the configs it composes when it is created. Changing a
-config later changes neither its recipe nor the recipes that compose it.
+config later changes neither its recipe nor the recipes that compose it. The
+values themselves, which can be of any type, are not copied: give an option
+another style object, rather than changing the one that a recipe holds.
 
 ## Several recipes
 

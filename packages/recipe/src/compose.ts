@@ -33,11 +33,15 @@ interface LayerShape {
   readonly slots: readonly string[];
   /** The property that holds the value of a compound variant. */
   readonly valueName: string;
+  /** Returns a base, or the value of an option or compound, to keep. */
+  readonly keep: (value: unknown) => unknown;
 }
 
 /**
- * Returns the layer of a recipe's own config, with copies of its records,
- * so that changing the config later changes no recipe that composes it.
+ * Returns the layer of a recipe's own config, with copies of its
+ * records and lists, so that changing the config later changes neither its
+ * recipe nor one that composes it. The values of the kind, which can be of
+ * any type, are not copied.
  */
 function layerOf<Value>(
   config: LayerConfig<Value>,
@@ -46,10 +50,10 @@ function layerOf<Value>(
 
 function layerOf(
   config: LayerConfig<unknown>,
-  { slots, valueName }: LayerShape,
+  { keep, slots, valueName }: LayerShape,
 ): Layer<unknown> {
   return {
-    base: config.base,
+    base: keep(config.base),
     compoundVariants: (config.compoundVariants ?? []).map(
       ({
         variants,
@@ -57,8 +61,8 @@ function layerOf(
       }: Readonly<Record<string, unknown>> & {
         readonly variants: SelectedVariants;
       }) => ({
-        value,
-        variants: { ...variants },
+        value: keep(value),
+        variants: mapValues(variants, copyCondition),
       }),
     ),
     defaultVariants: { ...config.defaultVariants },
@@ -68,10 +72,31 @@ function layerOf(
         ([name, options]: readonly [
           string,
           Readonly<Record<string, unknown>>,
-        ]) => [name, { ...options }],
+        ]) => [name, mapValues(options, keep)],
       ),
     ),
   };
+}
+
+/** Copies the options that a compound variant's condition lists. */
+function copyCondition(options: unknown): unknown {
+  if (!Array.isArray(options)) {
+    return options;
+  }
+  const listed: readonly unknown[] = options;
+  return [...listed];
+}
+
+function mapValues(
+  record: Readonly<Record<string, unknown>>,
+  toValue: (value: unknown) => unknown,
+): Readonly<Record<string, unknown>> {
+  return Object.fromEntries(
+    Object.entries(record).map(([name, value]: readonly [string, unknown]) => [
+      name,
+      toValue(value),
+    ]),
+  );
 }
 
 /** The layers of the recipes of one type, which the engine created. */

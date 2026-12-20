@@ -24,6 +24,8 @@ type LooseKindRecipe = WithVariants<
   (selection?: SelectedVariants | null) => unknown
 >;
 
+const asIs = (value: unknown): unknown => value;
+
 /** Returns the function that creates the recipes of `kind`. */
 function recipeCreatorOf(
   kind: LooseRecipeKind,
@@ -34,7 +36,7 @@ function recipeCreatorOf(
   return (config) => {
     checkRecipeConfig(config, rules);
     warnUnknownProperties(config, false);
-    const own = layerOf(config, { slots: [], valueName });
+    const own = layerOf(config, { keep: asIs, slots: [], valueName });
     const layers = recipes.layersOf(config.composes ?? [], own);
     warnUnknownNames(own, layers, false);
     const { compiled, build } =

@@ -45,6 +45,26 @@ const select = slotListRecipe({
 });
 
 describe("a slot recipe that composes slot recipes", () => {
+  it("is not changed by a change to the slots of a config it composes", () => {
+    const base = { root: "base" };
+    const small = { root: "sm" };
+    const box = slotListRecipe({
+      slots: ["root"],
+      base,
+      variants: { size: { sm: small } },
+    });
+
+    base.root = "changed";
+    small.root = "changed";
+    const composed = slotListRecipe({
+      composes: [box],
+      slots: [],
+      variants: {},
+    });
+
+    expect(composed({ size: "sm" })).toStrictEqual({ root: ["base", "sm"] });
+  });
+
   it("has the slots of every slot recipe, in order", () => {
     expect(Object.keys(select())).toStrictEqual(["root", "label", "trigger"]);
 

@@ -183,6 +183,23 @@ describe("a slot recipe that composes slot recipes", () => {
     }>();
   });
 
+  it("is not changed by a change to the classes of a slot of a config", () => {
+    const base = { root: "grid" };
+    const small = { root: "p-2" };
+    const box = sva({
+      slots: ["root"],
+      base,
+      variants: { size: { sm: small } },
+    });
+
+    base.root = "changed";
+    small.root = "changed";
+    const composed = sva({ composes: [box], slots: [], variants: {} });
+
+    expect(box({ size: "sm" })).toStrictEqual({ root: "grid p-2" });
+    expect(composed({ size: "sm" })).toStrictEqual({ root: "grid p-2" });
+  });
+
   it("composes only slot recipes", () => {
     expect(() =>
       // @ts-expect-error: a slot recipe composes no recipe without slots.

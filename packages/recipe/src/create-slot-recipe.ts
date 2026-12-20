@@ -26,6 +26,11 @@ type LooseSlotRecipe = WithVariants<
   (selection?: SelectedVariants | null) => Readonly<Record<string, unknown>>
 >;
 
+/** Copies the values of some slots, which a checked config may leave out. */
+function copySlotValues(values: unknown): unknown {
+  return typeof values === "object" ? { ...values } : values;
+}
+
 /** Returns the function that creates the slot recipes of `kind`. */
 function slotRecipeCreatorOf(
   kind: LooseRecipeKind,
@@ -36,7 +41,11 @@ function slotRecipeCreatorOf(
   return (config) => {
     checkSlotRecipeConfig(config, rules);
     warnUnknownProperties(config, true);
-    const own = layerOf(config, { slots: config.slots, valueName });
+    const own = layerOf(config, {
+      keep: copySlotValues,
+      slots: config.slots,
+      valueName,
+    });
     const layers = slotRecipes.layersOf(config.composes ?? [], own);
     warnUnknownNames(own, layers, true);
     const merged = mergeLayers(layers);
