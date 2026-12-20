@@ -1,6 +1,8 @@
-import type { RecipeOf, Recipes, SlotRecipeOf } from "@lynstack/class-recipe";
+import type { CreateRecipe, CreateSlotRecipe, RecipeOf, Recipes, SlotRecipeOf } from "@lynstack/class-recipe";
 import { look, pill } from "./look.js";
 declare const configured: Recipes;
+declare const cva: CreateRecipe;
+declare const sva: CreateSlotRecipe;
 declare const chipConfig: {
     readonly base: "inline-flex px-4";
     readonly variants: {
@@ -34,4 +36,4 @@ declare const fieldConfig: {
 declare const chip: RecipeOf<typeof chipConfig, readonly [typeof pill]>;
 declare const tag: RecipeOf<typeof tagConfig, readonly [typeof chip]>;
 declare const field: SlotRecipeOf<typeof fieldConfig, readonly [typeof look]>;
-export { chip, configured, field, tag };
+export { chip, configured, cva, field, sva, tag };

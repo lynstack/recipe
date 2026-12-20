@@ -263,8 +263,10 @@ function behavesAsOneConfig<Classes>(
 }
 
 describe("composing class name recipes compared with one config", () => {
-  it("builds and caches a recipe as one config would", () => {
-    assert(
+  it("builds and caches a recipe as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, false, classOf)),
         behavesAsOneConfig(composedRecipeOf, (of) => {
@@ -281,8 +283,10 @@ describe("composing class name recipes compared with one config", () => {
     );
   });
 
-  it("builds and caches a slot recipe as one config would", () => {
-    assert(
+  it("builds and caches a slot recipe as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, true, slotClassesOf)),
         behavesAsOneConfig(composedSlotRecipeOf, (of) => {

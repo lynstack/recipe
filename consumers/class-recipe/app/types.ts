@@ -1,4 +1,5 @@
 import type {
+  ClassArray,
   ClassDictionary,
   ClassJoin,
   ClassValue,
@@ -54,10 +55,11 @@ const configured = createRecipes(options);
 const chip = configured.cva({ variants: { tone: { danger: "bg-red-100" } } });
 
 /** Joins class values, as a helper of the user's that wraps cx does. */
-function classes(...inputs: readonly ClassValue[]): string {
+function classes(...inputs: ClassArray): string {
   return cx(inputs);
 }
 const state: ClassDictionary = { "font-bold": true, hidden: false };
+const spacing: ClassValue = ["m-1", false];
 
 const size: VariantOption<(typeof buttonVariants)["size"]> = "sm";
 const selection: VariantSelection<typeof buttonVariants, "size"> = {
@@ -77,7 +79,7 @@ function raisedCard(): SlotClassNames<"root" | "title"> {
 
 const buttonClassName: string = render({ ...selection, size });
 const chipClassName: string = chip({ tone: "danger" });
-const stateClassName: string = classes("p-2", state, ["m-1", false]);
+const stateClassName: string = classes("p-2", state, spacing);
 
 export {
   button,

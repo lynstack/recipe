@@ -1,4 +1,4 @@
-import type { ClassValue, ComposedSlot, SlotClassNames } from "@lynstack/class-recipe";
+import type { ClassArray, ComposedSlot, SlotClassNames } from "@lynstack/class-recipe";
 declare const button: import("@lynstack/class-recipe").Recipe<{
     readonly className?: string | undefined;
     readonly size?: "md" | "sm" | undefined;
@@ -32,7 +32,7 @@ declare const chip: import("@lynstack/class-recipe").Recipe<{
     };
 }, never, string, undefined>>;
 /** Joins class values, as a helper of the user's that wraps cx does. */
-declare function classes(...inputs: readonly ClassValue[]): string;
+declare function classes(...inputs: ClassArray): string;
 declare const dialogSlots: readonly ComposedSlot<readonly [typeof card], "footer">[];
 /** The class names of a raised card. */
 declare function raisedCard(): SlotClassNames<"root" | "title">;

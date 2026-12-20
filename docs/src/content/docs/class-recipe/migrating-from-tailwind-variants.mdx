@@ -29,10 +29,10 @@ so you can migrate one component at a time (see
 | In a slot recipe, a compound variant `{ size: "sm", class: { title: "..." } }`         | `{ variants: { size: "sm" }, classNames: { title: "..." } }`                                                                                            |
 | `compoundSlots`                                                                        | A compound variant that gives the same classes to each slot in `classNames`, listed after the other compound variants                                   |
 | `title({ class: "..." })`                                                              | `card({ classNames: { title: "..." } })`                                                                                                                |
-| `extend: button`                                                                       | `composes: [button]`, as in [Extending a recipe](#extending-a-recipe)                                                                                   |
+| `extend: button`, or a list of recipes                                                 | `composes: [button]`, as in [Extending a recipe](#extending-a-recipe)                                                                                   |
 | `VariantProps<typeof button>`                                                          | `VariantsOf<typeof button>`, from `@lynstack/class-recipe`, in which [a required variant stays required](#a-variant-without-a-default-becomes-required) |
 | `tv`, `cn(...)`, and `cnMerge(...)(config)`, which merge                               | `cva`, `sva`, and `cx(...)` from `createRecipes({ join: twMerge })`                                                                                     |
-| `createTV({ twMergeConfig })`, or a `tv` of your own that passes one                   | `createRecipes` with `extendTailwindMerge`, as in [Merging classes](#merging-classes)                                                                   |
+| `twMergeConfig`, passed to `createTV` or `tv` from `tailwind-variants/config`          | `createRecipes` with `extendTailwindMerge`, as in [Merging classes](#merging-classes)                                                                   |
 | `responsiveVariants`, from earlier tailwind-variants                                   | Breakpoint classes in the options, as in [Responsive variants](#responsive-variants)                                                                    |
 | `tailwind-variants/lite`, its `cn(...)()`, and `cx`, which do not merge                | `cva`, `sva`, and `cx` from `@lynstack/class-recipe`                                                                                                    |
 
@@ -63,8 +63,9 @@ prop for anything else, such as a `data-variant` attribute.
 
 ## Merging classes
 
-`tv` resolves conflicting classes by default, as tailwind-merge does, and
-class-recipe keeps every class by default. A recipe that relies on the
+`tv` resolves conflicting classes by default, with rules that it compiles
+from those of tailwind-merge, and class-recipe keeps every class by
+default. A recipe that relies on the
 merge, such as one with `p-4` in `base` and `p-2` in an option, keeps both
 classes with the default join, and the stylesheet decides which one
 wins:
@@ -85,7 +86,10 @@ class needs merging (see
 To keep the behavior of `tv`, install `tailwind-merge` and create the
 functions with it once, in a module of your own, as
 [Merging classes](/recipe/class-recipe/tailwind-merge/#set-it-up) shows.
-The `cx` it returns merges as `cn` does. For a recipe that passed
+The `cx` it returns merges as `cn` does. The two differ on a font in
+brackets without a label: tailwind-variants reads `font-[Inter]` as a font
+family, and tailwind-merge as a font weight, so write
+`font-[family-name:Inter]`. For a recipe that passed
 `{ twMerge: false }` or its own `twMergeConfig` to `tv`, create another
 set of functions with `createRecipes`, with the settings of both configs
 if your own `tv` combines them.
@@ -93,12 +97,8 @@ if your own `tv` combines them.
 If you pass a `twMergeConfig`, build the join with `extendTailwindMerge`
 from the same settings, as
 [Custom theme or class groups](/recipe/class-recipe/tailwind-merge/#custom-theme-or-class-groups)
-shows, with two changes:
-
-- Move the settings of class groups that the config gives at its top
-  level, such as `classGroups` or `theme`, under `extend`.
-- Leave out `prefix`: tailwind-variants 3 ignores it, and tailwind-merge
-  applies it, which changes the classes it merges.
+shows. Move the settings of class groups that the config gives at its top
+level, such as `classGroups` or `theme`, under `extend`.
 
 A call with `className` or `classNames` runs the join again, where a call
 without them reads the cache (see
@@ -127,8 +127,8 @@ recipe itself, rather than to a slot, so drop them.
 tailwind-variants also returns a `base` slot that the config does not
 declare. It holds the classes of the config's top-level `base`, unless
 `slots.base` replaces them, and of each option or compound variant that
-gives classes as a string; without them, its function returns
-`undefined`. A slot recipe returns only the slots that `slots` lists, so
+gives classes as a string; without them, its function returns `""`. A
+slot recipe returns only the slots that `slots` lists, so
 give such classes to a slot you declare, and drop a `base` that you read
 from such a recipe.
 
@@ -181,28 +181,6 @@ options is required instead, so make `"false"` its default:
 
 <CodeComparison name="tailwind-variants/false-option" />
 
-### A recipe without classes returns `""`
-
-tailwind-variants returns `undefined` when a call adds no classes, and so
-do a slot without classes, `cn`, and `cx`:
-
-<CodeComparison name="tailwind-variants/empty-result" />
-
-### A compound condition names only declared variants
-
-The types of tailwind-variants accept a compound condition on a prop
-that is not a variant, which matches when a call passes that prop, as a
-component that spreads its props into the recipe does. The types of
-class-recipe reject it. Such a condition never matches, so the recipe
-warns about it when it is created. Declare the prop as a variant whose
-options add no classes, and the condition matches as before:
-
-<CodeComparison name="tailwind-variants/undeclared-variant" />
-
-For a prop that is not boolean, declare an option for each value that a
-condition names, and one more as its default, such as `none`, so that
-calls without the prop stay valid.
-
 ### A recipe needs `variants`
 
 A recipe without them is a type error, and throws a `TypeError` that says
@@ -252,22 +230,25 @@ defaults to, such as `none` or `false`, or `false` for a variant whose
 default is `false`. For a variant with another default, the condition
 matched only untyped values, so delete the compound variant.
 
-### A compound condition matches an option by its name
+### A compound condition names only declared variants
 
-A condition on `true` matches the prop `"true"`, and one on `2` matches
-the prop `"2"`, as the types of class-recipe allow. Calls with `true` and
-`2` match in both libraries. tailwind-variants compares the condition
-with the prop as it is, so it matches only the same type, and its cache
-stores `2` and `"2"` under one key, so a recipe that receives both can
-return the result of one for the other:
+In tailwind-variants, a compound condition on a prop that is not a variant
+matches when a call passes that prop, as a component that spreads its
+props into the recipe does. Here, such a condition never matches, so the
+recipe warns about it when it is created. Declare the prop as a variant
+whose options add no classes, and the condition matches as before:
 
-<CodeComparison name="tailwind-variants/option-name" />
+<CodeComparison name="tailwind-variants/undeclared-variant" />
+
+For a prop that is not boolean, declare an option for each value that a
+condition names, and one more as its default, such as `none`, so that
+calls without the prop stay valid.
 
 ## Responsive variants
 
 Earlier versions of tailwind-variants had `responsiveVariants`, which took an option for
 each breakpoint, such as `size={{ initial: "sm", md: "lg" }}`. Neither
-tailwind-variants 3 nor class-recipe has it. Put the breakpoint classes in
+tailwind-variants 4 nor class-recipe has it. Put the breakpoint classes in
 the options instead, or declare an option for each responsive behavior:
 
 ```ts
@@ -366,12 +347,12 @@ function propOf(option: string): string | boolean {
 }
 
 /** The classes of a class name, in a stable order. */
-function classesOf(className: string | undefined): string[] {
-  return (className ?? "").split(" ").filter(Boolean).sort();
+function classesOf(className: string): string[] {
+  return className.split(" ").filter(Boolean).sort();
 }
 
 const callButton = button as (props: Selection) => string;
-const callOldButton = oldButton as (props: Selection) => string | undefined;
+const callOldButton = oldButton as (props: Selection) => string;
 
 test.each(selectionsOf(button.variantOptions))(
   "button(%o) has the same classes as before",
@@ -384,9 +365,8 @@ test.each(selectionsOf(button.variantOptions))(
 ```
 
 The test compares sets of classes, so a change in their order, which
-[`composes`](#extending-a-recipe) can bring, does not fail it.
-tailwind-variants returns `undefined` for a call without classes, which
-the test reads as no classes. For a slot recipe, compare each slot:
+[`composes`](#extending-a-recipe) can bring, does not fail it. For a slot
+recipe, compare each slot:
 `card(selection).title` with `oldCard(selection).title()`. The test passes
 every variant, so it does not test what a call that leaves one out
 returns; add such calls when a variant had no default before.

@@ -146,9 +146,11 @@ describe("recipe kinds compared with their documented behavior", () => {
     { cache: true, config: "wide", name: "with too many keys to cache" },
   ] as const)(
     "reduce and cache the values of a selection, $name",
-    ({ cache, config }) => {
-      assert(property(configs[config], reducesAsDocumented(cache)));
-      assert(property(configs[config], cachesAsDocumented(cache)));
+    async ({ cache, config }) => {
+      expect.hasAssertions();
+
+      await assert(property(configs[config], reducesAsDocumented(cache)));
+      await assert(property(configs[config], cachesAsDocumented(cache)));
     },
   );
 });

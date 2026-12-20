@@ -72,7 +72,9 @@ function listsVariantsAsDocumented(of: Config): void {
 }
 
 describe("the variants of a recipe compared with their documented order", () => {
-  it("lists the names, options, and defaults of its variants", () => {
-    assert(property(narrowConfig, listsVariantsAsDocumented));
+  it("lists the names, options, and defaults of its variants", async () => {
+    expect.hasAssertions();
+
+    await assert(property(narrowConfig, listsVariantsAsDocumented));
   });
 });

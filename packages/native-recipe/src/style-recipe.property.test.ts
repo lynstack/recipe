@@ -242,11 +242,15 @@ function mergesTheStyleOfEachSlot(of: Model): void {
 }
 
 describe("style recipes compared with StyleSheet.flatten", () => {
-  it("merge the styles of a selection into one frozen style", () => {
-    assert(property(model, mergesAsStyleSheetFlatten));
+  it("merge the styles of a selection into one frozen style", async () => {
+    expect.hasAssertions();
+
+    await assert(property(model, mergesAsStyleSheetFlatten));
   });
 
-  it("merge the styles of each slot into one frozen style", () => {
-    assert(property(model, mergesTheStyleOfEachSlot));
+  it("merge the styles of each slot into one frozen style", async () => {
+    expect.hasAssertions();
+
+    await assert(property(model, mergesTheStyleOfEachSlot));
   });
 });

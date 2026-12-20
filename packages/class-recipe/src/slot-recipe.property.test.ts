@@ -227,7 +227,9 @@ describe("slot recipes compared with a recipe for each slot", () => {
     { cache: false },
     { cache: true, join: twMerge },
     { cache: false, join: twMerge },
-  ])("return the class name of each slot, %o", (options) => {
-    assert(property(model, returnsWhatEachSlotReturns(options)));
+  ])("return the class name of each slot, %o", async (options) => {
+    expect.hasAssertions();
+
+    await assert(property(model, returnsWhatEachSlotReturns(options)));
   });
 });

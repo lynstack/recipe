@@ -8,7 +8,7 @@
     "native-recipe-library": "workspace:*",
     "native-recipe-library-isolated": "workspace:*",
     "react": "19.3.1",
-    "react-native": "0.87.1"
+    "react-native": "0.89.1"
   },
   "devDependencies": {
     "@types/react": "19.3.4"

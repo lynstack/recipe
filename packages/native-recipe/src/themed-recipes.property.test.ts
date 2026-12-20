@@ -113,8 +113,10 @@ function returnsTheStyleOfEachTheme(
 }
 
 describe(createThemedRecipes, () => {
-  it("returns the same style for the same theme and variants", () => {
-    assert(
+  it("returns the same style for the same theme and variants", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(array(call, { maxLength: 20 }), returnsTheStyleOfEachTheme),
     );
   });

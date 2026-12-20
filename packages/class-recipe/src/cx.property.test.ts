@@ -48,8 +48,10 @@ function returnsWhatClsxReturns(inputs: ClassArray): void {
 }
 
 describe(cx, () => {
-  it("returns what clsx returns for any input", () => {
-    assert(
+  it("returns what clsx returns for any input", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(array(classValue, { maxLength: 6 }), returnsWhatClsxReturns),
     );
   });

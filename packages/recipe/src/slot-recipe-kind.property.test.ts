@@ -185,8 +185,10 @@ function returnsTheRecipeOfEachSlot(cache: boolean): (of: Config) => void {
 describe("slot recipe kinds compared with a recipe for each slot", () => {
   it.each([true, false])(
     "reduce the values of each slot, cache: %s",
-    (cache) => {
-      assert(property(config, returnsTheRecipeOfEachSlot(cache)));
+    async (cache) => {
+      expect.hasAssertions();
+
+      await assert(property(config, returnsTheRecipeOfEachSlot(cache)));
     },
   );
 });

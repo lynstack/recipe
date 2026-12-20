@@ -276,8 +276,10 @@ function behavesAsOneConfig<Styles>(
 }
 
 describe("composing style recipes compared with one config", () => {
-  it("builds and caches a style recipe as one config would", () => {
-    assert(
+  it("builds and caches a style recipe as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, false, styleOf)),
         behavesAsOneConfig(styleRecipeOf),
@@ -285,8 +287,10 @@ describe("composing style recipes compared with one config", () => {
     );
   });
 
-  it("builds and caches a slot style recipe as one config would", () => {
-    assert(
+  it("builds and caches a slot style recipe as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, true, slotStylesOf)),
         behavesAsOneConfig(slotStyleRecipeOf),

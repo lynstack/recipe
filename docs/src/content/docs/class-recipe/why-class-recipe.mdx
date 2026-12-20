@@ -29,16 +29,16 @@ mostly mechanical. It differs in four ways:
 | ---------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Slots                                    | Yes                                                               | No                                                                                        | Yes                                                                         |
 | Variant without a default                | Required by its type                                              | Optional                                                                                  | Optional                                                                    |
-| Conflict resolution                      | Any join function, cached                                         | Call `twMerge` on the result                                                              | `tailwind-merge`, built in                                                  |
+| Conflict resolution                      | Any join function, cached                                         | Call `twMerge` on the result                                                              | Built in                                                                    |
 | Extending a recipe                       | `composes`                                                        | No                                                                                        | `extend`                                                                    |
 | Recipe calls per second, without merging | {formatRoughHz(recipeSpeedOf("class-recipe"))}                    | {formatRoughHz(recipeSpeedOf("class-variance-authority"))}                                | {formatRoughHz(recipeSpeedOf("tailwind-variants"))}                         |
 
-tailwind-variants has two builds. Its main entry point merges classes
-with tailwind-merge. Its **lite** build, `tailwind-variants/lite`, does
-not merge classes, and does not need tailwind-merge. The calls per second
-above measure the lite build, so that every library does the same work.
+tailwind-variants has two builds. Its main entry point merges classes,
+with rules that it compiles from those of tailwind-merge. Its **lite**
+build, `tailwind-variants/lite`, does not merge classes. The calls per
+second above measure the lite build, so that every library does the same work.
 They come from the [benchmarks](/recipe/class-recipe/performance/#recipes),
-which also measure each library with tailwind-merge.
+which also measure each library merging classes.
 
 ## When the speed matters
 

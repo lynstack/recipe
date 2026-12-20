@@ -252,14 +252,21 @@ function mergesWhatTheReferenceReturns(cache: boolean): (of: Model) => void {
 }
 
 describe("recipes compared with class-variance-authority", () => {
-  it.each([true, false])("return the same class name, cache: %s", (cache) => {
-    assert(property(model, returnsWhatTheReferenceReturns(cache)));
-  });
+  it.each([true, false])(
+    "return the same class name, cache: %s",
+    async (cache) => {
+      expect.hasAssertions();
+
+      await assert(property(model, returnsWhatTheReferenceReturns(cache)));
+    },
+  );
 
   it.each([true, false])(
     "with a join function, merge the same class name, cache: %s",
-    (cache) => {
-      assert(property(model, mergesWhatTheReferenceReturns(cache)));
+    async (cache) => {
+      expect.hasAssertions();
+
+      await assert(property(model, mergesWhatTheReferenceReturns(cache)));
     },
   );
 });

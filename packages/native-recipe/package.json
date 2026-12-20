@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@types/react": "19.3.4",
-    "fast-check": "4.10.2",
-    "react-native": "0.87.1"
+    "fast-check": "5.0.1",
+    "react-native": "0.89.1"
   }
 }

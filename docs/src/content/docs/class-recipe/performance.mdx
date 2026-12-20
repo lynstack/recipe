@@ -36,8 +36,9 @@ Each benchmark calls the same recipe, written for each library, with six
 selections in turn, which cover default variants, compound variants, boolean
 variants, and class overrides. Every library returns the same classes.
 Without `tailwind-merge`, tailwind-variants runs from its `lite` entry
-point. With it, class-variance-authority calls `twMerge` on every result,
-as its documentation recommends.
+point. With it, tailwind-variants merges with its own rules, compiled from
+those of `tailwind-merge`, and class-variance-authority calls `twMerge` on
+every result, as its documentation recommends.
 
 <BarTable title="Recipe" groups={recipeGroups} />
 

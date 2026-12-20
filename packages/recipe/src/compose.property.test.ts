@@ -174,8 +174,10 @@ function behavesAsOneConfig<Value>(
 }
 
 describe("composing recipes compared with one config", () => {
-  it("builds and caches a recipe as one config would", () => {
-    assert(
+  it("builds and caches a recipe as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, false, valueOf)),
         behavesAsOneConfig(composedListRecipe, (of) =>
@@ -187,8 +189,10 @@ describe("composing recipes compared with one config", () => {
     );
   });
 
-  it("builds and caches a slot recipe as one config would", () => {
-    assert(
+  it("builds and caches a slot recipe as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, true, slotValuesOf)),
         behavesAsOneConfig(composedListSlotRecipe, (of) =>
@@ -200,8 +204,10 @@ describe("composing recipes compared with one config", () => {
     );
   });
 
-  it("builds and caches a recipe whose kind combines values as one config would", () => {
-    assert(
+  it("builds and caches a recipe whose kind combines values as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, false, listValueOf)),
         behavesAsOneConfig(composedCombiningRecipe, (of) =>
@@ -213,8 +219,10 @@ describe("composing recipes compared with one config", () => {
     );
   });
 
-  it("builds and caches a slot recipe whose kind combines values as one config would", () => {
-    assert(
+  it("builds and caches a slot recipe whose kind combines values as one config would", async () => {
+    expect.hasAssertions();
+
+    await assert(
       property(
         caseOf((index) => layerOf(index, true, listSlotValuesOf)),
         behavesAsOneConfig(composedCombiningSlotRecipe, (of) =>

@@ -55,9 +55,9 @@
     "class-variance-authority": "0.7.1",
     "classnames": "2.5.1",
     "clsx": "2.1.1",
-    "fast-check": "4.10.2",
+    "fast-check": "5.0.1",
     "tailwind-merge": "3.7.3",
-    "tailwind-variants": "3.3.1"
+    "tailwind-variants": "4.1.0"
   },
   "publishConfig": {
     "access": "public"
