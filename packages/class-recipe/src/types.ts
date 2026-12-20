@@ -1,6 +1,7 @@
 import type {
   ComposableKindSlotRecipe,
   DefaultVariants,
+  InheritedSlot,
   KindRecipe,
   VariantKey as KindVariantKey,
   VariantsOf as KindVariantsOf,
@@ -211,8 +212,7 @@ type SlotRecipeProps<
 type RecipeSlot<
   Slot extends string,
   Composed extends readonly ComposableKindSlotRecipe<string>[],
-> =
-  Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number];
+> = Slot | InheritedSlot<Composed>;
 
 export type {
   ComposableKindRecipe,

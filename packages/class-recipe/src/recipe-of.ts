@@ -3,6 +3,7 @@ import type {
   ComposableKindSlotRecipe,
   ComposedVariants,
   InheritedDefaultedName,
+  InheritedSlot,
   RecipeComposition,
 } from "@lynstack/recipe";
 
@@ -145,8 +146,7 @@ type SlotRecipeOf<
   Config extends SlotRecipeConfigParts,
   Composed extends readonly ComposableKindSlotRecipe<string>[] = readonly [],
 > = ComposedSlotRecipe<
-  | Config["slots"][number]
-  | Exclude<Composed[number]["~composition"], undefined>["slots"][number],
+  Config["slots"][number] | InheritedSlot<Composed>,
   ComposedVariants<Composed, Config["variants"]>,
   | Extract<
       DefaultedNameOf<Config>,

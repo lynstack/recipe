@@ -4,6 +4,7 @@ import type {
   ComposedKindRecipe,
   ComposedVariants,
   InheritedDefaultedName,
+  InheritedSlot,
 } from "./composition.js";
 import type { KindSlotVariants } from "./slot-recipe-kind.js";
 import type { KindVariants } from "./recipe-kind.js";
@@ -160,17 +161,8 @@ type KindSlotRecipeOf<
   | DefaultedNameOf<Config, Composed>
   | InheritedDefaultedName<Composed, Config["variants"]>,
   Value,
-  Readonly<
-    Record<
-      | Config["slots"][number]
-      | Exclude<Composed[number]["~composition"], undefined>["slots"][number],
-      Result
-    >
-  >,
-  readonly (
-    | Config["slots"][number]
-    | Exclude<Composed[number]["~composition"], undefined>["slots"][number]
-  )[]
+  Readonly<Record<Config["slots"][number] | InheritedSlot<Composed>, Result>>,
+  readonly (Config["slots"][number] | InheritedSlot<Composed>)[]
 >;
 
 export type { KindRecipeOf, KindSlotRecipeOf };

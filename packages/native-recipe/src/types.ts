@@ -1,5 +1,6 @@
 import type {
   ComposableKindSlotRecipe,
+  InheritedSlot,
   VariantsOf as RecipeVariantsOf,
   UnknownSlot,
 } from "@lynstack/recipe";
@@ -245,8 +246,7 @@ type VariantsOf<Recipe extends (...args: never) => unknown> = Recipe extends {
 type RecipeSlot<
   Slot extends string,
   Composed extends readonly ComposableKindSlotRecipe<NativeStyle>[],
-> =
-  Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number];
+> = Slot | InheritedSlot<Composed>;
 
 export type {
   ComposableKindRecipe,

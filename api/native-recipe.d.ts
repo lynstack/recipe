@@ -25,7 +25,7 @@ type ComposedStyle<Composed> = Composed extends readonly (infer Recipe)[] ? Reci
 type VariantsOf<Recipe extends (...args: never) => unknown> = Recipe extends {
   readonly withTheme: (theme: never) => infer ThemeRecipe extends (props: never) => unknown;
 } ? VariantsOf$1<ThemeRecipe> : Recipe extends ((props: never) => unknown) ? VariantsOf$1<Recipe> : never;
-type RecipeSlot<Slot extends string, Composed extends readonly ComposableKindSlotRecipe$1<NativeStyle>[]> = Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number];
+type RecipeSlot<Slot extends string, Composed extends readonly ComposableKindSlotRecipe$1<NativeStyle>[]> = Slot | InheritedSlot<Composed>;
 type WrittenDefaults<Variants, DefaultedName extends keyof Variants> = [DefaultedName] extends [never] ? { readonly [Name in keyof Variants]?: VariantOption$1<NoInfer<Variants>[Name]>; } : DefaultVariants$1<Variants, DefaultedName>;
 type WrittenCompounds<Compounds, Checked, Unchecked> = [Compounds] extends [readonly []] ? readonly Unchecked[] : Compounds & { readonly [Index in keyof Compounds]: Checked; };
 type StyleRecipeVariants = KindVariants<NativeStyle>;
@@ -89,7 +89,7 @@ interface SlotStyleRecipeConfigParts {
   readonly defaultVariants?: object | undefined;
 }
 type StyleRecipeOf<Config extends StyleRecipeConfigParts, Composed extends readonly ComposableKindRecipe$1<NativeStyle>[] = readonly []> = ComposedStyleRecipe<ComposedVariants$1<Composed, Config["variants"]>, Extract<DefaultedNameOf<Config>, keyof ComposedVariants$1<Composed, Config["variants"]>> | InheritedDefaultedName<Composed, Config["variants"]>, RecipeStyle<Config["variants"], BaseOf<Config>, CompoundsOf<Config>, Composed>>;
-type SlotStyleRecipeOf<Config extends SlotStyleRecipeConfigParts, Composed extends readonly ComposableKindSlotRecipe$1<NativeStyle>[] = readonly []> = ComposedSlotStyleRecipe<Config["slots"][number] | Exclude<Composed[number]["~composition"], undefined>["slots"][number], ComposedVariants$1<Composed, Config["variants"]>, Extract<DefaultedNameOf<Config>, keyof ComposedVariants$1<Composed, Config["variants"]>> | InheritedDefaultedName<Composed, Config["variants"]>, RecipeSlotStyles<Config["slots"][number] | Exclude<Composed[number]["~composition"], undefined>["slots"][number], Config["variants"], BaseOf<Config>, CompoundsOf<Config>, Composed>>;
+type SlotStyleRecipeOf<Config extends SlotStyleRecipeConfigParts, Composed extends readonly ComposableKindSlotRecipe$1<NativeStyle>[] = readonly []> = ComposedSlotStyleRecipe<Config["slots"][number] | InheritedSlot<Composed>, ComposedVariants$1<Composed, Config["variants"]>, Extract<DefaultedNameOf<Config>, keyof ComposedVariants$1<Composed, Config["variants"]>> | InheritedDefaultedName<Composed, Config["variants"]>, RecipeSlotStyles<Config["slots"][number] | InheritedSlot<Composed>, Config["variants"], BaseOf<Config>, CompoundsOf<Config>, Composed>>;
 type ThemedRecipeFunction<Theme, Props, Result> = Partial<Props> extends Props ? (theme: Theme, props?: Props) => Result : (theme: Theme, props: Props) => Result;
 type ThemedRecipe<Theme, Props, Result, Composition = unknown> = ThemedRecipeFunction<Theme, Props, Result> & {
   readonly withTheme: (theme: Theme) => KindRecipe$1<Props, Result, Composition>;

@@ -24,7 +24,7 @@ type WideSelection<Slot extends string> = Readonly<Record<string, string | SlotC
 type SlotRecipeProps<Slot extends string, Variants, DefaultedName extends keyof Variants> = Simplify<(string extends keyof Variants ? WideSelection<Slot> : VariantSelection$1<Variants, DefaultedName>) & {
   readonly classNames?: SlotClasses<Slot> | undefined;
 }>;
-type RecipeSlot<Slot extends string, Composed extends readonly ComposableKindSlotRecipe$1<string>[]> = Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number];
+type RecipeSlot<Slot extends string, Composed extends readonly ComposableKindSlotRecipe$1<string>[]> = Slot | InheritedSlot<Composed>;
 type RecipeVariants = KindVariants<string>;
 interface CompoundVariant<Variants> {
   readonly variants: CompoundCondition<Variants>;
@@ -103,5 +103,5 @@ interface SlotRecipeConfigParts {
   readonly variants: SlotRecipeVariants;
   readonly defaultVariants?: object | undefined;
 }
-type SlotRecipeOf<Config extends SlotRecipeConfigParts, Composed extends readonly ComposableKindSlotRecipe$1<string>[] = readonly []> = ComposedSlotRecipe<Config["slots"][number] | Exclude<Composed[number]["~composition"], undefined>["slots"][number], ComposedVariants$1<Composed, Config["variants"]>, Extract<DefaultedNameOf<Config>, keyof ComposedVariants$1<Composed, Config["variants"]>> | InheritedDefaultedName<Composed, Config["variants"]>>;
+type SlotRecipeOf<Config extends SlotRecipeConfigParts, Composed extends readonly ComposableKindSlotRecipe$1<string>[] = readonly []> = ComposedSlotRecipe<Config["slots"][number] | InheritedSlot<Composed>, ComposedVariants$1<Composed, Config["variants"]>, Extract<DefaultedNameOf<Config>, keyof ComposedVariants$1<Composed, Config["variants"]>> | InheritedDefaultedName<Composed, Config["variants"]>>;
 export { type ClassArray, type ClassDictionary, type ClassJoin, type ClassValue, type ComposableKindRecipe, type ComposableKindSlotRecipe, type ComposedSlot, type ComposedVariants, type CompoundCondition, type CompoundVariant, type CreateRecipe, type CreateSlotRecipe, type DefaultVariants, type PropsOf, type Recipe, type RecipeComposition, type RecipeConfig, type RecipeFunction, type RecipeOf, type RecipeProps, type RecipeVariants, type Recipes, type RecipesOptions, type SlotClassNames, type SlotClasses, type SlotCompoundVariant, type SlotRecipe, type SlotRecipeConfig, type SlotRecipeOf, type SlotRecipeProps, type SlotRecipeVariants, type VariantOption, type VariantSelection, type VariantsOf, createRecipe, createRecipes, createSlotRecipe, cva, cx, sva };

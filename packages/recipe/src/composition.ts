@@ -178,8 +178,7 @@ type ComposedKindRecipe<
 type RecipeSlot<
   Slot extends string,
   Composed extends readonly ComposableKindSlotRecipe<unknown>[],
-> =
-  Slot | Exclude<Composed[number]["~composition"], undefined>["slots"][number];
+> = Slot | InheritedSlot<Composed>;
 
 export type {
   Composable,
