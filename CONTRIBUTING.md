@@ -428,8 +428,9 @@ same commit: a Markdown file in `.changeset`, under any name, which
    The second deletes the changesets, moves the three packages to the next
    version, and writes each `CHANGELOG.md`.
 2. Read the changelogs as a person updating would, and edit them, but keep
-   their `## <version>` headings. Run `pnpm check`, and commit as
-   `chore: release 1.10.0`.
+   their `## <version>` headings. Run `pnpm check`, and
+   `pnpm consumers`, which installs the packages at their new version.
+   Commit as `chore: release 1.10.0`.
 3. Push the commit, then its tag:
 
    ```sh
