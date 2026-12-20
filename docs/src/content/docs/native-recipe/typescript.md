@@ -21,12 +21,34 @@ in `base`, in the variants, or in the result is not a type error.
 TypeScript also checks a declared config less strictly: it reports an
 unknown name only in an object literal written where its type is
 expected. So in a declared config, or in the config that a themed
-recipe's function returns, a compound variant can name a misspelled
-variant next to a correct one without a type error. The recipe warns
-about it when it is created, and the compound variant never matches; see
+recipe's function returns, a compound variant or `defaultVariants` can
+name a misspelled variant next to a correct one without a type error, and
+the config can have a misspelled property, such as `defaultVariant`. The
+recipe warns about it when it is created, and leaves it out; see
 [Names the config does not declare](/recipe/native-recipe/create-style-recipe/#names-the-config-does-not-declare).
 Write the config in the call when nothing needs it declared, so that
 TypeScript reports these names as you type.
+
+An editor completes nothing in a config declared before the call, since
+TypeScript does not know yet what the object is for. To complete the
+styles of variants that several recipes share, declare the variants alone,
+with `satisfies`:
+
+```ts
+import { createStyleRecipe } from "@lynstack/native-recipe";
+import type { StyleRecipeVariants } from "@lynstack/native-recipe";
+
+const sizes = {
+  size: { sm: { height: 32 }, md: { height: 40 } },
+} as const satisfies StyleRecipeVariants;
+
+const box = createStyleRecipe({
+  variants: sizes,
+  defaultVariants: { size: "md" },
+});
+```
+
+Use `SlotStyleRecipeVariants` for a slot recipe.
 
 ## Checked styles
 

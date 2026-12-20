@@ -31,7 +31,8 @@ that API.
     untyped code fails with a message that names what is wrong. It is the
     one check of the three packages.
   - `check-names.ts` warns, once, about the variants, options, and slots
-    that a config names without declaring, which the types do not catch
+    that a config names without declaring, and the properties of a config
+    that a recipe does not read, which the types do not catch
     in a config declared before the call. It is the only place that
     writes to the console.
   - `variants.ts` compiles variants into numbered options, so a selection

@@ -196,3 +196,41 @@ describe("a config that names only what it declares", () => {
     expect(listSlotRecipe(config)()).toStrictEqual({ constructor: "b t c" });
   });
 });
+
+describe("a recipe whose config has a property that it does not read", () => {
+  const config = {
+    defaultVariant: { size: "sm" },
+    variants: { size: { sm: "s" } },
+  } as const;
+
+  it("warns once, and names the properties it reads", () => {
+    expect(
+      warningsOf(() => [listRecipe(config), listRecipe(config)]),
+    ).toStrictEqual([
+      "A recipe's config has properties that the recipe does not read: `defaultVariant`. It reads `composes`, `base`, `variants`, `compoundVariants`, `defaultVariants`, `cache`.",
+    ]);
+  });
+
+  it("warns about slots in a recipe, and not in a slot recipe", () => {
+    const withSlots = { slots: ["root"], variants: {} } as const;
+
+    expect(warningsOf(() => listRecipe(withSlots))).toStrictEqual([
+      "A recipe's config has properties that the recipe does not read: `slots`. It reads `composes`, `base`, `variants`, `compoundVariants`, `defaultVariants`, `cache`.",
+    ]);
+    expect(warningsOf(() => listSlotRecipe(withSlots))).toStrictEqual([]);
+  });
+
+  it("does not warn about a config with every property", () => {
+    const full = {
+      base: {},
+      cache: false,
+      composes: [],
+      compoundVariants: [],
+      defaultVariants: {},
+      slots: ["root"],
+      variants: {},
+    } as const;
+
+    expect(warningsOf(() => listSlotRecipe(full))).toStrictEqual([]);
+  });
+});

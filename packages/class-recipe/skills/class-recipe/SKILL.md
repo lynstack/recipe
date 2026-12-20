@@ -217,8 +217,8 @@ export type AlertTone = NonNullable<AlertVariants["tone"]>; // "info" | "danger"
 Write the config inside `cva(…)` or `sva(…)`, where TypeScript checks
 every name. A config declared before the call must be `as const`, and
 TypeScript lets some misspelled names through. Creating such a recipe
-warns that its config names what it does not declare; fix every such
-warning.
+warns that its config names what it does not declare, or has properties
+that the recipe does not read; fix every such warning.
 
 ### Use `cx` only to add classes that set new properties
 

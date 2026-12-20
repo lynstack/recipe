@@ -100,8 +100,8 @@ type BadgeProps = VariantsOf<typeof badge>; // also works on themed recipes
 - Write the config inside the call, where TypeScript checks every name.
   A config declared before the call must be `as const`, and TypeScript
   lets some misspelled names through; the recipe then warns, when it is
-  created, that its config names what it does not declare. Fix every
-  such warning.
+  created, that its config names what it does not declare, or has
+  properties that the recipe does not read. Fix every such warning.
 - `composes: [other]` adds the config of another recipe of the same kind
   (style recipe or slot style recipe) before its own; see
   [Compose a shared recipe](#compose-a-shared-recipe-instead-of-copying-its-config).

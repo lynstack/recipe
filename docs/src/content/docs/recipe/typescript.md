@@ -68,9 +68,12 @@ unknown name only in an object literal written where its type is
 expected. So in a declared config, a misspelled name next to a correct one
 is not a type error in these places:
 
-- the variants that a compound variant names;
+- the variants that a compound variant or `defaultVariants` names;
 - the slots of `base`;
 - the slots of a compound variant's value.
+
+A misspelled property of the config itself, such as `defaultVariant`, is
+not a type error either.
 
 The recipe warns about such a name when it is created, and leaves it
 out; see

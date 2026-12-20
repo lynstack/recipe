@@ -142,24 +142,59 @@ function unknownNames<Value>(
 const warned = new Set<string>();
 
 /**
- * Warns once about the names that {@link unknownNames} returns, if any. A
- * warning already given is not repeated, so that a recipe created again
- * with the same config, such as a themed recipe for each theme, warns once.
+ * Warns with `warning`, unless it was given already, so that a recipe
+ * created again with the same config, such as a themed recipe for each
+ * theme, warns once.
  */
-function warnUnknownNames<Value>(
-  own: Layer<Value>,
-  layers: readonly Layer<Value>[],
-  isSlotRecipe: boolean,
-): void {
-  const problems = unknownNames(own, layers, isSlotRecipe);
-  if (problems.length === 0) {
-    return;
-  }
-  const warning = `A recipe's config names variants, options, or slots that it does not declare, so they add nothing:\n- ${problems.join("\n- ")}`;
+function warnOnce(warning: string): void {
   if (!warned.has(warning)) {
     warned.add(warning);
     console.warn(warning);
   }
 }
 
-export { unknownNames, warnUnknownNames };
+const recipeProperties = [
+  "composes",
+  "base",
+  "variants",
+  "compoundVariants",
+  "defaultVariants",
+  "cache",
+];
+
+/**
+ * Warns once about the properties of `config` that a recipe does not read,
+ * such as a misspelled `defaultVariant`, which TypeScript accepts in a
+ * config declared before the call.
+ */
+function warnUnknownProperties(config: object, isSlotRecipe: boolean): void {
+  const known = isSlotRecipe
+    ? ["slots", ...recipeProperties]
+    : recipeProperties;
+  const unknown = Object.keys(config).filter((name) => !known.includes(name));
+  if (unknown.length > 0) {
+    warnOnce(
+      `A recipe's config has properties that the recipe does not read: ${listed(unknown)}. It reads ${listed(known)}.`,
+    );
+  }
+}
+
+function listed(names: readonly string[]): string {
+  return names.map((name) => `\`${name}\``).join(", ");
+}
+
+/** Warns once about the names that {@link unknownNames} returns, if any. */
+function warnUnknownNames<Value>(
+  own: Layer<Value>,
+  layers: readonly Layer<Value>[],
+  isSlotRecipe: boolean,
+): void {
+  const problems = unknownNames(own, layers, isSlotRecipe);
+  if (problems.length > 0) {
+    warnOnce(
+      `A recipe's config names variants, options, or slots that it does not declare, so they add nothing:\n- ${problems.join("\n- ")}`,
+    );
+  }
+}
+
+export { unknownNames, warnUnknownNames, warnUnknownProperties };

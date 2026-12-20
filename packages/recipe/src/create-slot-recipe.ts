@@ -3,11 +3,11 @@ import { checkSlotRecipeConfig, slotValuesCheck } from "./check-config.js";
 import { compileVariants, withVariants } from "./variants.js";
 import { createRegistry, layerOf, mergeLayers } from "./compose.js";
 import { createSlotsBuilder, noSlotValues } from "./slots.js";
+import { warnUnknownNames, warnUnknownProperties } from "./check-names.js";
 import type { KindSlotVariants } from "./slot-recipe-config.js";
 import type { LooseRecipeKind } from "./kind.js";
 import type { LooseSlotValues } from "./slots.js";
 import { createSelector } from "./selector.js";
-import { warnUnknownNames } from "./check-names.js";
 
 const slotRecipes = createRegistry<LooseSlotValues>("slot recipe");
 
@@ -35,6 +35,7 @@ function slotRecipeCreatorOf(
 
   return (config) => {
     checkSlotRecipeConfig(config, rules);
+    warnUnknownProperties(config, true);
     const own = layerOf(config, { slots: config.slots, valueName });
     const layers = slotRecipes.layersOf(config.composes ?? [], own);
     warnUnknownNames(own, layers, true);
@@ -44,8 +45,9 @@ function slotRecipeCreatorOf(
       noValue: noSlotValues,
     });
     const build = createSlotsBuilder(kind, compiled, merged);
-    const options = { cache: config.cache ?? kindCache };
-    const recipe = createSelector(compiled, build, options);
+    const recipe = createSelector(compiled, build, {
+      cache: config.cache ?? kindCache,
+    });
     return slotRecipes.withLayers(withVariants(recipe, compiled), layers);
   };
 }
