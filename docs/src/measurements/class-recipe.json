@@ -6,81 +6,81 @@
     {
       "name": "strings",
       "speeds": [
-        { "hz": 22734985.886321135, "name": "class-recipe" },
-        { "hz": 22404281.932825338, "name": "clsx" },
-        { "hz": 21481006.398411777, "name": "classnames" }
+        { "hz": 22008379.911984608, "name": "class-recipe" },
+        { "hz": 21812123.214852985, "name": "clsx" },
+        { "hz": 20851158.729013585, "name": "classnames" }
       ]
     },
     {
       "name": "an object",
       "speeds": [
-        { "hz": 21052151.51586844, "name": "clsx" },
-        { "hz": 20995791.36988628, "name": "classnames" },
-        { "hz": 19530341.72661697, "name": "class-recipe" }
+        { "hz": 20492759.856662907, "name": "classnames" },
+        { "hz": 20254036.89869935, "name": "clsx" },
+        { "hz": 18969307.98112164, "name": "class-recipe" }
       ]
     },
     {
       "name": "an array",
       "speeds": [
-        { "hz": 18385046.74240914, "name": "clsx" },
-        { "hz": 17648078.43518849, "name": "classnames" },
-        { "hz": 17204288.58706351, "name": "class-recipe" }
+        { "hz": 18642960.813600782, "name": "class-recipe" },
+        { "hz": 17383850.5654939, "name": "clsx" },
+        { "hz": 17195342.658636704, "name": "classnames" }
       ]
     },
     {
       "name": "nested arrays",
       "speeds": [
-        { "hz": 10909589.454494307, "name": "clsx" },
-        { "hz": 10875988.945021594, "name": "class-recipe" },
-        { "hz": 9335009.682479903, "name": "classnames" }
+        { "hz": 11509577.9308792, "name": "class-recipe" },
+        { "hz": 10487774.65389256, "name": "clsx" },
+        { "hz": 9088283.654514175, "name": "classnames" }
       ]
     },
     {
       "name": "mixed values",
       "speeds": [
-        { "hz": 10009536.898996813, "name": "class-recipe" },
-        { "hz": 9514116.410075434, "name": "clsx" },
-        { "hz": 9173405.935847307, "name": "classnames" }
+        { "hz": 9467494.384545632, "name": "clsx" },
+        { "hz": 9251448.935233643, "name": "class-recipe" },
+        { "hz": 8682275.548514822, "name": "classnames" }
       ]
     },
     {
       "name": "a component's classes",
       "speeds": [
-        { "hz": 20703245.213046543, "name": "class-recipe" },
-        { "hz": 18403244.871106006, "name": "classnames" },
-        { "hz": 17899563.89253499, "name": "clsx" }
+        { "hz": 19983013.420472786, "name": "class-recipe" },
+        { "hz": 18030200.45904946, "name": "classnames" },
+        { "hz": 17164998.26185487, "name": "clsx" }
       ]
     }
   ],
   "recipe": {
     "merged": [
-      { "hz": 12911175.159534842, "name": "class-recipe" },
-      { "hz": 4864522.501725023, "name": "tailwind-variants" },
-      { "hz": 1304611.1977259924, "name": "class-variance-authority" }
+      { "hz": 12887940.406634618, "name": "class-recipe" },
+      { "hz": 4803266.066127557, "name": "tailwind-variants" },
+      { "hz": 1292671.2222868819, "name": "class-variance-authority" }
     ],
     "plain": [
-      { "hz": 14679851.089848403, "name": "class-recipe" },
-      { "hz": 3994544.3290127954, "name": "tailwind-variants" },
-      { "hz": 1502982.300690908, "name": "class-variance-authority" }
+      { "hz": 14693300.664626025, "name": "class-recipe" },
+      { "hz": 3917821.5767798508, "name": "tailwind-variants" },
+      { "hz": 1481523.3036277574, "name": "class-variance-authority" }
     ]
   },
   "recipeCache": [
-    { "hz": 13759361.050605468, "name": "cached" },
-    { "hz": 8287175.262440447, "name": "uncached" }
+    { "hz": 13451713.157384109, "name": "cached" },
+    { "hz": 8360864.806149796, "name": "uncached" }
   ],
   "slotRecipe": {
     "merged": [
-      { "hz": 8108565.571821606, "name": "class-recipe" },
-      { "hz": 3379246.9220213518, "name": "tailwind-variants" }
+      { "hz": 8535159.251673386, "name": "class-recipe" },
+      { "hz": 3522414.6881979797, "name": "tailwind-variants" }
     ],
     "plain": [
-      { "hz": 8138911.523598117, "name": "class-recipe" },
-      { "hz": 3160122.122172137, "name": "tailwind-variants" }
+      { "hz": 8613838.802676477, "name": "class-recipe" },
+      { "hz": 3366105.2263297066, "name": "tailwind-variants" }
     ]
   },
   "slotRecipeCache": [
-    { "hz": 9946398.529480128, "name": "cached" },
-    { "hz": 3652792.465826368, "name": "uncached" }
+    { "hz": 9093106.372334458, "name": "cached" },
+    { "hz": 3374660.8075712705, "name": "uncached" }
   ],
   "versions": {
     "class-recipe": "1.9.2",

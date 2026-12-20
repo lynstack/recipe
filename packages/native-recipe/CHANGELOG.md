@@ -7,6 +7,25 @@ published on npm and as a
 the other `@lynstack` recipe packages. Up to 1.8.1, each package had its own
 versions, tagged `native-recipe@<version>`.
 
+## 2.0.0-next.0
+
+### Major Changes
+
+- `composes` is a type error for anything that is not a recipe, such as `{}`, which compiled before and then threw when the recipe was created. If you wrote the type of a recipe by hand, such as the return type of an overload's implementation, use a type of the package, or `unknown`.
+- The types need TypeScript 5.9 or newer, which checks a chain of recipes that compose one another in linear time. On an older TypeScript, upgrade it first, or stay on version 1.
+- A recipe whose variant names are not known at compile time, such as one whose variants are typed `StyleRecipeVariants` or `SlotStyleRecipeVariants`, can be called without variants, and with a variant that may be `undefined`. Its `VariantsOf` is now `Readonly<Record<string, string | undefined>>`: where you read an option from it, handle `undefined`.
+
+### Minor Changes
+
+- Creating a recipe warns once, with `console.warn`, about a property of its config that it does not read, such as `defaultVariant`, which TypeScript misses in a config declared before the call.
+
+### Patch Changes
+
+- Editors complete the styles of a large slot style recipe two to three times as fast.
+- The errors about a config from untyped code read the same in every package. A compound variant without its value names the property to rename whatever it is called, and a compound variant without `variants` is reported.
+- A function generic over the recipe that its config composes can give the config's own variants a default.
+- Requires `@lynstack/recipe` `^2.0.0-next.0`.
+
 ## 1.9.2
 
 ### Patch Changes

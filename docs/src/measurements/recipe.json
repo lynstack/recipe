@@ -3,12 +3,12 @@
   "date": "2026-12-20",
   "node": "26.15.1",
   "cache": [
-    { "hz": 15593270.555917805, "name": "cached" },
-    { "hz": 1890229.9848783538, "name": "uncached" }
+    { "hz": 15379085.755371619, "name": "cached" },
+    { "hz": 1860853.712288855, "name": "uncached" }
   ],
   "slotCache": [
-    { "hz": 16239016.58980964, "name": "cached" },
-    { "hz": 1533889.0121755353, "name": "uncached" }
+    { "hz": 15745934.118225813, "name": "cached" },
+    { "hz": 1508826.4120106692, "name": "uncached" }
   ],
   "versions": { "recipe": "1.9.2" }
 }

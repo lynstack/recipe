@@ -3,18 +3,18 @@
   "date": "2026-12-20",
   "node": "26.15.1",
   "slotStyleRecipeCache": [
-    { "hz": 15349010.395295698, "name": "cached" },
-    { "hz": 1493573.721500942, "name": "uncached" }
+    { "hz": 15510303.929789245, "name": "cached" },
+    { "hz": 1327548.5689027985, "name": "uncached" }
   ],
   "styleRecipeCache": [
-    { "hz": 16204000.673533017, "name": "cached" },
-    { "hz": 3373033.2493960233, "name": "uncached" }
+    { "hz": 15615961.548871916, "name": "cached" },
+    { "hz": 3500088.9254734297, "name": "uncached" }
   ],
   "themedStyleRecipe": [
-    { "hz": 16413752.38401758, "name": "plain" },
-    { "hz": 15234667.851912264, "name": "themed, one theme" },
-    { "hz": 14956108.624030577, "name": "themed, two themes" },
-    { "hz": 3695478.274211979, "name": "uncached" }
+    { "hz": 16283896.645516355, "name": "plain" },
+    { "hz": 15257760.708023032, "name": "themed, one theme" },
+    { "hz": 14864595.094686694, "name": "themed, two themes" },
+    { "hz": 3676985.0213623815, "name": "uncached" }
   ],
   "versions": { "native-recipe": "1.9.2" }
 }
