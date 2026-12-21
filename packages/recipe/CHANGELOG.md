@@ -6,6 +6,27 @@ tagged `v<version>`, with the same version of
 the other `@lynstack` recipe packages. Up to 1.9.1, each package had its own
 versions, tagged `recipe@<version>`.
 
+## 2.0.0
+
+### Major Changes
+
+- A recipe whose type annotation gives a variant a default that its config lacks is now a type error. It compiled before, and a call that left the variant out then added nothing for it. Add the default to the config, or leave it out of the annotation.
+- `composes` is a type error for anything that is not a recipe, such as `{}`, which compiled before and then threw when the recipe was created. If you wrote the type of a recipe by hand, such as the return type of an overload's implementation, use a type of the package, or `unknown`.
+- The types need TypeScript 5.9 or newer, which checks a chain of recipes that compose one another in linear time. On an older TypeScript, upgrade it first, or stay on version 1.
+- A recipe whose variant names are not known at compile time, such as one whose variants are typed `RecipeVariants`, `StyleRecipeVariants`, or `SlotStyleRecipeVariants`, can be called without variants, and with a variant or `className` that may be `undefined`. Its `VariantsOf` is now `Readonly<Record<string, string | undefined>>`: where you read an option from it, handle `undefined`.
+
+### Minor Changes
+
+- A kind can name the value of a compound variant in its own words, with `valueName`, and check the values of configs from untyped code, with `valueCheck`, so that a library built on the engine no longer translates or checks its configs itself. `WrittenDefaults` and `DefaultedNameOf` are exported for the types of such a library, and `NoUnknownSlots` takes the slots that a config inherits, and lists every slot so that an editor completes them.
+- A function generic over the recipe that its config composes can give the config's own variants a default. The exported `WrittenDefaults` takes the composed recipes as its last type parameter.
+- Creating a recipe warns once, with `console.warn`, about a property of its config that it does not read, such as `defaultVariant`, which TypeScript misses in a config declared before the call.
+
+### Patch Changes
+
+- In untyped code, a `composes` that is not an array throws a `TypeError` that says so, and a default that is a `BigInt` or a circular object no longer makes creating the recipe throw.
+- Changing a config after its recipe is created, such as the classes or the style of a slot, or the options that a compound variant lists, no longer changes the recipes that compose it.
+- Editors complete the values of a large slot recipe faster: two to three times in `@lynstack/native-recipe`, and about ten times in a slot recipe of `@lynstack/recipe` whose values are a union of types.
+
 ## 2.0.0-next.1
 
 ### Patch Changes
