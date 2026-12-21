@@ -1,14 +1,15 @@
 {
-  "cpu": "Apple M1 Pro",
-  "date": "2026-12-20",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "date": "2026-12-21",
   "node": "26.15.1",
+  "run": "https://github.com/lynstack/recipe/actions/runs/50801772016",
   "cache": [
-    { "hz": 15379085.755371619, "name": "cached" },
-    { "hz": 1860853.712288855, "name": "uncached" }
+    { "hz": 15552499.237923153, "name": "cached" },
+    { "hz": 1675337.0932900878, "name": "uncached" }
   ],
   "slotCache": [
-    { "hz": 15745934.118225813, "name": "cached" },
-    { "hz": 1508826.4120106692, "name": "uncached" }
+    { "hz": 16135604.144813351, "name": "cached" },
+    { "hz": 1369983.462878656, "name": "uncached" }
   ],
-  "versions": { "recipe": "1.9.2" }
+  "versions": { "recipe": "2.0.0" }
 }
