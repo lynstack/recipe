@@ -1,0 +1,14 @@
+# Keeps the SHA-pinned actions in .github/workflows up to date. npm
+# dependencies are left to Dependabot alerts, which the repository settings
+# turn on.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
