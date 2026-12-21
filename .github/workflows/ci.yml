@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - &setup
-        uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
           require-lockfile: true
@@ -169,7 +169,7 @@ jobs:
             mkdir -p "compat/node_modules/@lynstack/$name"
             tar -xzf "$tarball" -C "compat/node_modules/@lynstack/$name" --strip-components=1
           done
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
@@ -234,7 +234,7 @@ jobs:
     steps:
       - *checkout
       - *download
-      - uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           install: false
       # Installs the packed packages in each app of consumers, outside the
